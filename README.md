@@ -60,5 +60,8 @@ Panel Buat Barang berkategori + kartu resep + pilihan jumlah (src/buat.ts), migr
 ## Tahap 6 v1.2.0 (bagian 3+4+5)
 Panel Bangun berkategori kartu kompak + perabot (meja, kursi, rak, lemari, karpet), menu/loading logo papan kayu, prompt tidak tertutup minimap, Duduk→Bangun dan Tidur→Bangun terkunci (src/rehat.ts), joran+benang pancing POV (src/joran.ts), tekstur permukaan polos + ikon barang mirip asli (src/tekstur.ts, src/ikon.ts), alat gergaji/palu/sabit/sekop/perban, bangunan dapur/jembatan/pagar batu/lentera gantung/sumur minum. Audio Freesound CC0 dipertahankan.
 
+## Tahap 8 v1.4.0
+Panel bawah 8 slot manual (Tas → Ke Panel → ketuk slot), ketuk lagi slot terpilih untuk pakai/makan. Alat hanya berfungsi bila ada di panel dan dipilih. Panel Hewan: panggil/diam/makan/minum semua, isi ember, perah susu, ambil telur/wol. Aset: blender/aset_tahap8.py, docs/spesifikasi-aset-tahap8.md. Digabung di atas tahap 7 (alat pisau/jaring/perangkap/lentera/kompas tetap ada, masuk panel juga).
+
 ## Tahap 7 v1.3.0
 Alat: pisau (potong serat, berburu dekat, hasil +1), jaring ikan, perangkap hewan, lentera tangan, kompas (src/alat.ts). Bangunan: Rumah Kaca (tanaman di dalamnya tumbuh 1,6x dan hemat air) dan Kandang Besar (hasil ternak 2x). Pratinjau Bangun batal setelah pasang; HUD disembunyikan saat Jeda. Hewan jinak minum sendiri, pulang ke kandang saat malam, dan beranak; burung bisa terbang. Toko, resep, dan misi ditambah. Kabut berlapis (src/kabut.ts), tepi bangunan membulat. Logika murni: src/logika.ts.

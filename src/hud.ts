@@ -6,9 +6,9 @@ export function pasangHud(info:(t:string)=>void){
  const css=document.createElement('style');css.textContent=`#nav{position:fixed;top:6px;left:50%;transform:translateX(-50%);display:flex;gap:3px;background:#06141acc;padding:4px;border-radius:12px;z-index:4;pointer-events:auto;max-width:98vw}
 #nav button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 7px;font-size:9px;line-height:1;border-radius:8px;min-width:44px}
 #nav svg{width:17px;height:17px;fill:none;stroke:#f5c15c;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#profil{position:fixed;left:12px;top:158px;display:flex;gap:6px;align-items:center;background:#06141ab8;padding:4px 8px;border-radius:10px;font-size:11px;z-index:3}
+#profil{position:fixed;left:12px;top:144px;display:flex;gap:6px;align-items:center;background:#06141ab8;padding:4px 8px;border-radius:10px;font-size:11px;z-index:3}
 #profil i svg{width:22px;height:22px;fill:none;stroke:#f5c15c;stroke-width:1.8}#profil progress{width:74px;height:8px;display:block}
-#toast{position:fixed;right:12px;top:150px;z-index:4;display:flex;flex-direction:column;gap:4px;max-width:230px}
+#toast{position:fixed;right:12px;top:122px;z-index:4;display:flex;flex-direction:column;gap:4px;max-width:230px}
 #toast p{margin:0;background:#08202ae8;border-left:3px solid #39c2d7;border-radius:8px;padding:6px 9px;font-size:11px}
 #toast p.emas{border-color:#f2c230}#toast b{display:block}
 #tab{display:flex;gap:3px;flex-wrap:wrap;margin:6px 0}#tab button{padding:4px 8px;font-size:11px}#tab button.on{background:#e8772a;color:#fff}

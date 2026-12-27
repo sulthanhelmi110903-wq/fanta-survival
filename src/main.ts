@@ -159,7 +159,7 @@ serbuk.frustumCulled=false;serbuk.geometry.setDrawRange(0,60);scene.add(serbuk);
 (function gerakDebu(t:number){const p=serbuk.geometry.attributes.position as THREE.BufferAttribute;for(let i=0;i<p.count;i++)p.setXYZ(i,acakD[i*3]+Math.sin(t/1900+i)*.8,acakD[i*3+1]+Math.sin(t/1300+i*2)*.4,acakD[i*3+2]+Math.cos(t/2300+i)*.8);p.needsUpdate=true;serbuk.position.copy(cam.position);requestAnimationFrame(gerakDebu)})(0);
 // Semua tombol aksi kontekstual dikumpulkan di kiri minimap agar tidak pernah tertutup.
 const konteks=document.createElement('div');konteks.id='konteks';$('hud').append(konteks);
-for(const id of ['ak','ah','pk','pt','fx','naik','duduk','kapal']){const e=document.getElementById(id);if(e)konteks.append(e)}
+for(const id of ['ak','ah','pk','pt','fx','naik','duduk','kapal','jl']){const e=document.getElementById(id);if(e)konteks.append(e)}
 import('./tekstur').then(t=>t.pasangTekstur(scene));
 // Partikel bulat lembut (bukan kotak).
 {const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d')!,r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'#fff');r.addColorStop(1,'#fff0');g.fillStyle=r;g.fillRect(0,0,32,32);(serbuk.material as THREE.PointsMaterial).map=new THREE.CanvasTexture(c)}

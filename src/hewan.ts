@@ -21,7 +21,7 @@ export const BARANG_HEWAN={telur:b('Telur','Masak dulu di api unggun.','#f1e3c4'
  kulit:b('Kulit','Hasil berburu.','#9a6b42','M5 3l7 3 7-3-2 7 3 9-8-3-8 3 3-9z'),tulang:b('Tulang','Hasil berburu.','#e8e0cc','M4 6a3 3 0 015-2l9 11a3 3 0 11-3 5L6 9a3 3 0 01-2-3z'),bulu:b('Bulu','Untuk anak panah.','#7fa8d0','M5 21L19 3q2 10-8 14z'),
  tombak:b('Tombak','Senjata jarak dekat.','#cfcbc0','M20 3l-8 3 2 2L3 19l2 2 11-11 2 2z',2),busur:b('Busur','Senjata jarak jauh, perlu panah.','#b07a46','M6 3q14 9 0 18l-1-1V4z',1),sutra:b('Benang Sutra','Hasil laba-laba, bahan tali kuat.','#e8e4da','M5 19q7-14 14 0M5 5q7 14 14 0',.1),panah:b('Panah','Amunisi busur.','#d8bd78','M3 20l12-12-2-3 8-2-2 8-3-2L4 21z',.1)};
 export const RESEP_HEWAN:[string,Isi][]=[['tombak',{kayu:3,batu:1,tali:1}],['busur',{kayu:3,tali:2}],['panah',{kayu:1,batu:1}]];
-export function pasangHewan(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:number},yaw:()=>number,tinggi:(x:number,z:number)=>number,data:()=>Hewan[],bangun:()=>Bagian[],jam:()=>number,isi:()=>Isi,ubah:(k:string,n:number)=>void,info:(t:string)=>void,suara:()=>void}){
+export function pasangHewan(o:{S:()=>{air:number},sumur:()=>boolean,siap:(k:string)=>boolean,scene:THREE.Scene,pos:()=>{x:number,y:number,z:number},yaw:()=>number,tinggi:(x:number,z:number)=>number,data:()=>Hewan[],bangun:()=>Bagian[],jam:()=>number,isi:()=>Isi,ubah:(k:string,n:number)=>void,info:(t:string)=>void,suara:()=>void}){
  const simpan=()=>dispatchEvent(new Event('fs-simpan')),isi=(k:string)=>o.isi()[k]||0;
  function kulit(a:string,c:string){const k=document.createElement('canvas');k.width=k.height=64;const g=k.getContext('2d')!;g.fillStyle=a;g.fillRect(0,0,64,64);
   g.fillStyle=c;for(let i=0;i<7;i++){g.beginPath();g.ellipse(Math.random()*64,Math.random()*64,4+Math.random()*9,3+Math.random()*7,i,0,7);g.fill()}
@@ -111,13 +111,39 @@ export function pasangHewan(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:nu
  function suaraHewan(f:number,n=2){ac??=new AudioContext();for(let i=0;i<n;i++){const s=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.18;s.type='sawtooth';s.frequency.setValueAtTime(f,t);s.frequency.exponentialRampToValueAtTime(f*.6,t+.12);g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);s.connect(g).connect(ac.destination);s.start(t);s.stop(t+.15)}}
  const suaraJenis:Record<string,number>={anjing:260,kucing:700,ayam:520,bebek:330,sapi:110,kambing:380,domba:300,babi:170,kelinci:900,kuda:90,musang:620,labalaba:1200};
  const hud=document.getElementById('hud')!,css=document.createElement('style');
- css.textContent=`#hp{position:fixed;inset:54px 10% 8px;display:none;overflow:auto;padding:10px;z-index:2;pointer-events:auto;background:#08202aee;border:1px solid #f29a2e;border-radius:10px;font-size:13px}#hp p{margin:6px 0}#hp button{min-height:40px}#ah{position:fixed;right:20px;bottom:275px;min-height:48px;pointer-events:auto;display:none}`;document.head.append(css);
+ css.textContent=`#hp{position:fixed;inset:54px 10% 8px;display:none;overflow:auto;padding:10px;z-index:2;pointer-events:auto;background:#08202aee;border:1px solid #f29a2e;border-radius:10px;font-size:13px}#hp p{margin:6px 0}#hp button{min-height:40px}#hp .aksi{display:flex;flex-wrap:wrap;gap:5px;align-items:center}#hp .aksi button{padding:4px 10px}#hp .aksi span{flex:1 0 100%}#ah{position:fixed;right:20px;bottom:275px;min-height:48px;pointer-events:auto;display:none}`;document.head.append(css);
  const panel=document.createElement('div'),ah=document.createElement('button'),buka=document.createElement('button');panel.id='hp';ah.id='ah';buka.textContent='Hewan';hud.append(panel,ah);document.getElementById('atas')!.append(buka);
  let aksi:(()=>void)|null=null,segar=0,jeda=0,kawinCek=5;
- function isiPanel(){panel.innerHTML='<h3>Hewan Ternak</h3><p>Dua hewan sejenis yang kenyang, tidak haus, senang, dan berdekatan bisa beranak.</p>';const x=document.createElement('button');x.textContent='Tutup';x.onclick=()=>panel.style.display='none';panel.prepend(x);const l=o.data().filter(h=>h.jinak);
-  if(!l.length)panel.insertAdjacentHTML('beforeend','<p>Belum ada. Dekati hewan sambil membawa jagung, wortel, atau serat (anjing, kucing, musang: daging, telur, atau ikan; kuda: wortel atau jagung).</p>');
-  for(const h of l)panel.insertAdjacentHTML('beforeend',`<p><b>${h.anak!>0?'Anak ':''}${J[h.j][0]}</b> · Lapar ${h.lapar|0} · Haus ${h.haus|0} · Sehat ${h.sehat|0} · Senang ${h.senang|0} · ${h.anak!>0?'Sedang tumbuh':HASIL[h.j]?(h.hasil>=1?'Hasil siap diambil':`Hasil ${h.hasil*100|0}%`):'Teman'} · ${h.ikut?'Mengikuti':'Diam di tempat'}</p>`)}
- buka.onclick=()=>{panel.style.display=panel.style.display==='block'?'none':'block';isiPanel()};
+ let kabar='';
+ const lapor=(t:string)=>{kabar=t;o.info(t);isiPanel()};
+ const ternak=()=>o.data().filter(h=>h.jinak&&!h.mati);
+ const nm=(h:Hewan)=>(h.anak!>0?'Anak ':'')+J[h.j][0];
+ function panggil(l:Hewan[]){if(!l.length)return lapor('Belum ada hewan jinak');const q=o.pos();l.forEach((h,i)=>{h.ikut=1;if(Math.hypot(h.x-q.x,h.z-q.z)>20){cari:for(const r of [8,5,12,3,16])for(let k=0;k<16;k++){const a=i*1.3+k*.393,x=q.x+Math.cos(a)*r,z=q.z+Math.sin(a)*r;if(o.tinggi(x,z)>.3){h.x=x;h.z=z;break cari}}}suaraHewan(suaraJenis[h.j],1)});simpan();lapor(`${l.length} hewan datang menghampirimu`)}
+ function diam(l:Hewan[]){if(!l.length)return lapor('Belum ada hewan jinak');for(const h of l){h.ikut=0;h.hx=h.x;h.hz=h.z}simpan();lapor(`${l.length} hewan diam di tempat`)}
+ function makanSemua(l:Hewan[]){if(!l.length)return lapor('Belum ada hewan jinak');let n=0,kenyang=0;const kurang:string[]=[];
+  for(const h of l){if(h.lapar>=95){kenyang++;continue}const f=pakan(h.j);if(!f){kurang.push(nm(h));continue}o.ubah(f,-1);h.lapar=Math.min(100,h.lapar+35);h.senang=Math.min(100,h.senang+15);const r=rupa.get(h);if(r)r.makan=2.5;n++}
+  if(n)simpan();lapor(`Diberi makan: ${n}${kenyang?`, sudah kenyang: ${kenyang}`:''}${kurang.length?`. Pakan kurang untuk ${kurang.join(', ')}`:''}`)}
+ function minumSemua(l:Hewan[]){if(!l.length)return lapor('Belum ada hewan jinak');const haus=l.filter(h=>h.haus<95);if(!haus.length)return lapor('Tidak ada hewan yang haus');
+  if(!o.siap('ember'))return lapor('Ember harus ada di panel bawah dan dipilih');const S=o.S();if(!S.air)return lapor('Ember kosong. Ketuk Isi Ember');
+  let n=0;for(const h of haus){if(!S.air)break;S.air--;h.haus=100;n++}simpan();lapor(`Diberi minum: ${n}. Sisa air ${S.air}${n<haus.length?`, ${haus.length-n} masih haus`:''}`)}
+ function isiEmber(){if(!o.siap('ember'))return lapor('Ember harus ada di panel bawah dan dipilih');const S=o.S();if(S.air>=5)return lapor('Ember sudah penuh');
+  if(o.sumur())S.air=5;else if(isi('botol_isi')){o.ubah('botol_isi',-1);o.ubah('botol',1);S.air=Math.min(5,S.air+2)}else return lapor('Perlu di dekat sumur atau punya Botol Air (isi)');simpan();lapor(`Air ember ${S.air}/5`)}
+ function ambil(l:Hewan[],barang:string){const cocok=l.filter(h=>HASIL[h.j]?.[0]===barang),nama=(BARANG_HEWAN as any)[barang].n;
+  if(!cocok.length)return lapor(`Belum punya hewan jinak penghasil ${nama}`);const siapAmbil=cocok.filter(h=>h.hasil>=1);
+  if(!siapAmbil.length)return lapor(`${nama} belum siap (${Math.max(...cocok.map(h=>h.hasil*100|0))}%)`);
+  if(barang==='susu'&&!o.siap('ember'))return lapor('Memerah susu perlu Ember di panel bawah dan dipilih');
+  for(const h of siapAmbil){o.ubah(barang,1);h.hasil=0}o.suara();simpan();lapor(`Masuk tas: ${nama} ${siapAmbil.length}`)}
+ function isiPanel(){const gulir=panel.scrollTop;panel.innerHTML='';
+  const tbl=(t:string,f:()=>void,ke:Element)=>{const x=document.createElement('button');x.textContent=t;x.onclick=f;ke.append(x)};
+  const blok=(html='',kelas='aksi')=>{const d=document.createElement('div');d.className=kelas;d.innerHTML=html;panel.append(d);return d};
+  tbl('Tutup',()=>{panel.style.display='none';kabar=''},panel);panel.insertAdjacentHTML('beforeend','<h3>Hewan Ternak</h3>');const l=ternak();
+  blok(`${l.length} hewan jinak · Air ember ${o.S().air}/5${kabar?`<br><b>${kabar}</b>`:''}`,'kabar');
+  const u=blok();for(const [t,f] of [['Panggil Semua Hewan',()=>panggil(ternak())],['Suruh Diam Semua',()=>diam(ternak())],['Beri Makan Semua',()=>makanSemua(ternak())],['Beri Minum Semua',()=>minumSemua(ternak())],['Isi Ember',isiEmber],['Perah Susu',()=>ambil(ternak(),'susu')],['Ambil Telur',()=>ambil(ternak(),'telur')],['Ambil Wol',()=>ambil(ternak(),'wol')]] as [string,()=>void][])tbl(t,f,u);
+  if(!l.length)blok('Dekati hewan sambil membawa jagung, wortel, atau serat untuk menjinakkannya.','kabar');
+  for(const h of l){const d=blok(`<span><b>${nm(h)}</b> · Lapar ${h.lapar|0} · Haus ${h.haus|0} · Sehat ${h.sehat|0} · Senang ${h.senang|0} · ${HASIL[h.j]?(h.hasil>=1?'Hasil siap':`Hasil ${h.hasil*100|0}%`):'Teman'} · ${h.ikut?'Mengikuti':'Diam'}</span>`);
+   tbl(h.ikut?'Diam':'Panggil',()=>h.ikut?diam([h]):panggil([h]),d);tbl('Makan',()=>makanSemua([h]),d);tbl('Minum',()=>minumSemua([h]),d);const P=HASIL[h.j];if(P)tbl(P[0]==='wol'?'Ambil Wol':P[1],()=>ambil([h],P[0]),d)}
+  panel.scrollTop=gulir}
+ buka.onclick=()=>{kabar='';panel.style.display=panel.style.display==='block'?'none':'block';isiPanel()};
  ah.onclick=()=>aksi?.();addEventListener('keydown',e=>{if(e.code==='KeyH'&&hud.style.display!=='none')aksi?.()});
  const pakan=(j:string)=>(j==='kuda'?['wortel','jagung']:j==='musang'?['daging','telur']:j==='anjing'||j==='kucing'?['daging','nila','sarden','lele','mas']:['pakan','jagung','wortel','serat']).find(isi);
  const panahG=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.7,5).rotateX(Math.PI/2),gading);panahG.visible=false;o.scene.add(panahG);const tujuan=new THREE.Vector3();
@@ -130,12 +156,12 @@ export function pasangHewan(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:nu
   if(dekat&&!(incar&&incar.d<dekat.d)){const h=dekat.h,n=J[h.j][0],f=pakan(h.j);const beri=()=>{o.ubah(f!,-1);h.lapar=Math.min(100,h.lapar+35);h.senang=Math.min(100,h.senang+15);suaraHewan(suaraJenis[h.j]);rupa.get(h)!.makan=2.5;
      if(!h.jinak){h.jinak=h.ikut=1;o.info(n+' sekarang jinak dan mengikutimu')}simpan()};
    if(!h.jinak)return f?['Jinakkan '+n,beri]:[n+': perlu pakan',()=>o.info('Siapkan pakan di tas')];
-   const P=HASIL[h.j];if(P&&h.hasil>=1)return[P[1],()=>{o.ubah(P[0],1);h.hasil=0;o.info('Didapat: '+(BARANG_HEWAN as any)[P[0]].n);o.suara();simpan()}];
-   if(h.lapar<75&&f)return['Beri Pakan '+n,beri];if(h.haus<75&&isi('ember'))return['Beri Air '+n,()=>{h.haus=100;simpan()}];
+   const P=HASIL[h.j];if(P&&h.hasil>=1)return[P[1],()=>ambil([h],P[0])];
+   if(h.lapar<75&&f)return['Beri Pakan '+n,beri];if(h.haus<75&&isi('ember'))return['Beri Air '+n,()=>minumSemua([h])];
    return[(h.ikut?'Suruh Diam: ':'Ajak Ikut: ')+n,()=>{h.ikut=h.ikut?0:1;h.hx=h.x;h.hz=h.z;suaraHewan(suaraJenis[h.j]);simpan()}]}
   if(jeda>0)return null;const mangsa=hidup.filter(a=>LIAR.includes(a.h.j));
-  const tmb=(isi('tombak')||isi('pisau'))&&mangsa.find(a=>a.d<jangkau&&!terbang(a.h));if(tmb)return['Tusuk '+J[tmb.h.j][0],()=>serang(tmb.h,tmb.d,false,isi('tombak')?45:22)];
-  if(isi('busur')&&isi('panah')){const s=mangsa.find(a=>a.d<18&&((a.h.x-t.x)*-Math.sin(o.yaw())+(a.h.z-t.z)*-Math.cos(o.yaw()))/a.d>.96);if(s)return['Panah '+J[s.h.j][0],()=>serang(s.h,s.d,true)]}
+  const tmb=(isi('tombak')||isi('pisau'))&&mangsa.find(a=>a.d<2.8&&!terbang(a.h));if(tmb)return['Tusuk '+J[tmb.h.j][0],()=>{const k=isi('tombak')?'tombak':'pisau';if(o.siap(k))serang(tmb.h,tmb.d,false,k==='tombak'?45:22)}];
+  if(isi('busur')&&isi('panah')){const s=mangsa.find(a=>a.d<18&&((a.h.x-t.x)*-Math.sin(o.yaw())+(a.h.z-t.z)*-Math.cos(o.yaw()))/a.d>.96);if(s)return['Panah '+J[s.h.j][0],()=>{if(o.siap('busur'))serang(s.h,s.d,true)}]}
   return null}
  const terhalang=(x:number,z:number)=>o.bangun().some(p=>{if(p[0]==='kandangbesar')return dindingKandang(...lokal(x,z,p[1],p[3],p[4]));if(!['dinding','jendela','pagar','pintu'].includes(p[0])||(p[0]==='pintu'&&p[5]))return false;const ex=p[1]+Math.sin(p[4]*1.5708),ez=p[3]+Math.cos(p[4]*1.5708),dx=Math.abs(x-ex),dz=Math.abs(z-ez);return p[4]%2?dx<.3&&dz<1:dz<.3&&dx<1});
  return{uji:{data:o.data,aksi:()=>aksi?.(),label:()=>ah.textContent,rupa:()=>[ ...rupa.entries()].map(([h,r])=>{const k=new THREE.Box3().setFromObject(r.g);return{j:h.j,x:h.x,z:h.z,vis:r.g.visible,gpos:r.g.position.toArray(),anak:r.g.children.length,badanVis:r.badan.visible,anim:r.anim,min:k.min.toArray().map(n=>+n.toFixed(2)),max:k.max.toArray().map(n=>+n.toFixed(2))}})},

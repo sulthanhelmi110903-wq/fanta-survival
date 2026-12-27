@@ -47,7 +47,7 @@ export function pasangToko(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:num
  // antarmuka
  const hud=document.getElementById('hud')!,css=document.createElement('style');
  css.textContent=`#tp{position:fixed;inset:54px 6% 8px;display:none;overflow:auto;padding:10px;z-index:3;pointer-events:auto;background:#08202af2;border:1px solid #f29a2e;border-radius:10px;font-size:13px}#tp button{min-height:40px;margin:2px}#tp .brs{display:flex;align-items:center;gap:6px;border-bottom:1px solid #ffffff22}#tp .brs span{flex:1}
- #kn{position:fixed;left:12px;top:122px;text-align:left;background:#0008;padding:3px 8px;border-radius:6px;text-shadow:0 1px 3px #000;font-size:12px;white-space:nowrap}#bc{position:fixed;left:50%;transform:translateX(-50%);bottom:130px;min-height:48px;pointer-events:auto;display:none}`;document.head.append(css);
+ #kn{position:fixed;left:12px;top:102px;text-align:left;background:#0008;padding:3px 8px;border-radius:6px;text-shadow:0 1px 3px #000;font-size:12px;white-space:nowrap}#bc{position:fixed;left:50%;transform:translateX(-50%);bottom:130px;min-height:48px;pointer-events:auto;display:none}`;document.head.append(css);
  const el=(id:string,tag='div')=>{const e=document.createElement(tag);e.id=id;hud.append(e);return e};
  const panel=el('tp'),kn=el('kn'),bc=el('bc','button');bc.textContent='Bicara dengan Pedagang';
  let tampil='',kat='Umum',jual=false;
