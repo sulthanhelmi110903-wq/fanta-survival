@@ -3,11 +3,13 @@ export const R=90;
 const hash=(x:number,z:number)=>{const s=Math.sin(x*127.1+z*311.7)*43758.5453;return s-Math.floor(s)};
 function noise(x:number,z:number){const i=Math.floor(x),k=Math.floor(z),f=x-i,g=z-k,u=f*f*(3-2*f),v=g*g*(3-2*g),L=THREE.MathUtils.lerp;
   return L(L(hash(i,k),hash(i+1,k),u),L(hash(i,k+1),hash(i+1,k+1),u),v)}
-export function tinggi(x:number,z:number){const d=Math.hypot(x,z)/R+(noise(x*.04,z*.04)-.5)*.3;
+export function tinggiLama(x:number,z:number){const d=Math.hypot(x,z)/R+(noise(x*.04,z*.04)-.5)*.3;
   const darat=THREE.MathUtils.smoothstep(1-d,0,.35);
   const bukit=Math.exp(-((x+25)**2+(z+30)**2)/500)*16;
   const h=-5+darat*(6.5+noise(x*.1,z*.1)*2+bukit);
-  const rata=THREE.MathUtils.smoothstep(30-Math.hypot((x+2)*.8,z-64),0,10)*THREE.MathUtils.smoothstep(h,-.2,.9);return h+(.95-h)*rata}
+  return h}
+export function tinggi(x:number,z:number){const h=tinggiLama(x,z);
+ const rata=THREE.MathUtils.smoothstep(30-Math.hypot((x+2)*.8,z-64),0,10)*THREE.MathUtils.smoothstep(h,-.2,.9);return h+(.95-h)*rata}
 function butiran(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d')!;
   for(let y=0;y<256;y+=2)for(let x=0;x<256;x+=2){const v=175+Math.random()*80|0;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(x,y,2,2)}
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(45,45);return t}

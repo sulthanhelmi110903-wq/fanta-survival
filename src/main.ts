@@ -1,3 +1,4 @@
+import {tumpang} from './tumpang';
 import '@fontsource/barlow-semi-condensed/500.css';
 import '@fontsource/barlow-semi-condensed/700.css';
 import * as THREE from 'three';
@@ -95,6 +96,7 @@ const kc=fisika.createCharacterController(.03);kc.enableAutostep(.4,.2,true);kc.
 let vy=0,fase=0,main=false,darat=false,akum=0;const jam=new THREE.Clock(),dt=1/60;
 function langkah(){
   let x=jx+(tombol.KeyD?1:0)-(tombol.KeyA?1:0),z=jy+(tombol.KeyS?1:0)-(tombol.KeyW?1:0);const n=Math.max(1,Math.hypot(x,z));x/=n;z/=n;
+  if(tumpang.p){badan.setNextKinematicTranslation(tumpang.p);fisika.step();vy=0;lompat=false;return}
   const t=badan.translation(),renang=t.y<.1;
   const v=(renang?2.5:surv.tunggang()?(bolehLari?12:8):bolehLari?7:3.8),dx=(x*Math.cos(yaw)+z*Math.sin(yaw))*v,dz=(z*Math.cos(yaw)-x*Math.sin(yaw))*v;
   if(renang){vy+=((-.1-t.y)*8-vy*4)*dt;if(lompat)vy=3}else{vy-=14*dt;if(darat)vy=lompat?5.5:Math.max(vy,-1)}
@@ -137,13 +139,13 @@ async function ganti(nama:string,asal:THREE.InstancedMesh[]){const v=await Promi
 ganti('palem',dunia.palem);ganti('batu',[dunia.batu]);
 renderer.setAnimationLoop(gambar);
 
-const surv=pasangSurvival({fisika,cam,scene,orang,palem:dunia.palem[0],batu:dunia.batu,raft:raft.position,pos:()=>badan.translation(),yaw:()=>yaw,tinggi,surya,hujanSuara,arah,langit:su.sunPosition,kabut:(scene.fog as THREE.FogExp2).color,
+const surv=pasangSurvival({fisika,cam,scene,orang,palem:dunia.palem[0],batu:dunia.batu,raft:raft.position,pos:()=>badan.translation(),pindah:(p:{x:number,y:number,z:number})=>{badan.setTranslation(p,true);badan.setNextKinematicTranslation(p);vy=0},yaw:()=>yaw,tinggi,surya,hujanSuara,arah,langit:su.sunPosition,kabut:(scene.fog as THREE.FogExp2).color,
   tabrakan:(x,z,a)=>fisika.forEachCollider(c=>{const t=c.translation();if(Math.abs(t.x-x)<.05&&Math.abs(t.z-z)<.05)c.setEnabled(a)}),
   jeda:j=>{main=!j;jx=jy=0},hidup:()=>{const p={x:mulaiX,y:tinggi(mulaiX,mulaiZ)+2,z:mulaiZ};badan.setTranslation(p,true);badan.setNextKinematicTranslation(p);vy=0},suara:()=>bunyi('pasir',.25)});
 pasangUI({
   tahan:t=>{ditahan=t;jx=jy=0;idJoy=idLihat=-1;lompat=false;$('knob').style.transform='';if(t)ac?.suspend();else if(main||diMenu)ac?.resume()},kemajuan:()=>total?selesai/total:1,
-  mulai:v=>{const p=v?.pos.length?v.pos:[mulaiX,tinggi(mulaiX,mulaiZ)+2,mulaiZ];badan.setTranslation({x:p[0],y:p[1],z:p[2]},true);badan.setNextKinematicTranslation({x:p[0],y:p[1],z:p[2]});yaw=v?.yaw??0;vy=0;surv.muat(v?.ekstra);diMenu=false;main=true;$('hud').style.display='block';if(!ac)audio();else ac.resume()},
+  mulai:v=>{tumpang.p=tumpang.darat=null;const p=v?.pos.length?v.pos:[mulaiX,tinggi(mulaiX,mulaiZ)+2,mulaiZ];badan.setTranslation({x:p[0],y:p[1],z:p[2]},true);badan.setNextKinematicTranslation({x:p[0],y:p[1],z:p[2]});yaw=v?.yaw??0;vy=0;surv.muat(v?.ekstra);if(v?.pos.length&&p[1]<tinggi(p[0],p[2])+.5){badan.setTranslation({x:p[0],y:tinggi(p[0],p[2])+1.2,z:p[2]},true);badan.setNextKinematicTranslation({x:p[0],y:tinggi(p[0],p[2])+1.2,z:p[2]})}diMenu=false;main=true;$('hud').style.display='block';if(!ac)audio();else ac.resume()},
   jeda:j=>{main=!j;jx=jy=0;for(const k in tombol)tombol[k]=false;if(j)ac?.suspend();else ac?.resume()},
   menu:()=>{main=false;diMenu=true;$('hud').style.display='none';ac?.suspend()},
-  potret:()=>{const t=badan.translation();renderer.render(scene,cam);const c=document.createElement('canvas');c.width=160;c.height=90;c.getContext('2d')!.drawImage(renderer.domElement,0,0,160,90);return{ekstra:surv.data(),pos:[t.x,t.y,t.z],yaw,foto:c.toDataURL('image/jpeg',.6)}},
+  potret:()=>{const t=tumpang.darat??badan.translation();renderer.render(scene,cam);const c=document.createElement('canvas');c.width=160;c.height=90;c.getContext('2d')!.drawImage(renderer.domElement,0,0,160,90);return{ekstra:surv.data(),pos:[t.x,t.y,t.z],yaw,foto:c.toDataURL('image/jpeg',.6)}},
   terapkan:v=>{q=v.gfx;grafis();if(ac){induk.gain.value=senyap?0:v.induk;ambienG.gain.value=v.ambien;efekG.gain.value=v.efek}}});

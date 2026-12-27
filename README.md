@@ -53,3 +53,6 @@ Belum (tahap 4): pohon pisang jelek (batang hijau polos daun datar), isi panel k
 
 ## Tahap 5 v1.0.0
 Pesisir diratakan agar lapak pedagang menapak datar; dermaga kayu + perahu bergoyang (hiasan, belum bisa dinaiki) untuk area mancing; tenda pos bisa dimasuki, duduk memulihkan stamina, tidur malam sampai pagi; minimap lingkaran + peta besar dari terrain asli dengan penanda realtime (pemain+arah, rakit, Pak Bahari, dermaga, tenda, hewan jinak) dan kompas U/S/B/T; prompt interaksi tanpa huruf keyboard; panel lebih kompak; font Barlow Semi Condensed. Catatan: perataan pantai bisa menggeser tinggi bangunan/kebun save lama di sekitar pantai.
+
+## Tahap 6 v1.1.0 (bagian 1+2)
+Panel Buat Barang berkategori + kartu resep + pilihan jumlah (src/buat.ts), migrasi tinggi bangunan/kebun save lama di pesisir (src/migrasi.ts), label peta besar tidak bertumpuk, naik perahu + mancing dari perahu (src/tumpang.ts), ikon/bar Oksigen + mekanik napas berenang air dalam, tenda dilengkapi, prompt tidak tertutup minimap, Jeda/Pengaturan berbingkai. Audio Freesound CC0 dipertahankan.
