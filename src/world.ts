@@ -1,0 +1,56 @@
+import * as THREE from 'three';
+export const R=90;
+const hash=(x:number,z:number)=>{const s=Math.sin(x*127.1+z*311.7)*43758.5453;return s-Math.floor(s)};
+function noise(x:number,z:number){const i=Math.floor(x),k=Math.floor(z),f=x-i,g=z-k,u=f*f*(3-2*f),v=g*g*(3-2*g),L=THREE.MathUtils.lerp;
+  return L(L(hash(i,k),hash(i+1,k),u),L(hash(i,k+1),hash(i+1,k+1),u),v)}
+export function tinggi(x:number,z:number){const d=Math.hypot(x,z)/R+(noise(x*.04,z*.04)-.5)*.3;
+  const darat=THREE.MathUtils.smoothstep(1-d,0,.35);
+  const bukit=Math.exp(-((x+25)**2+(z+30)**2)/500)*16;
+  return -5+darat*(6.5+noise(x*.1,z*.1)*2+bukit)}
+function butiran(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d')!;
+  for(let y=0;y<256;y+=2)for(let x=0;x<256;x+=2){const v=175+Math.random()*80|0;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(x,y,2,2)}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(45,45);return t}
+function peta(t:THREE.CanvasTexture,kuat:number){const s=(t.image as HTMLCanvasElement),n=s.width,a=s.getContext('2d')!.getImageData(0,0,n,n).data,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d')!,o=g.createImageData(n,n),h=(x:number,y:number)=>a[(((y+n)%n)*n+(x+n)%n)*4]/255;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=(y*n+x)*4,dx=(h(x-1,y)-h(x+1,y))*kuat,dy=(h(x,y+1)-h(x,y-1))*kuat,l=Math.hypot(dx,dy,1);o.data.set([(dx/l*.5+.5)*255,(dy/l*.5+.5)*255,(1/l*.5+.5)*255,255],i)}
+  g.putImageData(o,0,0);const r=new THREE.CanvasTexture(c);r.wrapS=r.wrapT=THREE.RepeatWrapping;r.repeat.copy(t.repeat);return r}
+export function buatDunia(scene:THREE.Scene){
+  const tex=butiran(),nor=peta(tex,1.5);
+  const geo=new THREE.PlaneGeometry(220,220,160,160).rotateX(-Math.PI/2);
+  const p=geo.attributes.position,warna:number[]=[],c=new THREE.Color();
+  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=tinggi(x,z);p.setY(i,y);
+    c.set(y<.2?'#8d7a55':y<1.2?'#d9c08a':y<9?'#587a32':'#777468').offsetHSL(0,0,(noise(x*.3,z*.3)-.5)*.14);warna.push(c.r,c.g,c.b)}
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(warna,3));geo.computeVertexNormals();
+  const tanah=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,map:tex,normalMap:nor,roughnessMap:tex,roughness:1}));
+  tanah.receiveShadow=true;scene.add(tanah);
+  const uT={value:0};
+  const airMat=new THREE.MeshStandardMaterial({color:'#127d8c',roughness:.12,metalness:.15,transparent:true,opacity:.78});
+  airMat.onBeforeCompile=s=>{s.uniforms.uT=uT;s.vertexShader='uniform float uT;\n'+s.vertexShader
+    .replace('#include <beginnormal_vertex>','vec3 objectNormal=normalize(vec3(-cos(position.x*.35+uT)*.09-cos(position.x*1.3+position.z+uT*2.)*.08,1.,sin(position.z*.4+uT*.8)*.09-cos(position.z*1.7+uT*1.6)*.08));')
+    .replace('#include <begin_vertex>','vec3 transformed=position+vec3(0.,sin(position.x*.35+uT)*.12+cos(position.z*.4+uT*.8)*.1,0.);')};
+  const air=new THREE.Mesh(new THREE.PlaneGeometry(900,900,300,300).rotateX(-Math.PI/2),airMat);scene.add(air);
+  // pulau jauh: kedalaman
+  for(const [x,z,s] of [[-260,-120,40],[210,-240,55],[280,160,30]]){const m=new THREE.Mesh(new THREE.ConeGeometry(s,s*.5,9),new THREE.MeshStandardMaterial({color:'#355a4a',flatShading:true}));m.position.set(x,s*.2,z);scene.add(m)}
+  const d=new THREE.Object3D();
+  function sebar(g:THREE.BufferGeometry,m:THREE.Material,n:number,min:number,max:number,atur:(o:THREE.Object3D)=>void,bayang=true){
+    const im=new THREE.InstancedMesh(g,m,n);let k=0;
+    for(let i=0;i<n*20&&k<n;i++){const x=(hash(i,n)-.5)*2*R,z=(hash(n,i+7)-.5)*2*R,y=tinggi(x,z);if(y<min||y>max)continue;
+      d.position.set(x,y,z);d.rotation.set(0,hash(i,3)*6.28,0);d.scale.setScalar(.7+hash(i,5)*.7);atur(d);d.updateMatrix();im.setColorAt(k,c.setHSL(.1,.1,.8+hash(i,9)*.2));im.setMatrixAt(k++,d.matrix)}
+    im.count=k;im.castShadow=bayang;im.receiveShadow=true;scene.add(im);return im}
+  const batang=new THREE.CylinderGeometry(.18,.34,6,8,8).translate(0,3,0),bp=batang.attributes.position;
+  for(let i=0;i<bp.count;i++){const y=bp.getY(i);bp.setX(i,bp.getX(i)*(1+(Math.round(y/.75)%2)*.12)+(y/6)**2*1.2)}
+  batang.computeVertexNormals();
+  const daun=new THREE.PlaneGeometry(4,1.3,16,2).translate(2,0,0),dp=daun.attributes.position;
+  for(let i=0;i<dp.count;i++){const x=dp.getX(i),j=Math.round(x*4)%2;dp.setXYZ(i,x,-(x*x)*.13+Math.abs(dp.getY(i))*.3,dp.getY(i)*Math.sin(Math.PI*Math.min(.95,x/4+.08))*(j?.35:1))}
+  daun.computeVertexNormals();
+  const pelepah:THREE.BufferGeometry[]=[];for(let i=0;i<8;i++)pelepah.push(daun.clone().rotateZ(.25+(i%3)*.15).rotateY(i*.785).translate(1.2,6,0));
+  const mBatang=new THREE.MeshStandardMaterial({color:'#7a5b3c',map:tex,normalMap:nor,roughness:1}),mDaun=new THREE.MeshStandardMaterial({color:'#3f7a2c',side:THREE.DoubleSide,roughness:.8});
+  const pohon=(g:THREE.BufferGeometry,m:THREE.Material)=>sebar(g,m,90,1.4,7,o=>{const s=o.scale.x;o.rotation.x=(hash(o.position.x,1)-.5)*.2;o.rotation.z=(hash(o.position.z,2)-.5)*.2;o.scale.y=s*(.75+hash(s,4)*.55)});
+  const palem=[pohon(batang,mBatang),...pelepah.map(g=>pohon(g,mDaun))];
+  const batu=new THREE.IcosahedronGeometry(1,3),rp=batu.attributes.position,v=new THREE.Vector3();
+  for(let i=0;i<rp.count;i++){v.fromBufferAttribute(rp,i);v.multiplyScalar(.7+noise(v.x*2+v.y,v.z*2)*.55);rp.setXYZ(i,v.x,v.y*.65,v.z)}
+  batu.computeVertexNormals();
+  const batuIM=sebar(batu,new THREE.MeshStandardMaterial({color:'#8a857a',map:tex,normalMap:nor,roughnessMap:tex,roughness:1}),110,-.6,15,()=>{});
+  const hp:number[]=[];for(let i=0;i<7;i++){const a=i*2.4,x=Math.cos(a)*.14,z=Math.sin(a)*.14;hp.push(x-.03,0,z, x+.03,0,z, x*2.6,.3+(i%3)*.12,z*2.6)}
+  const helai=new THREE.BufferGeometry();helai.setAttribute('position',new THREE.Float32BufferAttribute(hp,3));helai.setAttribute('normal',new THREE.Float32BufferAttribute(hp.map((_,i)=>i%3===1?1:0),3));
+  const rumput=sebar(helai,new THREE.MeshStandardMaterial({color:'#86a844',side:THREE.DoubleSide,roughness:.9}),9000,1.4,9,()=>{},false);
+  return{geo,uT,palem,rumput,batu:batuIM,tex,nor}}
