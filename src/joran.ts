@@ -1,3 +1,4 @@
+import {pasangAset} from './aset';
 import * as THREE from 'three';
 // Joran POV, benang ke pelampung, animasi lempar/tarik, dan ikan hasil tangkapan.
 export function pasangJoran(scene:THREE.Scene,cam:THREE.Camera,pelampung:THREE.Object3D){
@@ -5,7 +6,7 @@ export function pasangJoran(scene:THREE.Scene,cam:THREE.Camera,pelampung:THREE.O
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const bambu=new THREE.MeshStandardMaterial({map:t,bumpMap:t,roughness:.6});
  const joran=new THREE.Group();joran.position.set(.32,-.32,-.55);cam.add(joran);
  const batang=new THREE.Mesh(new THREE.CylinderGeometry(.006,.018,1.3,8).translate(0,.65,0),bambu),gagang=new THREE.Mesh(new THREE.CylinderGeometry(.026,.026,.22,10),new THREE.MeshStandardMaterial({color:'#3a2a1c',roughness:1}));
- const ujung=new THREE.Object3D();ujung.position.y=1.3;joran.add(batang,gagang,ujung);
+ const ujung=new THREE.Object3D();ujung.position.y=1.3;joran.add(batang,gagang,ujung);pasangAset('pancing',joran,[[0,-.12,0]],c=>(c as THREE.Mesh).isMesh);
  const titik=new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(36),3));const benang=new THREE.Line(titik,new THREE.LineBasicMaterial({color:'#f4f1e4'}));benang.frustumCulled=false;scene.add(benang);
  const ikan=new THREE.Group(),sisik=new THREE.MeshStandardMaterial({color:'#8fa9b5',metalness:.4,roughness:.35});const badan=new THREE.Mesh(new THREE.SphereGeometry(.09,16,10),sisik);badan.scale.set(.6,1.9,.9);const ekor=new THREE.Mesh(new THREE.ConeGeometry(.08,.12,4),sisik);ekor.position.y=-.21;ikan.add(badan,ekor);scene.add(ikan);
  const a=new THREE.Vector3(),b=new THREE.Vector3(),sasaran=new THREE.Vector3();let lempar=0,pamer=0,lalu=false;

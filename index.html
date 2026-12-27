@@ -30,7 +30,8 @@ button{transition:transform .12s,background .2s,border-color .2s;border-color:#f
 .logo{animation:logo 1s cubic-bezier(.2,.8,.2,1)}.logo svg{width:64px;animation:ayun 4s ease-in-out infinite;transform-origin:50% 100%}
 .logo small{display:block;font-size:11px;letter-spacing:.2em}
 progress{appearance:none;height:8px;border:0;border-radius:8px;overflow:hidden;background:#ffffff1c}progress::-webkit-progress-bar{background:#ffffff1c}progress::-webkit-progress-value{background:linear-gradient(90deg,#d9661f,#ffc55c);transition:width .2s}
-.muat{text-align:center;max-width:480px}#atas{background:#06141acc;padding:6px;border-radius:14px}#atas{max-width:calc(100% - 190px);flex-wrap:wrap;justify-content:flex-end;gap:4px}#atas button{padding:7px 8px;font-size:11px}
+.muat{text-align:center;max-width:480px}
+#layar.tengah:has(.muat),#layar.kiri{background:linear-gradient(90deg,#06101acc,#06101a22 55%,#0000),linear-gradient(#000 0 0) top/100% 5vh no-repeat,linear-gradient(#000 0 0) bottom/100% 5vh no-repeat!important}#atas{background:#06141acc;padding:6px;border-radius:14px}#atas{max-width:calc(100% - 190px);flex-wrap:wrap;justify-content:flex-end;gap:4px}#atas button{padding:7px 8px;font-size:11px}
 @keyframes masuk{from{opacity:0;transform:translateX(18px)}}@keyframes logo{from{opacity:0;transform:scale(.86)}}@keyframes ayun{50%{transform:rotate(7deg)}}
 button .ik{width:15px;height:15px;margin-right:6px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:2}
 #layar.kiri{flex-direction:column;align-items:flex-start;justify-content:safe center;gap:6px}#layar.kiri .logo b{font-size:40px}#layar.kiri .logo i{font-size:32px}#layar.kiri .logo svg{width:30px}#layar.kiri .logo p,#layar.kiri .logo small{display:none}#layar.kiri .panel button{padding:5px 12px}

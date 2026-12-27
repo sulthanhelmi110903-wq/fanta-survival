@@ -1,3 +1,4 @@
+import {pasangAset} from './aset';
 import {mulaiRehat,tickRehat} from './rehat';
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
@@ -10,8 +11,9 @@ export function pasangPantai(o:any){ // scene,fisika,tinggi,pos,yaw,S,info,raft,
  const m=(geo:THREE.BufferGeometry,mat:THREE.Material,x:number,y:number,z:number,ke:THREE.Object3D=g)=>{const q=new THREE.Mesh(geo,mat);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;ke.add(q);return q};
  const B=(w:number,h:number,d:number)=>new THREE.BoxGeometry(w,h,d),T=(r:number,h:number)=>new THREE.CylinderGeometry(r,r,h,8);
  let z0=110;while(o.tinggi(12,z0)<.7&&z0>0)z0-=.5;const dx=12,dy=Math.max(.75,o.tinggi(dx,z0-1)),panjang=17;
- for(let i=0;i<panjang/.5;i++)m(B(2.4,.12,.45),kayu,dx,dy,z0-1+i*.5).rotation.y=Math.sin(i*7)*.015;
- for(let i=0;i<=panjang;i+=3.4)for(const s of [-1.15,1.15])m(T(.13,3.4),kayu,dx+s,dy-1.3,z0-1+i);
+ const dm=new THREE.Group();g.add(dm);
+ for(let i=0;i<panjang/.5;i++)m(B(2.4,.12,.45),kayu,dx,dy,z0-1+i*.5,dm).rotation.y=Math.sin(i*7)*.015;
+ for(let i=0;i<=panjang;i+=3.4)for(const s of [-1.15,1.15])m(T(.13,3.4),kayu,dx+s,dy-1.3,z0-1+i,dm);
  o.fisika.createCollider(RAPIER.ColliderDesc.cuboid(1.2,.08,panjang/2).setTranslation(dx,dy,z0-1+panjang/2-.25));
  for(const z of [z0+5,z0+14]){m(T(.05,1.4),kayu,dx-1.15,dy+.7,z);m(B(.22,.3,.22),lampu,dx-1.15,dy+1.5,z)}
  m(B(.6,.6,.6),kayu,dx+.7,dy+.36,z0+10);m(T(.3,.7),kayu,dx+.7,dy+.41,z0+11);
@@ -21,6 +23,8 @@ export function pasangPantai(o:any){ // scene,fisika,tinggi,pos,yaw,S,info,raft,
  m(new THREE.ExtrudeGeometry(bibir,{depth:.55,bevelSize:.08,bevelThickness:.08}).rotateX(Math.PI/2),kayu,0,.55,0,perahu);
  m(new THREE.ShapeGeometry(s).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:'#5a3b22',side:THREE.DoubleSide}),0,.08,0,perahu);
  for(const z of [-.9,.5])m(B(1.6,.08,.3),kayu,0,.4,z,perahu);
+ pasangAset('dermaga',dm,[0,1,2].map(i=>[dx,dy-1,z0-1+i*5.9,Math.PI] as [number,number,number,number]));
+ pasangAset('perahu',perahu,[[0,0,0,Math.PI/2]]);
  const tx=-17,tz=z0-9,ty=o.tinggi(tx,tz),tenda=new THREE.Group();tenda.position.set(tx,ty,tz);g.add(tenda);
  for(const s2 of [-1,1]){m(B(.06,3,3.4),kain,s2*1.05,1.1,0,tenda).rotation.z=s2*.78;m(T(.06,2.4),kayu,0,1.15,s2*1.65,tenda)}
  m(B(1,.12,2.2),new THREE.MeshStandardMaterial({color:'#7d3f2c',roughness:1}),-.6,.08,-.2,tenda);m(B(.6,.14,.4),kain,-.6,.2,-1,tenda);
@@ -32,6 +36,7 @@ export function pasangPantai(o:any){ // scene,fisika,tinggi,pos,yaw,S,info,raft,
  m(T(.07,3.8),kayu,0,2.2,0,tenda).rotation.x=Math.PI/2;
  const tambang=new THREE.LineBasicMaterial({color:'#d8c393'});
  for(const a of [-1,1])for(const c of [-1,1]){tenda.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,2.2,c*1.85),new THREE.Vector3(a*1.3,.05,c*2.8)]),tambang));m(T(.05,.3),kayu,a*1.3,.12,c*2.8,tenda);m(B(.14,.1,3.5),kayu,a*2.1,.05,0,tenda)}
+ pasangAset('tenda',tenda);
  const kotak=document.createElement('div');kotak.id='kapal';document.getElementById('hud')!.append(kotak);
  const tbl=(f:()=>void)=>{const e=document.createElement('button');e.onclick=f;kotak.append(e);return e};
  let jongkok=false;const px=dx+2.8,pz=z0+13;

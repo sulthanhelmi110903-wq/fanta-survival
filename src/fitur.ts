@@ -1,3 +1,5 @@
+import {pasangAset} from './aset';
+import {sfx} from './sfx';
 import {mulaiRehat} from './rehat';
 import * as THREE from 'three';
 import {pasangPantai} from './pantai';
@@ -17,9 +19,9 @@ export function pasangFitur(o:any){ // o: scene,cam,pos,yaw,tinggi,surya,raft,S,
  const tetes=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(a,3)),new THREE.LineBasicMaterial({color:'#bcd4e0',transparent:true,opacity:.85}));o.scene.add(tetes);
  const kotak=(w:number,h:number,d:number,c:string,y:number,ke:THREE.Object3D,x=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,roughness:.9}));m.position.set(x,y,0);m.castShadow=m.receiveShadow=true;ke.add(m)};
  function taruh(jenis:'kasur'|'peti',x:number,z:number){const q=new THREE.Group();q.position.set(x,o.tinggi(x,z),z);
-  if(jenis==='kasur'){kotak(2,.25,1,'#7a5232',.15,q);kotak(1.8,.15,.9,'#c9b184',.35,q);kotak(.4,.15,.7,'#eee3c4',.48,q,-.65)}else{kotak(.9,.55,.6,'#8a6038',.28,q);kotak(.96,.14,.66,'#5c3d22',.62,q)}g.add(q)}
+  if(jenis==='kasur'){kotak(2,.25,1,'#7a5232',.15,q);kotak(1.8,.15,.9,'#c9b184',.35,q);kotak(.4,.15,.7,'#eee3c4',.48,q,-.65)}else{kotak(.9,.55,.6,'#8a6038',.28,q);kotak(.96,.14,.66,'#5c3d22',.62,q)}g.add(q);pasangAset(jenis,q)}
  function pasang(k:'kasur'|'peti'){const q=o.pos(),x=q.x-Math.sin(o.yaw())*2,z=q.z-Math.cos(o.yaw())*2;if(o.tinggi(x,z)<.5)return o.info('Tidak bisa dipasang di air');
-  o.S()[k].push(k==='peti'?{x,z,isi:{}}:{x,z});taruh(k,x,z);o.ubah(k,-1)}
+  o.S()[k].push(k==='peti'?{x,z,isi:{}}:{x,z});taruh(k,x,z);sfx('pasang');o.ubah(k,-1)}
  const dekat=(x:number,z:number,r=2.5)=>{const q=o.pos();return Math.hypot(q.x-x,q.z-z)<r};
  function tidur(){const S=o.S();if(S.jam>=19)S.hari++;S.jam=6;S.sehat=Math.min(100,S.sehat+30);S.stamina=100;S.lapar=Math.max(5,S.lapar-10);S.haus=Math.max(5,S.haus-12);hujan=0;o.info('Pagi tiba');dispatchEvent(new Event('fs-simpan'))}
  function peti(p:any){buka('Peti Penyimpanan');const baris=(judul:string,isi:any,f:(k:string)=>void)=>{panel.insertAdjacentHTML('beforeend',`<b>${judul}</b>`);for(const k in isi)btn(`${o.nama(k)} ×${isi[k]}`,()=>{f(k);peti(p)},panel)};

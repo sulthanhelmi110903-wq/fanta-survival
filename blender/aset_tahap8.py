@@ -8,6 +8,8 @@ def baru():
             bahan("batu",(.30,.30,.29),.7),bahan("tali",(.50,.38,.18),.9,4))
 def beri(m,b=.02):
     o=bpy.context.object; o.data.materials.append(m)
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.cube_project(cube_size=.8); bpy.ops.object.mode_set(mode='OBJECT')  # tekstur tidak gepeng
     mod=o.modifiers.new("b","BEVEL"); mod.width=b; mod.segments=2
     return o
 def kotak(m,p,s,r=(0,0,0),b=.02):
@@ -42,7 +44,6 @@ def perahu(k,c,s,t):
 def raft(k,c,s,t):
     for i in range(8): batang(k,(0,(i-3.5)*.34,.17),.17,3.2,X)
     for x in (-1.2,1.2): batang(t,(x,0,.36),.04,2.7,Y)
-    batang(k,(0,0,2),.08,3.4)
 def tenda(k,c,s,t):
     for a in (-1,1):
         kotak(c,(a*.85,0,1.05),(.06,3.2,2.55),(0,-a*.68,0)); batang(k,(0,a*1.6,1.05),.06,2.1)
@@ -70,7 +71,17 @@ def ember(k,c,s,t):
     batang(k,(0,0,.02),.18,.04)
     for z in (.08,.29):
         bpy.ops.mesh.primitive_torus_add(major_radius=.2,minor_radius=.012,location=(0,0,z)); beri(s,.002)
-for f in (lapak,dermaga,perahu,raft,tenda,peti,kasur,pancing,kapak,cangkul,tombak,ember):
+def pisau(k,c,s,t):
+    batang(k,(0,0,.08),.025,.16); batang(t,(0,0,.15),.03,.03); kotak(s,(0,0,.29),(.05,.012,.26),b=.005)
+def obor(k,c,s,t):
+    batang(k,(0,0,.3),.025,.6); batang(c,(0,0,.6),.05,.12); batang(t,(0,0,.55),.055,.02)
+def busur(k,c,s,t):
+    for i in range(9):
+        u=(i-4)/4; kotak(k,(.18*(1-u*u),0,.6+u*.55),(.035,.03,.16),(0,-math.atan(.65*u),0),.008)
+    batang(t,(0,0,.6),.004,1.1)
+semua=[]
+for f in (pisau,obor,busur,lapak,dermaga,perahu,raft,tenda,peti,kasur,pancing,kapak,cangkul,tombak,ember):
     f(*baru())
     bpy.ops.export_scene.gltf(filepath=f"{OUT}/{f.__name__}.glb",export_apply=True)
-    print("OK",f.__name__)
+    semua.append(f.__name__); print("OK",f.__name__)
+import json; json.dump(semua,open(f"{OUT}/daftar.json","w"))

@@ -1,3 +1,5 @@
+import {pasangAset} from './aset';
+import {sfx} from './sfx';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 export type Toko={koin:number,xp:number,level:number,q:number,n:number,hari:number,hn:number,hs:number,hariStok:number,stok:Record<string,number>,ikan:number,panen:number};
@@ -18,7 +20,7 @@ export function pasangToko(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:num
  const T=()=>o.S().toko as Toko,simpan=()=>dispatchEvent(new Event('fs-simpan'));
  let ac:AudioContext|undefined;const nada=(...f:number[])=>{ac??=new AudioContext();f.forEach((h,i)=>{const s=ac!.createOscillator(),g=ac!.createGain(),t=ac!.currentTime+i*.09;s.frequency.value=h;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);s.connect(g).connect(ac!.destination);s.start(t);s.stop(t+.2)})};
  function xp(n:number){const t=T();t.xp+=n;while(t.xp>=t.level*60){t.xp-=t.level*60;t.level++;t.koin+=t.level*20;o.info(`Naik ke level ${t.level}! +${t.level*20} koin`);nada(523,659,784,1046)}}
- function hadiah(teks:string,koin:number,x:number){T().koin+=koin;o.info(`Misi selesai: ${teks} · +${koin} koin, +${x} XP`);nada(784,988,1318);xp(x);simpan()}
+ function hadiah(teks:string,koin:number,x:number){T().koin+=koin;o.info(`Misi selesai: ${teks} · +${koin} koin, +${x} XP`);sfx('quest')||nada(784,988,1318);xp(x);simpan()}
  function harian(){const t=T(),h=o.S().hari;if(t.hari!==h){t.hari=h;t.hn=0;t.hs=0}if(t.hariStok!==h){t.hariStok=h;t.stok={}}return HARIAN[h%HARIAN.length]}
  function kejadian(j:string,n=1){const t=T(),m=M[t.q];if(m&&m[0]===j)t.n+=n;const h=harian();if(h[0]===j&&!t.hs){t.hn+=n;if(t.hn>=h[2]){t.hs=1;hadiah(h[1],50,40)}}}
  function catat(k:string,n:number){const t=T(),d=D[k];
@@ -33,6 +35,7 @@ export function pasangToko(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:num
  let px=o.raft.x-11,pz=o.raft.z-3,best=1e9;
  for(let dx=-16;dx<=4;dx+=2)for(let dz=-18;dz<=8;dz+=2){const x=o.raft.x+dx,z=o.raft.z+dz,h=[o.tinggi(x-2.3,z-1.6),o.tinggi(x+2.3,z-1.6),o.tinggi(x-2.3,z+1.6),o.tinggi(x+2.3,z+1.6),o.tinggi(x,z)];if(Math.min(...h)<.55)continue;const skor=(Math.max(...h)-Math.min(...h))*3+Math.hypot(dx+11,dz+3)*.04;if(skor<best){best=skor;px=x;pz=z}}
  const lapak=new THREE.Group();const sudut=[o.tinggi(px-2.3,pz-1.6),o.tinggi(px+2.3,pz-1.6),o.tinggi(px-2.3,pz+1.6),o.tinggi(px+2.3,pz+1.6)];const yTanah=Math.max(...sudut,o.tinggi(px,pz))+.12;lapak.position.set(px,yTanah,pz);o.scene.add(lapak);
+ pasangAset('lapak',lapak,[[0,0,0]],c=>(c as any).geometry?.type==='BoxGeometry');
  const pasir=new THREE.Mesh(new THREE.CylinderGeometry(3.6,4.1,.5,24),new THREE.MeshStandardMaterial({color:'#e3cf9e',roughness:1}));pasir.position.y=-.28;pasir.receiveShadow=true;lapak.add(pasir);
  const kotak=(w:number,h:number,d:number,c:string,x:number,y:number,z:number)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,roughness:.9}));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;lapak.add(m);return m};
  kotak(4.6,.18,3.2,'#8a6b48',0,.02,0);for(const x of[-1.5,1.5])for(const z of[-1,1])kotak(.12,2.6,.12,'#5d3d22',x,1.3,z);
@@ -57,7 +60,7 @@ export function pasangToko(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:num
  function beli(k:string){const t=T(),[h,stok,lv]=D[k],s=t.stok[k]??stok;if(t.koin<h||s<1||t.level<lv)return;t.koin-=h;t.stok[k]=s-1;
   if(HEWAN[k]){const q=o.pos();o.S().hewan.push({j:k.slice(2),x:q.x+1.5,z:q.z,jinak:1,ikut:1,hx:q.x,hz:q.z,lapar:80,haus:80,sehat:100,senang:60,hasil:0,darah:40,mati:0,beli:1})}else o.ubah(k,1);
   nada(988,1318);simpan();gambar()}
- function jualBarang(k:string){if(!(o.S().isi[k]>0))return;o.ubah(k,-1);T().koin+=Math.max(1,D[k][0]>>1);kejadian('jual');nada(1318,988);simpan();gambar()}
+ function jualBarang(k:string){if(!(o.S().isi[k]>0))return;o.ubah(k,-1);T().koin+=Math.max(1,D[k][0]>>1);kejadian('jual');sfx('koin')||nada(1318,988);simpan();gambar()}
  function gambar(){if(!tampil)return;const t=T(),h=harian();panel.innerHTML='';tom('Tutup',tutup);
   if(tampil==='toko'){teks('Pedagang Pak Bahari','h3');teks(`“Selamat datang! Mau beli apa, atau ada hasil yang mau dijual?” · Koin: ${t.koin}`);
    tom(jual?'Beralih ke Beli':'Beralih ke Jual',()=>{jual=!jual;gambar()});

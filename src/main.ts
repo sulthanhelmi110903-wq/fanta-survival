@@ -1,3 +1,6 @@
+import {hitung,pasangAset} from './aset';
+import {pasangSfx,sfxUlang} from './sfx';
+import {mutuTekstur} from './tekstur';
 import {tumpang} from './tumpang';
 import '@fontsource/barlow-semi-condensed/500.css';
 import '@fontsource/barlow-semi-condensed/700.css';
@@ -46,6 +49,7 @@ function grafis(){renderer.setPixelRatio(Math.min(devicePixelRatio,[.7,1,1.5,2][
   surya.shadow.mapSize.setScalar([512,1024,2048,4096][q]*(setelan.bayang===1?.5:1));surya.shadow.map?.dispose();surya.shadow.map=null;
   dunia.rumput.count=Math.min([1500,3500,6500,9000][q],dunia.rumput.instanceMatrix.count);debuG.setDrawRange(0,[60,120,220,300][q]);
   scene.traverse(o=>{const m=(o as THREE.Mesh).material as THREE.Material|undefined;if(m)m.needsUpdate=true});
+  mutuTekstur(q);
   $('gfx').textContent='Grafis: '+tier[q];try{localStorage.setItem('fs-gfx',''+q)}catch{}ukuran()}
 addEventListener('resize',ukuran);grafis();
 // suara: file CC0 di public/assets/audio, prosedural hanya cadangan
@@ -55,7 +59,7 @@ let ambienG:GainNode,efekG:GainNode,ac:AudioContext|undefined,induk:GainNode,der
 function putar(b:AudioBuffer,vol:number,dur?:number,lp=20000,loop=false){const s=ac!.createBufferSource(),f=ac!.createBiquadFilter(),g=ac!.createGain();s.buffer=b;s.loop=loop;f.frequency.value=lp;g.gain.value=vol;
   if(dur){g.gain.setValueAtTime(vol,ac!.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac!.currentTime+dur)}s.playbackRate.value=loop?1:.9+Math.random()*.2;s.connect(f).connect(g).connect(loop?ambienG:efekG);s.start(0,0,dur)}
 function bunyi(n:Nama,vol:number){if(!ac)return;const b=buf[n];if(b)putar(b,vol*4,.5);else putar(derau,vol,.2,n==='pasir'?2500:700)}
-async function audio(){ac=new AudioContext();induk=ac.createGain();induk.connect(ac.destination);induk.gain.value=senyap?0:setelan.induk;ambienG=ac.createGain();efekG=ac.createGain();ambienG.gain.value=setelan.ambien;efekG.gain.value=setelan.efek;ambienG.connect(induk);efekG.connect(induk);
+async function audio(){ac=new AudioContext();induk=ac.createGain();induk.connect(ac.destination);induk.gain.value=senyap?0:setelan.induk;ambienG=ac.createGain();efekG=ac.createGain();ambienG.gain.value=setelan.ambien;efekG.gain.value=setelan.efek;ambienG.connect(induk);efekG.connect(induk);pasangSfx(ac,efekG,ambienG);
   derau=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const a=derau.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
   await Promise.all((Object.keys(BERKAS) as Nama[]).map(async n=>{try{buf[n]=await ac!.decodeAudioData(await(await fetch('/assets/audio/'+BERKAS[n])).arrayBuffer())}catch{console.warn('suara cadangan:',n)}}));
   if(buf.ombak)putar(buf.ombak,.4,undefined,20000,true);else putar(derau,.08,undefined,500,true);
@@ -112,16 +116,17 @@ function langkah(){
     if(sebelum*Math.sin(fase)<0&&(darat||renang))bunyi(renang?'renang':t.y<2.9?'pasir':'rumput',.1)}
   const s=Math.sin(fase)*Math.min(1,gerak/4);anggota.forEach((g,i)=>g.rotation.x=renang?Math.sin(fase+i*3)*1.4:darat?s*(i===0||i===3?1:-1):-.5)}
 let hg:GainNode|undefined,akhir=0;
-function hujanSuara(v:number){if(!ac)return;if(!hg){const s=ac.createBufferSource(),f=ac.createBiquadFilter();hg=ac.createGain();s.buffer=derau;s.loop=true;f.frequency.value=3500;s.connect(f).connect(hg).connect(ambienG);s.start()}hg.gain.value=v}
+function hujanSuara(v:number){if(!ac)return;if(sfxUlang('amb-hujan',v*4))return;if(!hg){const s=ac.createBufferSource(),f=ac.createBiquadFilter();hg=ac.createGain();s.buffer=derau;s.loop=true;f.frequency.value=3500;s.connect(f).connect(hg).connect(ambienG);s.start()}hg.gain.value=v}
 function gambar(){
   const kini=performance.now();if(setelan.fps&&kini-akhir<1000/setelan.fps-2)return;akhir=kini;
   const d=Math.min(jam.getDelta(),.1),w=jam.elapsedTime;
   bolehLari=surv.tick(d,main&&!ditahan,diMenu,(lari||!!tombol.ShiftLeft)&&(!!jx||!!jy||!!tombol.KeyW||!!tombol.KeyA||!!tombol.KeyS||!!tombol.KeyD));
+  su.rayleigh.value=diMenu?3.2:1.4;su.turbidity.value=diMenu?8:2.5;if(diMenu){surya.color.set('#ff9a52');(scene.fog as THREE.FogExp2).color.set('#d9967a')}
   if(main&&!ditahan){akum+=d;while(akum>=dt){langkah();akum-=dt}}
   const t=badan.translation();orang.position.set(t.x,t.y,t.z);orang.visible=false;dunia.uT.value=w;gumpalan(w,[0,6,11,16][q]);
   const kepala=new THREE.Vector3(t.x,t.y+(surv.tunggang()?1.9:.75)+Math.sin(w*1.7)*.012+Math.abs(Math.sin(fase))*.05,t.z);
   const lihat=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(pitch,yaw,0,'YXZ'));
-  if(diMenu){cam.position.set(-3+Math.sin(w*.1)*1.5,raft.position.y+3.5,mulaiZ+8);cam.lookAt(-3,raft.position.y+.5,mulaiZ)}else{cam.position.copy(kepala);cam.lookAt(kepala.add(lihat))}
+  if(diMenu){const r=raft.position;cam.position.set(r.x+6.5+Math.sin(w*.09)*1.2,r.y+2.4+Math.sin(w*.13)*.25,r.z+4+Math.cos(w*.09)*1.2);cam.lookAt(r.x-2,r.y+1.2,r.z+2.2)}else{cam.position.copy(kepala);cam.lookAt(kepala.add(lihat))}
   lengan.visible=!diMenu;lengan.position.y=-.32+Math.abs(Math.sin(fase))*.025;
   surya.position.set(t.x,t.y,t.z).addScaledVector(arah,70);surya.target.position.set(t.x,t.y,t.z);
   debu.position.set(t.x+Math.sin(w*.2),t.y+1+Math.sin(w*.5)*.4,t.z);debu.rotation.y=w*.02;
@@ -134,18 +139,19 @@ let total=0,selesai=0;const muat=async(p:string)=>{total++;try{return await new 
 if((import.meta as any).env.DEV)(window as any).__tp=(x:number,y:number,z:number)=>{badan.setTranslation({x,y,z},true);badan.setNextKinematicTranslation({x,y,z});vy=0};
 const bayang=(o:THREE.Object3D)=>o.traverse(c=>{c.castShadow=c.receiveShadow=true});
 muat('characters/pemain').then(g=>{if(!g)return;orang.children.forEach(c=>c.visible=false);g.scene.position.y=-.9;bayang(g.scene);orang.add(g.scene);mixer=new THREE.AnimationMixer(g.scene);for(const c of g.animations)aksi[c.name]=mixer.clipAction(c)});
-for(const [p,t] of [['buildings/raft',raft],['buildings/gubuk',null]] as const)muat(p).then(g=>{if(!g)return;bayang(g.scene);if(t){t.children.forEach(c=>c.visible=false);g.scene.position.y=-.2;t.add(g.scene)}else{g.scene.position.set(-9,tinggi(-9,mulaiZ-8),mulaiZ-8);scene.add(g.scene);fisika.createCollider(RAPIER.ColliderDesc.cuboid(1.6,1.5,1.6).setTranslation(-9,g.scene.position.y+1.5,mulaiZ-8))}});
+for(const [p,t] of [['buildings/raft',raft],['buildings/gubuk',null]] as const)muat(p).then(g=>{if(!g)return;bayang(g.scene);if(t){if(t.userData.t8)return;t.children.forEach(c=>c.visible=false);g.scene.position.y=-.2;t.add(g.scene)}else{g.scene.position.set(-9,tinggi(-9,mulaiZ-8),mulaiZ-8);scene.add(g.scene);fisika.createCollider(RAPIER.ColliderDesc.cuboid(1.6,1.5,1.6).setTranslation(-9,g.scene.position.y+1.5,mulaiZ-8))}});
 async function ganti(nama:string,asal:THREE.InstancedMesh[]){const v=await Promise.all([1,2,3].map(i=>muat(`environment/${nama}_${i}`)));if(v.some(g=>!g))return;const n=asal[0].count,mm=new THREE.Matrix4();
   v.forEach((g,j)=>{g!.scene.updateMatrixWorld(true);g!.scene.traverse(o=>{const s=o as THREE.Mesh;if(!s.isMesh)return;const im=new THREE.InstancedMesh(s.geometry.clone().applyMatrix4(s.matrixWorld),s.material,Math.ceil(n/3));let k=0;for(let i=j;i<n;i+=3){asal[0].getMatrixAt(i,mm);im.setMatrixAt(k++,mm)}im.count=k;bayang(im);scene.add(im)})});
   asal.forEach(a=>a.visible=false)}
 ganti('palem',dunia.palem);ganti('batu',[dunia.batu]);
 renderer.setAnimationLoop(gambar);
+pasangAset('raft',raft,[[0,-.2,0]]);
 
 const surv=pasangSurvival({fisika,cam,scene,orang,palem:dunia.palem[0],batu:dunia.batu,raft:raft.position,pos:()=>badan.translation(),pindah:(p:{x:number,y:number,z:number})=>{badan.setTranslation(p,true);badan.setNextKinematicTranslation(p);vy=0},yaw:()=>yaw,tinggi,surya,hujanSuara,arah,langit:su.sunPosition,kabut:(scene.fog as THREE.FogExp2).color,
   tabrakan:(x,z,a)=>fisika.forEachCollider(c=>{const t=c.translation();if(Math.abs(t.x-x)<.05&&Math.abs(t.z-z)<.05)c.setEnabled(a)}),
   jeda:j=>{main=!j;jx=jy=0},hidup:()=>{const p={x:mulaiX,y:tinggi(mulaiX,mulaiZ)+2,z:mulaiZ};badan.setTranslation(p,true);badan.setNextKinematicTranslation(p);vy=0},suara:()=>bunyi('pasir',.25)});
 pasangUI({
-  tahan:t=>{ditahan=t;jx=jy=0;idJoy=idLihat=-1;lompat=false;$('knob').style.transform='';if(t)ac?.suspend();else if(main||diMenu)ac?.resume()},kemajuan:()=>total?selesai/total:1,
+  tahan:t=>{ditahan=t;jx=jy=0;idJoy=idLihat=-1;lompat=false;$('knob').style.transform='';if(t)ac?.suspend();else if(main||diMenu)ac?.resume()},kemajuan:()=>(selesai+hitung.selesai)/(total+hitung.total),aset:()=>`${selesai+hitung.selesai}/${total+hitung.total} aset`,
   mulai:v=>{tumpang.p=tumpang.darat=null;const p=v?.pos.length?v.pos:[mulaiX,tinggi(mulaiX,mulaiZ)+2,mulaiZ];badan.setTranslation({x:p[0],y:p[1],z:p[2]},true);badan.setNextKinematicTranslation({x:p[0],y:p[1],z:p[2]});yaw=v?.yaw??0;vy=0;surv.muat(v?.ekstra);if(v?.pos.length&&p[1]<tinggi(p[0],p[2])+.5){badan.setTranslation({x:p[0],y:tinggi(p[0],p[2])+1.2,z:p[2]},true);badan.setNextKinematicTranslation({x:p[0],y:tinggi(p[0],p[2])+1.2,z:p[2]})}diMenu=false;main=true;$('hud').style.display='block';if(!ac)audio();else ac.resume()},
   jeda:j=>{main=!j;jx=jy=0;for(const k in tombol)tombol[k]=false;if(j)ac?.suspend();else ac?.resume()},
   menu:()=>{main=false;diMenu=true;$('hud').style.display='none';ac?.suspend()},

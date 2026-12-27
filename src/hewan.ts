@@ -1,3 +1,4 @@
+import {sfx} from './sfx';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {clone as klonTulang} from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -108,7 +109,7 @@ export function pasangHewan(o:{S:()=>{air:number},sumur:()=>boolean,siap:(k:stri
    let x=((i*7)%23)-11,hz=j==='kuda'?z-20:j==='musang'?z-16:j==='labalaba'?z-34-(i%2)*8:LIAR.includes(j)?z-28-(i%5)*6:z-6-(i%4)*3;if(j==='kuda')x=9;if(j==='musang')x=-9;if(j==='labalaba')x=i%2?13:-13;for(let n=0;n<60&&o.tinggi(x,hz)<.8;n++)hz-=1;
    o.data().push({j,x,z:hz,jinak:0,ikut:0,hx:x,hz,lapar:60,haus:60,sehat:100,senang:50,hasil:0,darah:j==='rusa'||j==='babihutan'?100:40,mati:0})})}
  let ac:AudioContext|undefined;
- function suaraHewan(f:number,n=2){ac??=new AudioContext();for(let i=0;i<n;i++){const s=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.18;s.type='sawtooth';s.frequency.setValueAtTime(f,t);s.frequency.exponentialRampToValueAtTime(f*.6,t+.12);g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);s.connect(g).connect(ac.destination);s.start(t);s.stop(t+.15)}}
+ function suaraHewan(f:number,n=2){const j=Object.keys(suaraJenis).find(k=>suaraJenis[k]===f);if(j&&sfx('hewan-'+j))return;ac??=new AudioContext();for(let i=0;i<n;i++){const s=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.18;s.type='sawtooth';s.frequency.setValueAtTime(f,t);s.frequency.exponentialRampToValueAtTime(f*.6,t+.12);g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);s.connect(g).connect(ac.destination);s.start(t);s.stop(t+.15)}}
  const suaraJenis:Record<string,number>={anjing:260,kucing:700,ayam:520,bebek:330,sapi:110,kambing:380,domba:300,babi:170,kelinci:900,kuda:90,musang:620,labalaba:1200};
  const hud=document.getElementById('hud')!,css=document.createElement('style');
  css.textContent=`#hp{position:fixed;inset:54px 10% 8px;display:none;overflow:auto;padding:10px;z-index:2;pointer-events:auto;background:#08202aee;border:1px solid #f29a2e;border-radius:10px;font-size:13px}#hp p{margin:6px 0}#hp button{min-height:40px}#hp .aksi{display:flex;flex-wrap:wrap;gap:5px;align-items:center}#hp .aksi button{padding:4px 10px}#hp .aksi span{flex:1 0 100%}#ah{position:fixed;right:20px;bottom:275px;min-height:48px;pointer-events:auto;display:none}`;document.head.append(css);

@@ -9,7 +9,19 @@ Save: IndexedDB `fanta` (5 slot); setelan: localStorage `fs-set`.
 - amb-angin.ogg — oleh Cinetony (freesound.org/s/563571), CC0
 - sfx-langkah-rumput.ogg — oleh ChloePieterse (freesound.org/s/764531), CC0
 - sfx-langkah-kerikil.ogg — oleh HenKonen (freesound.org/s/682131), CC0 (dipakai di pasir)
-SFX baru Phase 4 (tebang/tambang/makan/crafting) masih memakai berkas langkah sebagai cadangan, belum suara Freesound khusus.
+SFX khusus Freesound CC0 (terhubung tahap 9 v1.5.0):
+- sfx-tebang.ogg — "Wood Chop 10.wav" oleh wavecal22 (freesound.org/s/537386), CC0
+- sfx-tambang.ogg — "Pickaxe1" oleh NoisyRedFox (freesound.org/s/760565), CC0
+- sfx-makan.ogg — "Eating a cracker (Mouth closed)" oleh Rudmer_Rotteveel (freesound.org/s/364924), CC0, dipotong 2 dtk
+- sfx-crafting.ogg — "Anvil - Hammer on 6mm steel 1 time short" oleh ldezem (freesound.org/s/386130), CC0
+- sfx-pasang.ogg — "Hitting nails with Hammer.wav" oleh aidansamuel (freesound.org/s/540139), CC0, dipotong 1,5 dtk
+- sfx-api.ogg — "Crackling Flames (loop)" oleh NickTayloe (freesound.org/s/813328), CC0, dipotong 15 dtk
+- sfx-hewan-ayam.ogg — "Chicken clucking" oleh Breviceps (freesound.org/s/456803), CC0, dipotong 4 dtk
+- sfx-hewan-sapi.ogg — "Cow - Moo 1" oleh JarredGibb (freesound.org/s/233130), CC0
+- sfx-koin.ogg — "Pickup_Coin56.wav" oleh combine2005 (freesound.org/s/456693), CC0
+- sfx-quest.ogg — "jingle_quest_done.wav" oleh metalfortress (freesound.org/s/611791), CC0
+- amb-hujan.ogg — "Rain From Inside a Car Loop (1)" oleh OwlStorm (freesound.org/s/541291), CC0, dipotong 20 dtk
+Aset GLB Blender tahap 8 (terhubung tahap 9 v1.5.0): public/assets/t8/ lapak/dermaga/perahu/raft/tenda/peti/kasur/pancing/kapak/cangkul/tombak/ember.glb dirender Blender 4.2.9 lokal dari blender/aset_tahap8.py.
 
 ## Aset (meter; origin di dasar; tekstur 256px BaseColor, Roughness, Normal; tanpa AO, metallic 0)
 | File | Ukuran | Catatan |
@@ -65,3 +77,6 @@ Panel bawah 8 slot manual (Tas → Ke Panel → ketuk slot), ketuk lagi slot ter
 
 ## Tahap 7 v1.3.0
 Alat: pisau (potong serat, berburu dekat, hasil +1), jaring ikan, perangkap hewan, lentera tangan, kompas (src/alat.ts). Bangunan: Rumah Kaca (tanaman di dalamnya tumbuh 1,6x dan hemat air) dan Kandang Besar (hasil ternak 2x). Pratinjau Bangun batal setelah pasang; HUD disembunyikan saat Jeda. Hewan jinak minum sendiri, pulang ke kandang saat malam, dan beranak; burung bisa terbang. Toko, resep, dan misi ditambah. Kabut berlapis (src/kabut.ts), tepi bangunan membulat. Logika murni: src/logika.ts.
+
+## Tahap 9 v1.5.0
+GLB Blender tahap 8 terpasang via pemuat generik src/aset.ts (daftar.json): lapak, dermaga, perahu, raft, tenda, peti, kasur, kapak, pancing, cangkul, tombak, ember (tangan POV). SFX Freesound CC0 terhubung slot src/sfx.ts (daftar.json): tebang, tambang, makan, crafting, pasang, api loop, koin, quest, hujan loop, hewan ayam+sapi. Menu/loading sinematik, grafis normal/roughness/rim. APK Android id.fantasurvival.app (instal-timpa, signing key stabil di luar repo).
