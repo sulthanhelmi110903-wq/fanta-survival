@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {pasangKebun,BARANG,RESEP,bisaDipakai,makan,Petak} from './kebun';
+import {pasangHewan,BARANG_HEWAN,RESEP_HEWAN,Hewan} from './hewan';
 import {pasangBangun,Bagian} from './bangun';
 import RAPIER from '@dimforge/rapier3d-compat';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -12,12 +13,12 @@ const B:Record<string,{n:string,d:string,b:number,w:string,i:string}>={
  tali:{n:'Tali Serat',d:'Bahan alat.',b:.3,w:'#d8bd78',i:'M4 8q8-7 16 0t-8 8-4-4 12 0v4q-8 9-16 0z'},
  kapak:{n:'Kapak Batu',d:'Alat: menebang dan menambang lebih cepat.',b:3,w:'#cfcbc0',i:'M13 3l8 5-4 6-4-3-8 11-3-2 8-11z'},
  api:{n:'Api Unggun',d:'Bangunan: pakai untuk memasang. Memulihkan kesehatan.',b:5,w:'#f29a2e',i:'M12 2c2 5 7 8 6 13a6 6 0 01-12 0c0-3 2-5 3-7 1 2 2 2 3 2 1-3 0-5 0-8z'}};
-Object.assign(B,BARANG);
-const R:[string,Isi][]=[['tali',{serat:3}],['kapak',{kayu:3,batu:2,tali:1}],...RESEP,['api',{kayu:5,batu:3}]];
+Object.assign(B,BARANG,BARANG_HEWAN);
+const R:[string,Isi][]=[['tali',{serat:3}],['kapak',{kayu:3,batu:2,tali:1}],...RESEP,...RESEP_HEWAN,['api',{kayu:5,batu:3}]];
 const ikon=(k:string)=>`<svg viewBox="0 0 24 24" fill="${B[k].w}"><path d="${B[k].i}"/></svg>`;
 export function pasangSurvival(o:{fisika:RAPIER.World,cam:THREE.Camera,scene:THREE.Scene,orang:THREE.Group,palem:THREE.InstancedMesh,batu:THREE.InstancedMesh,raft:THREE.Vector3,pos:()=>{x:number,y:number,z:number},yaw:()=>number,tinggi:(x:number,z:number)=>number,
  tabrakan:(x:number,z:number,aktif:boolean)=>void,jeda:(j:boolean)=>void,hidup:()=>void,suara:()=>void,surya:THREE.DirectionalLight,arah:THREE.Vector3,langit:{value:THREE.Vector3},kabut:THREE.Color}){
- const awal=()=>({sehat:100,lapar:80,haus:80,stamina:100,jam:8,hari:1,isi:{} as Isi,pilih:0,hilang:[] as number[][],api:[] as number[][],kebun:[] as Petak[],bangun:[] as Bagian[]});
+ const awal=()=>({sehat:100,lapar:80,haus:80,stamina:100,jam:8,hari:1,isi:{} as Isi,pilih:0,hilang:[] as number[][],api:[] as number[][],kebun:[] as Petak[],hewan:[] as Hewan[],bangun:[] as Bagian[]});
  let S=awal(),mati=false,ayun=0,sebab='';
  const m=new THREE.Matrix4(),p=new THREE.Vector3(),nol=new THREE.Matrix4().makeScale(0,0,0);
  const sumber=[o.palem,o.batu].flatMap((im,j)=>Array.from({length:im.count},(_,i)=>{im.getMatrixAt(i,m);p.setFromMatrixPosition(m);return{x:p.x,z:p.z,pohon:j===0,kena:0}}));
@@ -56,7 +57,7 @@ export function pasangSurvival(o:{fisika:RAPIER.World,cam:THREE.Camera,scene:THR
   for(const k of ks){const r=document.createElement('p');r.innerHTML=`${ikon(k)} <b>${B[k].n}</b> ×${S.isi[k]}. ${B[k].d}`;if(k==='kelapa'||k==='api'||bisaDipakai(k))tombol('Pakai',()=>pakai(k),r);tombol('Buang',()=>ubah(k,-1),r);tas.append(r)}
   tas.insertAdjacentHTML('beforeend','<h3>Buat Barang</h3>');
   for(const [k,butuh] of R){const r=document.createElement('p'),cukup=Object.entries(butuh).every(([a,n])=>(S.isi[a]||0)>=n);r.innerHTML=`${ikon(k)} <b>${B[k].n}</b>: ${Object.entries(butuh).map(([a,n])=>`${B[a].n} ${S.isi[a]||0}/${n}`).join(', ')}`;
-   tombol('Buat',()=>{for(const [a,n] of Object.entries(butuh))ubah(a,-n);ubah(k,1);info('Dibuat: '+B[k].n);o.suara()},r).disabled=!cukup;tas.append(r)}}
+   tombol('Buat',()=>{for(const [a,n] of Object.entries(butuh))ubah(a,-n);ubah(k,k==='panah'?5:1);info('Dibuat: '+B[k].n);o.suara()},r).disabled=!cukup;tas.append(r)}}
  tasb.onclick=()=>{tas.style.display=tas.style.display==='block'?'none':'block';gambarTas()};
  const dekat=()=>{const q=o.pos();return sumber.find(s=>Math.hypot(s.x-q.x,s.z-q.z)<(s.pohon?1.8:2.4)&&!S.hilang.some(h=>h[0]===s.x&&h[1]===s.z))};
  function aksi(){const s=dekat();if(!s){const k=terpilih();if(k)pakai(k);return}ayun=.35;o.suara();s.kena+=terpilih()==='kapak'?3:1;if(s.kena<6)return info(`${s.pohon?'Menebang':'Menambang'} ${Math.round(s.kena/6*100)}%`);
@@ -71,13 +72,15 @@ export function pasangSurvival(o:{fisika:RAPIER.World,cam:THREE.Camera,scene:THR
  gambarTas();
  const kb=pasangKebun({...o,data:()=>S.kebun,isi:()=>S.isi,ubah,info:(t:string)=>info(t),dekatApi:()=>{const q=o.pos();return S.api.some(a=>Math.hypot(a[0]-q.x,a[1]-q.z)<2.6)}});
  if((import.meta as any).env.DEV)(window as any).__kb={...kb.uji,S:()=>S,ubah,pakai};
+ const hw=pasangHewan({...o,data:()=>S.hewan,bangun:()=>S.bangun,jam:()=>S.jam,isi:()=>S.isi,ubah,info:(t:string)=>info(t)});
+ if((import.meta as any).env.DEV)(window as any).__hw=hw.uji;
  const bg=pasangBangun({...o,data:()=>S.bangun,isi:()=>S.isi,ubah});
  if((import.meta as any).env.DEV)(window as any).__uji={...bg.uji,S:()=>S,ubah,pos:o.pos};
  return{
   data:()=>({...S,sehat:S.sehat>0?S.sehat:50}),
   muat(d?:ReturnType<typeof awal>){for(const [im,i,x] of asli.splice(0).reverse()){im.setMatrixAt(i,x);im.instanceMatrix.needsUpdate=true}for(const h of S.hilang)o.tabrakan(h[0],h[1],true);unggun.splice(0).forEach(g=>g.removeFromParent());
-   S={...awal(),...structuredClone(d??{})};sumber.forEach(s=>s.kena=0);S.hilang.forEach(h=>hilangkan(h[0],h[1]));S.api.forEach(a=>pasangApi(a[0],a[1]));mati=false;gambarTas();kb.muat();bg.muat()},
-  tick(dt:number,main:boolean,menu:boolean,lari:boolean){waktu(menu);bg.tick(dt);kb.tick(dt,main&&!mati);if(!main||mati)return lari;const q=o.pos();
+   S={...awal(),...structuredClone(d??{})};sumber.forEach(s=>s.kena=0);S.hilang.forEach(h=>hilangkan(h[0],h[1]));S.api.forEach(a=>pasangApi(a[0],a[1]));mati=false;gambarTas();hw.muat();kb.muat();bg.muat()},
+  tick(dt:number,main:boolean,menu:boolean,lari:boolean){waktu(menu);bg.tick(dt);kb.tick(dt,main&&!mati);hw.tick(dt,main&&!mati);if(!main||mati)return lari;const q=o.pos();
    S.jam+=dt/25;if(S.jam>=24){S.jam-=24;S.hari++}
    S.lapar=Math.max(0,S.lapar-dt*.11);S.haus=Math.max(0,S.haus-dt*(lari?.3:.17));S.stamina=THREE.MathUtils.clamp(S.stamina+dt*(lari?-9:S.haus<20?3:7),0,100);
    const hangat=unggun.some(g=>Math.hypot(g.position.x-q.x,g.position.z-q.z)<3);

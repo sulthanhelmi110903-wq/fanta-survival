@@ -7,6 +7,7 @@ const J:Record<string,[string,Isi,string]>={
  fondasi:['Fondasi',{kayu:6,batu:4},'M3 14h18v6H3z'],lantai:['Lantai',{kayu:4},'M2 12l10-5 10 5-10 5z'],
  dinding:['Dinding',{kayu:4,serat:2},'M3 4h18v16H3z'],jendela:['Dinding Jendela',{kayu:4,serat:2},'M3 4h18v16H3zm5 4v6h8V8z'],
  pintu:['Pintu',{kayu:5,serat:3},'M5 3h14v18h-4v-8H9v8H5z'],atap:['Atap',{kayu:4,serat:4},'M2 16l10-11 10 11z'],
+ pagar:['Pagar Ternak',{kayu:3},'M3 8h3v12H3zm15 0h3v12h-3zM3 11h18v2H3zm0 5h18v2H3z'],kandang:['Kandang Ayam',{kayu:8,serat:4},'M3 11l9-7 9 7v9H3zm7 3v6h4v-6z'],
  tangga:['Tangga',{kayu:6,serat:2},'M3 20v-4h5v-4h5V8h5V4h3v16z'],raft:['Fondasi Raft',{kayu:6,serat:4},'M2 9h20v3H2zm0 5h20v3H2z']};
 const nama:Isi|any={kayu:'Kayu',batu:'Batu',serat:'Serat'};
 const dasar=(j:string)=>j==='fondasi'||j==='raft'||j==='lantai',tembok=(j:string)=>j==='dinding'||j==='jendela'||j==='pintu';
@@ -25,6 +26,8 @@ export function pasangBangun(o:{scene:THREE.Scene,fisika:RAPIER.World,cam:THREE.
  // kotak: [lebar,tinggi,dalam,x,y,z,miring]
  function kotak(p:Bagian):number[][]{const[j,x,y,z,,b]=p;
   if(j==='fondasi'){const h=Math.max(.4,y-o.tinggi(x,z)+.8);return[[2,h,2,0,-h/2,0]]}
+  if(j==='pagar')return[[.14,1,.14,-.93,.5,1],[.14,1,.14,.93,.5,1],[2,.1,.08,0,.45,1],[2,.1,.08,0,.82,1]];
+  if(j==='kandang')return[[1.4,.75,1.2,0,.6,0],[1.65,.12,1.45,0,1.04,0],[.12,.25,.12,-.6,.12,-.5],[.12,.25,.12,.6,.12,-.5],[.12,.25,.12,-.6,.12,.5],[.12,.25,.12,.6,.12,.5]];
   if(j==='raft')return[[2,.3,2,0,-.15,0]];if(j==='lantai')return[[2,.16,2,0,-.08,0]];if(j==='atap')return[[2.2,.16,2.2,0,-.02,0]];
   if(j==='dinding')return[[2,H,.16,0,H/2,1]];
   if(j==='jendela')return[[2,.9,.16,0,.45,1],[2,.6,.16,0,2.2,1],[.5,1,.16,-.75,1.4,1],[.5,1,.16,.75,1.4,1]];
@@ -42,7 +45,7 @@ export function pasangBangun(o:{scene:THREE.Scene,fisika:RAPIER.World,cam:THREE.
  function wujud(p:Bagian){const b={p,g:bentuk(p),c:[] as RAPIER.Collider[]};induk.add(b.g);badan(b);benda.push(b)}
  const dekatRakit=(x:number,z:number)=>Math.max(Math.abs(x-o.raft.x),Math.abs(z-o.raft.z));
  function sah(p:Bagian,l:Bagian[]):boolean{const[j,x,y,z]=p;
-  if(j==='fondasi')return true;
+  if(j==='fondasi'||j==='pagar'||j==='kandang')return true;
   if(j==='raft'){const lihat=new Set<Bagian>(),antre=l.filter(a=>a[0]==='raft'&&dekatRakit(a[1],a[3])<2.7);antre.forEach(a=>lihat.add(a));
    for(const a of antre)for(const b of l)if(b[0]==='raft'&&!lihat.has(b)&&Math.abs(Math.abs(a[1]-b[1])+Math.abs(a[3]-b[3])-2)<.1){lihat.add(b);antre.push(b)}return lihat.has(p)}
   if(j==='lantai'||j==='atap')return l.some(a=>dasar(a[0])&&sama(a,x,z,y-H))&&l.some(a=>{if(!tembok(a[0])||Math.abs(a[2]-y+H)>.1)return false;const[ex,ez]=tepi(a);return Math.abs(Math.hypot(ex-x,ez-z)-1)<.1});
@@ -52,7 +55,8 @@ export function pasangBangun(o:{scene:THREE.Scene,fisika:RAPIER.World,cam:THREE.
  const efek=(p:Bagian)=>{debu.position.set(p[1],p[2]+.3,p[3]);debuT=.7;o.suara();dispatchEvent(new Event('fs-simpan'))};
  function hitung():[Bagian,string]{const t=o.pos(),x=t.x-Math.sin(o.yaw())*2.6,z=t.z-Math.cos(o.yaw())*2.6,kaki=t.y-.9,l=o.data();
   let p:Bagian=[pilih,x,kaki,z,rot,0],salah='';
-  if(pilih==='fondasi'){const a=l.filter(a=>a[0]==='fondasi'||a[0]==='raft').find(a=>Math.hypot(a[1]-x,a[3]-z)<3.2);
+  if(pilih==='pagar'||pilih==='kandang'){p[1]=2*Math.round(x/2);p[3]=2*Math.round(z/2);const[ex,ez]=pilih==='pagar'?tepi(p):[p[1],p[3]];p[2]=o.tinggi(ex,ez);if(p[2]<.5)salah='Terlalu dekat air'}
+  else if(pilih==='fondasi'){const a=l.filter(a=>a[0]==='fondasi'||a[0]==='raft').find(a=>Math.hypot(a[1]-x,a[3]-z)<3.2);
    p[1]=a?a[1]+2*Math.round((x-a[1])/2):2*Math.round(x/2);p[3]=a?a[3]+2*Math.round((z-a[3])/2):2*Math.round(z/2);
    const s=[[0,0],[-1,-1],[1,-1],[-1,1],[1,1]].map(([i,k])=>o.tinggi(p[1]+i,p[3]+k)),atas=Math.max(...s);p[2]=a?a[2]:atas+.1;
    if(Math.min(...s)<.2)salah='Terlalu dekat air';else if(atas>p[2]+.05||p[2]-Math.min(...s)>2)salah='Tanah terlalu miring';else if(dekatRakit(p[1],p[3])<2.5)salah='Menimpa rakit'}
@@ -63,7 +67,7 @@ export function pasangBangun(o:{scene:THREE.Scene,fisika:RAPIER.World,cam:THREE.
   else{const atas=pilih==='lantai'||pilih==='atap'?H:0,nilai=(a:Bagian)=>Math.hypot(a[1]-x,a[3]-z)+Math.abs(a[2]-kaki)*.6;
    const a=l.filter(a=>dasar(a[0])).sort((a,b)=>nilai(a)-nilai(b))[0];
    if(!a||Math.hypot(a[1]-x,a[3]-z)>3)salah='Butuh fondasi atau lantai';else{p[1]=a[1];p[2]=a[2]+atas;p[3]=a[3];if(!sah(p,l))salah='Butuh dinding penopang di bawahnya'}}
-  const slot=(a:Bagian)=>{if(Math.abs(a[2]-p[2])>.1)return false;if(tembok(p[0])){const[i,k]=tepi(a),[m,n]=tepi(p);return tembok(a[0])&&Math.hypot(i-m,k-n)<.1}
+  const slot=(a:Bagian)=>{if(Math.abs(a[2]-p[2])>.1)return false;if(tembok(p[0])||p[0]==='pagar'){const[i,k]=tepi(a),[m,n]=tepi(p);return(tembok(a[0])||a[0]==='pagar')&&Math.hypot(i-m,k-n)<.1}
    const gol=(j:string)=>dasar(j)||j==='atap'?'alas':j;return gol(a[0])===gol(p[0])&&Math.hypot(a[1]-p[1],a[3]-p[3])<1.9};
   if(!salah&&l.some(slot))salah='Tempat sudah terisi';
   if(!salah&&(pilih==='fondasi'||pilih==='raft')&&o.fisika.intersectionWithShape({x:p[1],y:p[2]+.65,z:p[3]},{x:0,y:0,z:0,w:1},new RAPIER.Cuboid(.85,.4,.85)))salah='Terhalang benda';
