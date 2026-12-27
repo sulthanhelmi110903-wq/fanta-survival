@@ -3,7 +3,8 @@ import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {clone as klonTulang} from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type {Bagian} from './bangun';
-export type Hewan={j:string,x:number,z:number,jinak:number,ikut:number,hx:number,hz:number,lapar:number,haus:number,sehat:number,senang:number,hasil:number,darah:number,mati:number};
+import {cariPasangan,tepiAir,lokal,dindingKandang} from './logika';
+export type Hewan={j:string,x:number,z:number,jinak:number,ikut:number,hx:number,hz:number,lapar:number,haus:number,sehat:number,senang:number,hasil:number,darah:number,mati:number,kawin?:number,anak?:number,beli?:number};
 type Isi=Record<string,number>;
 // nama,warna,warna2,panjang,tebal,kaki,leher,telinga,ekor,ciri
 const J:Record<string,[string,string,string,number,number,number,number,number,number,string]>={
@@ -84,7 +85,25 @@ export function pasangHewan(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:nu
    if(unggas)t(badan,bola,mats[j+'s']??=polos(w2),x*r*.9,k+r*1.05,-p*.05,r*.2,r*.55,p*.34)}
   t(kepala,unggas?kerucut:bola,unggas?jingga:m,0,l-hr*.2,l*.45+hr*1.1,hr*.45,unggas?hr:hr*.4,j==='bebek'?hr*.2:hr*.45).rotation.x=unggas?1.57:0;if(j==='ayam')t(kepala,bola,merah,0,l+hr,l*.45,hr*.2,hr*.45,hr*.6);
   t(badan,bola,m,0,k+r*1.4,-p/2,r*.18,r*.18,ek).rotation.x=.6;return{g,badan,kepala,kaki}}
- type Rupa=ReturnType<typeof model>&{a:number,f:number,w:number,aksi:number,makan:number,mixer?:THREE.AnimationMixer,klip?:THREE.AnimationClip[],anim?:string,aksiAnim?:THREE.AnimationAction};const rupa=new Map<Hewan,Rupa>();
+ type Rupa=ReturnType<typeof model>&{tinggi?:number,terbangSisa?:number,sayap?:THREE.Group,air?:[number,number]|null,cariAir?:number,a:number,f:number,w:number,aksi:number,makan:number,mixer?:THREE.AnimationMixer,klip?:THREE.AnimationClip[],anim?:string,aksiAnim?:THREE.AnimationAction};const rupa=new Map<Hewan,Rupa>();
+ const terbang=(h:Hewan)=>(rupa.get(h)?.tinggi??0)>1.5;
+ // tujuan hewan jinak yang tidak sedang diajak: kandang saat malam, air saat haus
+ function tujuanSendiri(h:Hewan,r:Rupa,dt:number):[number,number,string]|null{
+  const jarak=(p:Bagian)=>Math.hypot(p[1]-h.x,p[3]-h.z),malam=o.jam()<6||o.jam()>18;
+  const kandang=o.bangun().filter(p=>(p[0]==='kandangbesar'||(p[0]==='kandang'&&(h.j==='ayam'||h.j==='bebek')))&&jarak(p)<40).sort((a,b)=>jarak(a)-jarak(b))[0];
+  if(h.haus<60){r.cariAir=(r.cariAir??0)-dt;const sumur=o.bangun().find(p=>p[0]==='sumur'&&jarak(p)<40);
+   const k=kandang?.[0]==='kandangbesar'?kandang:undefined;if(k)return lewatGerbang(h,k,'minum');
+   if(sumur)return[sumur[1]+1.1,sumur[3],'minum'];
+   if(r.cariAir<=0){r.cariAir=15;r.air=tepiAir(h.x,h.z,o.tinggi)}if(r.air)return[r.air[0],r.air[1],'minum']}
+  if(malam&&kandang)return kandang[0]==='kandangbesar'?lewatGerbang(h,kandang,'tidur'):[kandang[1],kandang[3]+1,'tidur'];
+  return null}
+ function lewatGerbang(h:Hewan,p:Bagian,guna:string):[number,number,string]{const[lx,lz]=lokal(h.x,h.z,p[1],p[3],p[4]),a=p[4]*Math.PI/2,ke=(x:number,z:number,g:string):[number,number,string]=>[p[1]+x*Math.cos(a)+z*Math.sin(a),p[3]-x*Math.sin(a)+z*Math.cos(a),g];
+  if(Math.max(Math.abs(lx),Math.abs(lz))<1.8)return guna==='minum'?ke(-1.2,-.8,guna):ke(.4,-.2,guna);
+  if(lz>2&&Math.abs(lx)<.5)return ke(0,1.2,'jalan');if(lz>2)return ke(0,2.8,'jalan');
+  if(Math.abs(lx)>2.2)return ke(Math.sign(lx)*2.8,2.8,'jalan');return ke(lx<0?-2.8:2.8,lz,'jalan')}
+ function sayap(){const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:'#4a6f96',roughness:.8,side:THREE.DoubleSide});
+  for(const x of[-1,1]){const sisi=new THREE.Group(),b=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(0,.07),new THREE.Vector2(x*.34,.02),new THREE.Vector2(x*.26,-.08),new THREE.Vector2(0,-.07)])).rotateX(Math.PI/2),m);sisi.add(b);sisi.userData.x=x;g.add(sisi)}
+  g.position.y=.22;return g}
  function awal(){const z=o.pos().z;Object.keys(J).flatMap(j=>Array<string>(LIAR.includes(j)?2:1).fill(j)).forEach((j,i)=>{
    let x=((i*7)%23)-11,hz=j==='kuda'?z-20:j==='musang'?z-16:j==='labalaba'?z-34-(i%2)*8:LIAR.includes(j)?z-28-(i%5)*6:z-6-(i%4)*3;if(j==='kuda')x=9;if(j==='musang')x=-9;if(j==='labalaba')x=i%2?13:-13;for(let n=0;n<60&&o.tinggi(x,hz)<.8;n++)hz-=1;
    o.data().push({j,x,z:hz,jinak:0,ikut:0,hx:x,hz,lapar:60,haus:60,sehat:100,senang:50,hasil:0,darah:j==='rusa'||j==='babihutan'?100:40,mati:0})})}
@@ -94,20 +113,20 @@ export function pasangHewan(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:nu
  const hud=document.getElementById('hud')!,css=document.createElement('style');
  css.textContent=`#hp{position:fixed;inset:54px 10% 8px;display:none;overflow:auto;padding:10px;z-index:2;pointer-events:auto;background:#08202aee;border:1px solid #f29a2e;border-radius:10px;font-size:13px}#hp p{margin:6px 0}#hp button{min-height:40px}#ah{position:fixed;right:20px;bottom:275px;min-height:48px;pointer-events:auto;display:none}`;document.head.append(css);
  const panel=document.createElement('div'),ah=document.createElement('button'),buka=document.createElement('button');panel.id='hp';ah.id='ah';buka.textContent='Hewan';hud.append(panel,ah);document.getElementById('atas')!.append(buka);
- let aksi:(()=>void)|null=null,segar=0,jeda=0;
- function isiPanel(){panel.innerHTML='<h3>Hewan Ternak</h3>';const x=document.createElement('button');x.textContent='Tutup';x.onclick=()=>panel.style.display='none';panel.prepend(x);const l=o.data().filter(h=>h.jinak);
+ let aksi:(()=>void)|null=null,segar=0,jeda=0,kawinCek=5;
+ function isiPanel(){panel.innerHTML='<h3>Hewan Ternak</h3><p>Dua hewan sejenis yang kenyang, tidak haus, senang, dan berdekatan bisa beranak.</p>';const x=document.createElement('button');x.textContent='Tutup';x.onclick=()=>panel.style.display='none';panel.prepend(x);const l=o.data().filter(h=>h.jinak);
   if(!l.length)panel.insertAdjacentHTML('beforeend','<p>Belum ada. Dekati hewan sambil membawa jagung, wortel, atau serat (anjing, kucing, musang: daging, telur, atau ikan; kuda: wortel atau jagung).</p>');
-  for(const h of l)panel.insertAdjacentHTML('beforeend',`<p><b>${J[h.j][0]}</b> · Lapar ${h.lapar|0} · Haus ${h.haus|0} · Sehat ${h.sehat|0} · Senang ${h.senang|0} · ${HASIL[h.j]?(h.hasil>=1?'Hasil siap diambil':`Hasil ${h.hasil*100|0}%`):'Teman'} · ${h.ikut?'Mengikuti':'Diam di tempat'}</p>`)}
+  for(const h of l)panel.insertAdjacentHTML('beforeend',`<p><b>${h.anak!>0?'Anak ':''}${J[h.j][0]}</b> · Lapar ${h.lapar|0} · Haus ${h.haus|0} · Sehat ${h.sehat|0} · Senang ${h.senang|0} · ${h.anak!>0?'Sedang tumbuh':HASIL[h.j]?(h.hasil>=1?'Hasil siap diambil':`Hasil ${h.hasil*100|0}%`):'Teman'} · ${h.ikut?'Mengikuti':'Diam di tempat'}</p>`)}
  buka.onclick=()=>{panel.style.display=panel.style.display==='block'?'none':'block';isiPanel()};
  ah.onclick=()=>aksi?.();addEventListener('keydown',e=>{if(e.code==='KeyH'&&hud.style.display!=='none')aksi?.()});
- const pakan=(j:string)=>(j==='kuda'?['wortel','jagung']:j==='musang'?['daging','telur']:j==='anjing'||j==='kucing'?['daging','nila','sarden','lele','mas']:['jagung','wortel','serat']).find(isi);
+ const pakan=(j:string)=>(j==='kuda'?['wortel','jagung']:j==='musang'?['daging','telur']:j==='anjing'||j==='kucing'?['daging','nila','sarden','lele','mas']:['pakan','jagung','wortel','serat']).find(isi);
  const panahG=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.7,5).rotateX(Math.PI/2),gading);panahG.visible=false;o.scene.add(panahG);const tujuan=new THREE.Vector3();
- function serang(h:Hewan,d:number,jauh:boolean){jeda=.8;if(jauh){o.ubah('panah',-1);panahG.position.set(o.pos().x,o.pos().y+.5,o.pos().z);tujuan.set(h.x,o.tinggi(h.x,h.z)+.5,h.z);panahG.lookAt(tujuan);panahG.visible=true}
-  o.suara();h.darah-=jauh?35:45;rupa.get(h)!.aksi=3;
-  if(h.darah<=0){h.mati=90;dispatchEvent(new CustomEvent('fs-buru',{detail:h.j}));for(const[k,n]of Object.entries(LOOT[h.j]))o.ubah(k,n);o.info(`${J[h.j][0]} didapat: ${Object.entries(LOOT[h.j]).map(([k,n])=>`${(BARANG_HEWAN as any)[k].n} ${n}`).join(', ')}`);simpan()}else o.info(`${J[h.j][0]} terluka (${d|0} m)`)}
+ function serang(h:Hewan,d:number,jauh:boolean,kuat=35){jeda=.8;if(jauh){o.ubah('panah',-1);panahG.position.set(o.pos().x,o.pos().y+.5,o.pos().z);tujuan.set(h.x,o.tinggi(h.x,h.z)+.5+(rupa.get(h)?.tinggi??0),h.z);panahG.lookAt(tujuan);panahG.visible=true}
+  o.suara();h.darah-=jauh?35:kuat;rupa.get(h)!.aksi=3;
+  if(h.darah<=0){h.mati=90;dispatchEvent(new CustomEvent('fs-buru',{detail:h.j}));const hasil={...LOOT[h.j]};if(isi('pisau'))for(const k of['daging','kulit'])if(hasil[k])hasil[k]++;for(const[k,n]of Object.entries(hasil))o.ubah(k,n);o.info(`${J[h.j][0]} didapat: ${Object.entries(hasil).map(([k,n])=>`${(BARANG_HEWAN as any)[k].n} ${n}`).join(', ')}`);simpan()}else o.info(`${J[h.j][0]} terluka (${d|0} m)`)}
  function cari():[string,()=>void]|null{const t=o.pos(),hidup=o.data().filter(h=>!h.mati).map(h=>({h,d:Math.hypot(h.x-t.x,h.z-t.z)})).sort((a,b)=>a.d-b.d);
   const dekat=hidup.find(a=>!LIAR.includes(a.h.j)&&a.d<2.2);
-  const incar=isi('tombak')&&hidup.find(a=>LIAR.includes(a.h.j)&&a.d<2.8);
+  const jangkau=isi('tombak')?2.8:2,incar=(isi('tombak')||isi('pisau'))&&hidup.find(a=>LIAR.includes(a.h.j)&&a.d<jangkau&&!terbang(a.h));
   if(dekat&&!(incar&&incar.d<dekat.d)){const h=dekat.h,n=J[h.j][0],f=pakan(h.j);const beri=()=>{o.ubah(f!,-1);h.lapar=Math.min(100,h.lapar+35);h.senang=Math.min(100,h.senang+15);suaraHewan(suaraJenis[h.j]);rupa.get(h)!.makan=2.5;
      if(!h.jinak){h.jinak=h.ikut=1;o.info(n+' sekarang jinak dan mengikutimu')}simpan()};
    if(!h.jinak)return f?['Jinakkan '+n,beri]:[n+': perlu pakan',()=>o.info('Siapkan pakan di tas')];
@@ -115,10 +134,10 @@ export function pasangHewan(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:nu
    if(h.lapar<75&&f)return['Beri Pakan '+n,beri];if(h.haus<75&&isi('ember'))return['Beri Air '+n,()=>{h.haus=100;simpan()}];
    return[(h.ikut?'Suruh Diam: ':'Ajak Ikut: ')+n,()=>{h.ikut=h.ikut?0:1;h.hx=h.x;h.hz=h.z;suaraHewan(suaraJenis[h.j]);simpan()}]}
   if(jeda>0)return null;const mangsa=hidup.filter(a=>LIAR.includes(a.h.j));
-  const tmb=isi('tombak')&&mangsa.find(a=>a.d<2.8);if(tmb)return['Tusuk '+J[tmb.h.j][0],()=>serang(tmb.h,tmb.d,false)];
+  const tmb=(isi('tombak')||isi('pisau'))&&mangsa.find(a=>a.d<jangkau&&!terbang(a.h));if(tmb)return['Tusuk '+J[tmb.h.j][0],()=>serang(tmb.h,tmb.d,false,isi('tombak')?45:22)];
   if(isi('busur')&&isi('panah')){const s=mangsa.find(a=>a.d<18&&((a.h.x-t.x)*-Math.sin(o.yaw())+(a.h.z-t.z)*-Math.cos(o.yaw()))/a.d>.96);if(s)return['Panah '+J[s.h.j][0],()=>serang(s.h,s.d,true)]}
   return null}
- const terhalang=(x:number,z:number)=>o.bangun().some(p=>{if(!['dinding','jendela','pagar','pintu'].includes(p[0])||(p[0]==='pintu'&&p[5]))return false;const ex=p[1]+Math.sin(p[4]*1.5708),ez=p[3]+Math.cos(p[4]*1.5708),dx=Math.abs(x-ex),dz=Math.abs(z-ez);return p[4]%2?dx<.3&&dz<1:dz<.3&&dx<1});
+ const terhalang=(x:number,z:number)=>o.bangun().some(p=>{if(p[0]==='kandangbesar')return dindingKandang(...lokal(x,z,p[1],p[3],p[4]));if(!['dinding','jendela','pagar','pintu'].includes(p[0])||(p[0]==='pintu'&&p[5]))return false;const ex=p[1]+Math.sin(p[4]*1.5708),ez=p[3]+Math.cos(p[4]*1.5708),dx=Math.abs(x-ex),dz=Math.abs(z-ez);return p[4]%2?dx<.3&&dz<1:dz<.3&&dx<1});
  return{uji:{data:o.data,aksi:()=>aksi?.(),label:()=>ah.textContent,rupa:()=>[ ...rupa.entries()].map(([h,r])=>{const k=new THREE.Box3().setFromObject(r.g);return{j:h.j,x:h.x,z:h.z,vis:r.g.visible,gpos:r.g.position.toArray(),anak:r.g.children.length,badanVis:r.badan.visible,anim:r.anim,min:k.min.toArray().map(n=>+n.toFixed(2)),max:k.max.toArray().map(n=>+n.toFixed(2))}})},
   muat(){rupa.forEach(r=>r.g.removeFromParent());rupa.clear();panel.style.display='none';panahG.visible=false},
   tick(dt:number,main:boolean){if(!o.data().length&&main)awal();
@@ -133,18 +152,28 @@ export function pasangHewan(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:nu
     r.g.visible=!h.mati&&Math.hypot(h.x-t.x,h.z-t.z)<60;if(!main||h.mati)continue;
     const liar=LIAR.includes(h.j),d=Math.hypot(t.x-h.x,t.z-h.z),tidur=!liar&&!h.ikut&&(o.jam()<5||o.jam()>20);
     if(h.jinak){h.lapar=Math.max(0,h.lapar-dt*.15);h.haus=Math.max(0,h.haus-dt*.18);const kurang=!h.lapar||!h.haus;h.sehat=Math.max(1,Math.min(100,h.sehat+(kurang?-.3:.2)*dt));h.senang=Math.max(0,h.senang-(kurang?.4:.05)*dt);
-     if(HASIL[h.j]&&h.lapar>30&&h.haus>30){const kandang=o.bangun().some(p=>p[0]==='kandang'&&Math.hypot(p[1]-h.x,p[3]-h.z)<4);h.hasil=Math.min(1,h.hasil+dt/HASIL[h.j][2]*(kandang?1.5:1))}}
-    let v=0;r.w-=dt;r.aksi-=dt;if((h as any).tgg!=null)r.a=(h as any).arah;
+     if(h.kawin!>0)h.kawin!-=dt;if(h.anak!>0){h.anak=Math.max(0,h.anak!-dt)}
+     if(HASIL[h.j]&&!h.anak&&h.lapar>30&&h.haus>30){const besar=o.bangun().some(p=>p[0]==='kandangbesar'&&Math.hypot(p[1]-h.x,p[3]-h.z)<4),kandang=o.bangun().some(p=>p[0]==='kandang'&&Math.hypot(p[1]-h.x,p[3]-h.z)<4);h.hasil=Math.min(1,h.hasil+dt/HASIL[h.j][2]*(besar?2:kandang?1.5:1))}}
+    let v=0,diKandang=false;r.w-=dt;r.aksi-=dt;if((h as any).tgg!=null)r.a=(h as any).arah;
     if(liar&&(d<6||r.aksi>0)){r.a=Math.atan2(h.x-t.x,h.z-t.z);v=r.aksi>0?4.5:3}
     else if(h.ikut){if(d>2.2){r.a=Math.atan2(t.x-h.x,t.z-h.z);v=Math.min(6,d)}if(h.j==='anjing'&&r.w<0){r.w=12+Math.random()*10;suaraHewan(260)}}
+    else if(h.jinak&&(h as any).tgg==null&&(()=>{const s=tujuanSendiri(h,r!,dt);if(!s)return false;const[sx,sz,guna]=s,ds=Math.hypot(sx-h.x,sz-h.z);
+      if(ds>(guna==='jalan'?.15:.7)){r!.a=Math.atan2(sx-h.x,sz-h.z);v=Math.min(1.2,ds/dt)}else if(guna==='minum'){h.haus=Math.min(100,h.haus+25*dt);r!.makan=Math.max(r!.makan,1);if(h.haus>=99){h.hx=h.x;h.hz=h.z}}else if(guna==='tidur'){diKandang=true;h.hx=h.x;h.hz=h.z}return true})()){}
     else if(!tidur){if(r.w<0){r.w=2+Math.random()*5;r.f=Math.random()<.5?1:0;r.a=Math.hypot(h.x-h.hx,h.z-h.hz)>3?Math.atan2(h.hx-h.x,h.hz-h.z):Math.random()*6.28}v=r.f?.5:0}
     if(v){const x=h.x+Math.sin(r.a)*v*dt,z=h.z+Math.cos(r.a)*v*dt;if(o.tinggi(x,z)>.3&&!terhalang(x,z)){h.x=x;h.z=z}else r.a+=2}
-    r.g.position.set(h.x,o.tinggi(h.x,h.z),h.z);r.g.rotation.y=r.a;r.badan.position.y=tidur?-J[h.j][5]*.8:0;
+    if(h.j==='burung'){if(main&&(r.terbangSisa??0)<=0&&((!h.jinak&&d<7)||Math.random()<dt/20))r.terbangSisa=6+Math.random()*6;
+     r.terbangSisa=Math.max(0,(r.terbangSisa??0)-dt);const naik=r.terbangSisa>1.5&&!(h.jinak&&d<2.5);const y=THREE.MathUtils.damp(r.tinggi??0,naik?3.5:0,1.6,dt) as number;r.tinggi=y;
+     if(y>.15){r.a+=dt*.7;const x=h.x+Math.sin(r.a)*2.4*dt,z=h.z+Math.cos(r.a)*2.4*dt;if(o.tinggi(x,z)>.3){h.x=x;h.z=z}else r.a+=Math.PI;v=0;if(!r.sayap){r.sayap=sayap();r.g.add(r.sayap)}}
+     if(r.sayap){r.sayap.visible=y>.15;r.sayap.children.forEach(c=>c.rotation.z=c.userData.x*Math.sin(performance.now()/55)*.9)}}
+    const lelap=tidur||diKandang;r.g.scale.setScalar(h.anak!>0?1-.45*h.anak!/180:1);
+    r.g.position.set(h.x,o.tinggi(h.x,h.z)+(r.tinggi??0),h.z);r.g.rotation.y=r.a;r.badan.position.y=lelap?-J[h.j][5]*.8:0;
     r.makan-=dt;
-    if(r.mixer&&r.klip){const gb=GLB[h.j],keadaan=h.j==='labalaba'&&d<1.6?'serang':r.makan>0?'makan':tidur?'tidur':((h as any).tgg??v)>1.6?'lari':((h as any).tgg??v)>0?'jalan':'diam',nama=gb[2][keadaan]||gb[2].diam;
+    if(r.mixer&&r.klip){const gb=GLB[h.j],keadaan=h.j==='labalaba'&&d<1.6?'serang':r.makan>0?'makan':lelap?'tidur':((h as any).tgg??v)>1.6?'lari':((h as any).tgg??v)>0?'jalan':'diam',nama=gb[2][keadaan]||gb[2].diam;
      if(r.anim!==nama){const klip=r.klip.find(c=>c.name===nama||c.name.endsWith('|'+nama));if(klip){const baru=r.mixer.clipAction(klip);baru.reset().setLoop(THREE.LoopRepeat,Infinity).fadeIn(.25).play();if(r.aksiAnim&&r.aksiAnim!==baru)r.aksiAnim.fadeOut(.25);r.aksiAnim=baru;r.anim=nama}}
      if(d<40)r.mixer.update(Math.min(dt,.05))}
     const s=performance.now()*.004*(2+v);r.kaki.forEach((q,i)=>q.rotation.x=v?Math.sin(s*2+(i===1||i===2?3.14:0))*.6:0);
-    r.kepala.rotation.x=tidur?.5:!v&&Math.sin(s*.3+h.hx)>0?.9+Math.sin(s*2)*.1:0}
+    r.kepala.rotation.x=lelap?.5:!v&&Math.sin(s*.3+h.hx)>0?.9+Math.sin(s*2)*.1:0}
+   if(main&&(kawinCek-=dt)<0){kawinCek=5;const s=cariPasangan(o.data());if(s){const[a,b]=s;a.kawin=b.kawin=420;const x=(a.x+b.x)/2,z=(a.z+b.z)/2;
+     o.data().push({j:a.j,x,z,jinak:1,ikut:0,hx:x,hz:z,lapar:80,haus:80,sehat:100,senang:70,hasil:0,darah:40,mati:0,anak:180,beli:1});o.info(`${J[a.j][0]} beranak`);suaraHewan(suaraJenis[a.j]*1.5);dispatchEvent(new Event('fs-anak'));simpan()}}
    const a=main?cari():null;aksi=a?.[1]??null;ah.style.display=a?'block':'none';if(a&&ah.textContent!==a[0]+'')ah.textContent=a[0]+'';
    if(panel.style.display==='block'&&(segar-=dt)<0){segar=1;isiPanel()}}}}

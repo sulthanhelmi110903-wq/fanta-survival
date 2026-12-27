@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
+import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 export type Bagian=[j:string,x:number,y:number,z:number,r:number,buka:number];
 type Isi=Record<string,number>;
 const H=2.5,P=Math.PI/2;
@@ -9,7 +10,7 @@ const J:Record<string,[string,Isi,string]>={
  pintu:['Pintu',{kayu:5,serat:3},'M5 2h14v20h-2V4H7v18H5zM8 5h8v17H8zM13 13h2v2h-2z'],atap:['Atap',{kayu:4,serat:4},'M12 3L1 14l2 2 9-9 9 9 2-2zM12 9l-7 7h3l4-4 4 4h3zM12 14l-4 4h8z'],
  pagar:['Pagar Ternak',{kayu:3},'M3 8h3v12H3zm15 0h3v12h-3zM3 11h18v2H3zm0 5h18v2H3z'],kandang:['Kandang Ayam',{kayu:8,serat:4},'M3 11l9-7 9 7v9H3zm7 3v6h4v-6z'],
  tangga:['Tangga',{kayu:6,serat:2},'M3 20v-4h5v-4h5V8h5V4h3v16z'],raft:['Fondasi Raft',{kayu:6,serat:4},'M2 9h20v3H2zm0 5h20v3H2z']};
-const nama:Isi|any={kayu:'Kayu',batu:'Batu',serat:'Serat',tali:'Tali Serat'};
+const nama:any={kayu:'Kayu',batu:'Batu',serat:'Serat',tali:'Tali Serat'};
 const dasar=(j:string)=>j==='fondasi'||j==='raft'||j==='lantai',tembok=(j:string)=>j==='dinding'||j==='jendela'||j==='pintu';
 const sama=(a:Bagian,x:number,z:number,y:number)=>Math.abs(a[1]-x)<.1&&Math.abs(a[3]-z)<.1&&Math.abs(a[2]-y)<.1;
 const tepi=(p:Bagian)=>[p[1]+Math.sin(p[4]*P),p[3]+Math.cos(p[4]*P)];
@@ -27,6 +28,16 @@ const LUAR:Record<string,[string,Isi,string,number[][]]>={
  sumur:['Sumur Batu',{batu:10,kayu:4},'M4 13h16v8H4zM5 3h14v3H5zM6 6h2v7H6zM16 6h2v7h-2z',[...[[0,-.55,1.3,.25],[0,.55,1.3,.25],[-.55,0,.25,.85],[.55,0,.25,.85]].map(([x,z,w,d])=>[w,.8,d,x,.4,z]),[.12,1.3,.12,-.6,1.4,0],[.12,1.3,.12,.6,1.4,0],[1.6,.15,.9,0,2.1,0]]],
  jembatan:['Jembatan Kayu',{kayu:8,tali:2},'M2 14q10-8 20 0v3q-10-7-20 0zM4 8h1v7H4zM19 8h1v7h-1z',[[1.6,.14,2,0,-.07,0],...[-.75,.75].flatMap(x=>[[.1,.9,.1,x,.45,-.9],[.1,.9,.1,x,.45,.9],[.08,.08,2,x,.85,0]])]],
  pagarbatu:['Pagar Batu',{batu:6},'M2 11h6v5H2zM9 11h6v5H9zM16 11h6v5h-6zM4 17h7v4H4zM13 17h7v4h-7z',[[2,.45,.35,0,.22,0],[.95,.35,.3,-.5,.62,0],[.9,.35,.3,.5,.62,0]]]};
+const BESAR=['greenhouse','kandangbesar'];
+LUAR.greenhouse=['Rumah Kaca',{kayu:10,batu:4,tali:2},'M3 10l9-7 9 7v11H3zm2 1v8h3v-8zm5 0v8h4v-8zm6 0v8h3v-8zM6 9h12l-6-4z',[
+ ...[-2,0,2].flatMap(x=>[-1.8,1.8].filter(z=>!(x===0&&z>0)).map(z=>[.12,2.2,.12,x,1.1,z,0,0])),...[-.65,.65].map(x=>[.1,2.2,.1,x,1.1,1.8,0,0]),
+ [4,1.8,.05,0,1.2,-1.8,0,1],[.05,1.8,3.6,-2,1.2,0,0,1],[.05,1.8,3.6,2,1.2,0,0,1],[1.35,1.8,.05,-1.33,1.2,1.8,0,1],[1.35,1.8,.05,1.33,1.2,1.8,0,1],
+ [4,.3,.14,0,.15,-1.8,0,2],[.14,.3,3.6,-2,.15,0,0,2],[.14,.3,3.6,2,.15,0,0,2],[1.35,.3,.14,-1.33,.15,1.8,0,2],[1.35,.3,.14,1.33,.15,1.8,0,2],
+ [4.1,.1,.1,0,2.2,-1.8,0,0],[4.1,.1,.1,0,2.2,1.8,0,0],[4.1,.12,.12,0,2.85,0,0,0],[4.1,.05,1.95,0,2.53,-.9,-.35,1],[4.1,.05,1.95,0,2.53,.9,.35,1]]];
+LUAR.kandangbesar=['Kandang Besar',{kayu:14,tali:3,batu:2},'M2 10l5-5 5 5zM3 11h18v2H3zm0 5h18v2H3zM3 9h2v12H3zm8 0h2v12h-2zm8 0h2v12h-2z',[
+ ...[.45,.85].flatMap(y=>[[4,.1,.08,0,y,-2,0,0],[.08,.1,4,-2,y,0,0,0],[.08,.1,4,2,y,0,0,0],[1.25,.1,.08,-1.38,y,2,0,0],[1.25,.1,.08,1.38,y,2,0,0]]),
+ ...[[-2,-2],[0,-2],[2,-2],[-2,0],[2,0],[-2,2],[-.75,2],[.75,2],[2,2]].map(([x,z])=>[.14,1.1,.14,x,.55,z,0,0]),
+ ...[-1.9,1.9].map(x=>[.12,2,.12,x,1,-.5,0,0]),[4.2,.1,1.8,0,2.08,-1.3,-.14,4],[1.2,.28,.45,-1.2,.14,-1.4,0,0],[1.05,.04,.32,-1.2,.29,-1.4,0,3],[1,.3,.7,1.2,.15,-1.4,0,4]]];
 const GANTUNG:[string,Isi,string,number[][]]=['Lentera Gantung',{kayu:2,serat:2},'M11 2h2v5h-2zM7 7h10l-1 3v8l1 2H7l1-2v-8z',[[.02,.6,.02,0,2.1,0],[.22,.28,.22,0,1.66,0]]];
 function tekstur(w:string,batu=false){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d')!;g.fillStyle=w;g.fillRect(0,0,128,128);
  for(let i=0;i<500;i++){g.fillStyle=Math.random()<.5?'#0002':'#fff1';g.fillRect(Math.random()*128,Math.random()*128,batu?6:1,batu?5:14+Math.random()*20)}
@@ -37,6 +48,10 @@ export function pasangBangun(o:{scene:THREE.Scene,fisika:RAPIER.World,cam:THREE.
  const nyala=new THREE.MeshStandardMaterial({color:'#ffd27a',emissive:'#ff9a2a',emissiveIntensity:1.2});
  const kayu=tekstur('#8a5f38'),atap=tekstur('#a98a48'),batu=tekstur('#77736a',true);
  const hijau=new THREE.MeshBasicMaterial({color:'#4dff77',transparent:true,opacity:.45,depthWrite:false}),merah=hijau.clone();merah.color.set('#ff4638');
+ const kaca=new THREE.MeshStandardMaterial({color:'#bfe4e2',roughness:.08,metalness:.2,transparent:true,opacity:.28,depthWrite:false});
+ const air=new THREE.MeshStandardMaterial({color:'#2b8a93',roughness:.1,metalness:.2});
+ // cahaya tepi agar siluet kayu dan batu terbaca bervolume
+ for(const m of[kayu,atap,batu])m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(1.,.74,.45)*pow(1.-abs(dot(normal,normalize(vViewPosition))),3.)*.12;')};
  const induk=new THREE.Group();o.scene.add(induk);
  const benda:{p:Bagian,g:THREE.Group,c:RAPIER.Collider[]}[]=[];
  // kotak: [lebar,tinggi,dalam,x,y,z,miring]
@@ -55,7 +70,8 @@ export function pasangBangun(o:{scene:THREE.Scene,fisika:RAPIER.World,cam:THREE.
  function bentuk(p:Bagian,m?:THREE.Material){const g=new THREE.Group();g.position.set(p[1],p[2],p[3]);g.rotation.y=p[4]*P;
   const tambah=(geo:THREE.BufferGeometry,mt:THREE.Material,x:number,y:number,z:number)=>{const b=new THREE.Mesh(geo,m??mt);b.position.set(x,y,z);b.castShadow=b.receiveShadow=!m;g.add(b);return b};
   if(p[0]==='tangga')for(let i=0;i<10;i++)tambah(new THREE.BoxGeometry(1.3,.12,.34),kayu,0,(i+1)*H/10-.06,-2.04+i*.32);
-  else for(const[w,h,d,x,y,z]of kotak(p))tambah(new THREE.BoxGeometry(w,h,d),p[0]==='fondasi'?batu:p[0]==='atap'?atap:/dapur|sumur|pagarbatu/.test(p[0])?batu:p[0]==='lentera'?nyala:kayu,x,y,z);
+  else if(BESAR.includes(p[0]))for(const[w,h,d,x,y,z,miring,bahan]of kotak(p))tambah(new RoundedBoxGeometry(w,h,d,2,Math.min(w,h,d)*.22),[kayu,kaca,batu,air,atap][bahan],x,y,z).rotation.x=miring;
+  else for(const[w,h,d,x,y,z]of kotak(p))tambah(new RoundedBoxGeometry(w,h,d,2,Math.min(.035,Math.min(w,h,d)*.22)),p[0]==='fondasi'?batu:p[0]==='atap'?atap:/dapur|sumur|pagarbatu/.test(p[0])?batu:p[0]==='lentera'?nyala:kayu,x,y,z);
   if(p[0]==='lentera'&&!m){const l=new THREE.PointLight('#ffb050',4,7);l.position.y=1.6;g.add(l)}
   if(p[0]==='atap')tambah(new THREE.ConeGeometry(1.55,.7,4).rotateY(P/2),atap,0,.4,0);
   return g}
@@ -73,9 +89,12 @@ export function pasangBangun(o:{scene:THREE.Scene,fisika:RAPIER.World,cam:THREE.
  let pilih='',rot=0,calon:Bagian|null=null,alasan='',kunci='',bayang:THREE.Group|undefined,incar:typeof benda[0]|undefined,debuT=0;
  const debu=new THREE.Points(new THREE.BufferGeometry().setFromPoints(Array.from({length:40},()=>new THREE.Vector3().randomDirection())),new THREE.PointsMaterial({color:'#e8d2a0',size:.09,transparent:true,depthWrite:false}));debu.visible=false;o.scene.add(debu);
  const efek=(p:Bagian)=>{debu.position.set(p[1],p[2]+.3,p[3]);debuT=.7;o.suara();dispatchEvent(new Event('fs-simpan'))};
- function hitung():[Bagian,string]{const t=o.pos(),x=t.x-Math.sin(o.yaw())*2.6,z=t.z-Math.cos(o.yaw())*2.6,kaki=t.y-.9,l=o.data();
+ function hitung():[Bagian,string]{const t=o.pos(),jauh=BESAR.includes(pilih)?4.2:2.6,x=t.x-Math.sin(o.yaw())*jauh,z=t.z-Math.cos(o.yaw())*jauh,kaki=t.y-.9,l=o.data();
   let p:Bagian=[pilih,x,kaki,z,rot,0],salah='';
-  if(LUAR[pilih]){p[1]=2*Math.round(x/2);p[3]=2*Math.round(z/2);const y=o.tinggi(p[1],p[3]);p[2]=pilih==='jembatan'?Math.max(.9,y+.1):y;if(y<.5&&pilih!=='jembatan')salah='Terlalu dekat air'}
+  if(LUAR[pilih]){p[1]=2*Math.round(x/2);p[3]=2*Math.round(z/2);const y=o.tinggi(p[1],p[3]);p[2]=pilih==='jembatan'?Math.max(.9,y+.1):y;if(y<.5&&pilih!=='jembatan')salah='Terlalu dekat air';
+   if(BESAR.includes(pilih)){const s=[[-2,-2],[2,-2],[-2,2],[2,2],[0,0]].map(([i,k])=>o.tinggi(p[1]+i,p[3]+k));if(Math.min(...s)<.5)salah='Terlalu dekat air';else if(Math.max(...s)-Math.min(...s)>.6)salah='Tanah terlalu miring';
+    else if(l.some(a=>Math.hypot(a[1]-p[1],a[3]-p[3])<(BESAR.includes(a[0])?4.5:3.2)))salah='Terlalu dekat bangunan lain';
+    else if(o.fisika.intersectionWithShape({x:p[1],y:p[2]+1.4,z:p[3]},{x:0,y:0,z:0,w:1},new RAPIER.Cuboid(1.9,.6,1.7)))salah='Terhalang benda'}}
   else if(pilih==='pagar'||pilih==='kandang'){p[1]=2*Math.round(x/2);p[3]=2*Math.round(z/2);const[ex,ez]=pilih==='pagar'?tepi(p):[p[1],p[3]];p[2]=o.tinggi(ex,ez);if(p[2]<.5)salah='Terlalu dekat air'}
   else if(pilih==='fondasi'){const a=l.filter(a=>a[0]==='fondasi'||a[0]==='raft').find(a=>Math.hypot(a[1]-x,a[3]-z)<3.2);
    p[1]=a?a[1]+2*Math.round((x-a[1])/2):2*Math.round(x/2);p[3]=a?a[3]+2*Math.round((z-a[3])/2):2*Math.round(z/2);
@@ -93,7 +112,7 @@ export function pasangBangun(o:{scene:THREE.Scene,fisika:RAPIER.World,cam:THREE.
   if(!salah&&l.some(slot))salah='Tempat sudah terisi';
   if(!salah&&(pilih==='fondasi'||pilih==='raft')&&o.fisika.intersectionWithShape({x:p[1],y:p[2]+.65,z:p[3]},{x:0,y:0,z:0,w:1},new RAPIER.Cuboid(.85,.4,.85)))salah='Terhalang benda';
   if(!salah&&pilih!=='fondasi'&&pilih!=='raft'){const g=bentuk(p,hijau);g.updateMatrixWorld(true);const k=new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(t.x,t.y,t.z),new THREE.Vector3(.5,1.6,.5));
-   if(tembok(pilih)&&g.children.some(c=>new THREE.Box3().setFromObject(c).intersectsBox(k)))salah='Kamu menghalangi';g.children.forEach(c=>(c as THREE.Mesh).geometry.dispose())}
+   if((tembok(pilih)||BESAR.includes(pilih))&&g.children.some(c=>new THREE.Box3().setFromObject(c).intersectsBox(k)))salah='Kamu menghalangi';g.children.forEach(c=>(c as THREE.Mesh).geometry.dispose())}
   const kurang=Object.entries(J[pilih][1]).filter(([k,n])=>(o.isi()[k]||0)<n).map(([k,n])=>`${nama[k]} ${n-(o.isi()[k]||0)}`);
   if(kurang.length)salah='Bahan kurang: '+kurang.join(', ');
   return[p,salah]}
@@ -111,12 +130,12 @@ export function pasangBangun(o:{scene:THREE.Scene,fisika:RAPIER.World,cam:THREE.
   if(pilih==='bongkar'){if(!incar)return;const p=incar.p,l=o.data(),sisa=l.filter(a=>a!==p);if(!sisa.every(a=>sah(a,sisa)))return;
    incar.c.forEach(c=>o.fisika.removeCollider(c,false));incar.g.removeFromParent();benda.splice(benda.indexOf(incar),1);incar=undefined;l.splice(l.indexOf(p),1);
    for(const[k,n]of Object.entries(J[p[0]][1]))o.ubah(k,Math.floor(n/2));efek(p);return}
-  const[p,s]=hitung();if(s)return;o.data().push(p);wujud(p);for(const[k,n]of Object.entries(J[pilih][1]))o.ubah(k,-n);efek(p)}
+  const[p,s]=hitung();if(s)return;o.data().push(p);wujud(p);for(const[k,n]of Object.entries(J[pilih][1]))o.ubah(k,-n);efek(p);keluar()}
  const putar=tom('Putar',()=>rot=(rot+1)%4,bar),utama=tom('Pasang',aksi,bar);tom('Batal',keluar,bar);
  const buka=document.createElement('button');buka.textContent='Bangun';document.getElementById('atas')!.prepend(buka);
  for(const[k,[n,b,i]]of Object.entries(PERABOT))J[k]=[n,b,i];
  for(const[k,[n,b,i]]of Object.entries({...LUAR,lentera:GANTUNG}))J[k]=[n,b,i];
- const KAT:[string,RegExp][]=[['Fondasi',/^(fondasi|lantai|raft)$/],['Dinding',/^dinding$/],['Atap',/^atap/],['Pintu',/^pintu/],['Jendela',/^jendela/],['Tangga',/^tangga/],['Perabot',/^(meja|kursi|rak|lemari|karpet|lentera)|^(dapur|sumur)/],['Lainnya',/./]];
+ const KAT:[string,RegExp][]=[['Fondasi',/^(fondasi|lantai|raft)$/],['Dinding',/^dinding$/],['Atap',/^atap/],['Pintu',/^pintu/],['Jendela',/^jendela/],['Tangga',/^tangga/],['Perabot',/^(meja|kursi|rak|lemari|karpet|lentera)|^(dapur|sumur)/],['Kebun & Ternak',/^(greenhouse|kandangbesar|kandang|pagar)$/],['Lainnya',/./]];
  let kat='Semua';const kelompok=(k:string)=>KAT.find(c=>c[1].test(k))![0];
  function isiMenu(){menu.innerHTML='';const kepala=document.createElement('header');menu.append(kepala);kepala.innerHTML='<h3>Bangun</h3>';tom('Tutup',keluar,kepala);
   const nav=document.createElement('nav');menu.append(nav);for(const c of ['Semua',...KAT.map(c=>c[0]).filter(c=>Object.keys(J).some(k=>kelompok(k)===c))])tom(c,()=>{kat=c;isiMenu()},nav).className=c===kat?'on':'';
@@ -125,7 +144,7 @@ export function pasangBangun(o:{scene:THREE.Scene,fisika:RAPIER.World,cam:THREE.
  buka.onclick=()=>{if(menu.style.display==='grid')return keluar();keluar();isiMenu();menu.style.display='grid'};
  let pintu:typeof benda[0]|undefined;
  pt.onclick=()=>{if(!pintu)return;pintu.p[5]=pintu.p[5]?0:1;induk.remove(pintu.g);induk.add(pintu.g=bentuk(pintu.p));badan(pintu);o.suara();dispatchEvent(new Event('fs-simpan'))};
- addEventListener('keydown',e=>{if(hud.style.display==='none')return;if(e.code==='KeyR')rot=(rot+1)%4;if(e.code==='Enter')aksi();if(e.code==='KeyF')pt.click()});
+ addEventListener('keydown',e=>{if(hud.style.display==='none'||hud.style.visibility==='hidden')return;if(e.code==='KeyR')rot=(rot+1)%4;if(e.code==='Enter')aksi();if(e.code==='KeyF')pt.click()});
  const ray=new THREE.Raycaster();
  return{keluar,uji:{mulai,aksi,hitung,buka:()=>pt.click(),putar:(r:number)=>rot=r},
   muat(){keluar();benda.splice(0).forEach(b=>{b.c.forEach(c=>o.fisika.removeCollider(c,false));b.g.removeFromParent()});o.data().forEach(wujud)},

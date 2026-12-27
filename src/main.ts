@@ -12,6 +12,8 @@ import {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js';
 import {pasangSurvival} from './survival';
 import {pasangUI,setelan} from './ui';
 import {buatDunia,tinggi} from './world';
+import {pasangKabutTinggi,pasangGumpalan} from './kabut';
+pasangKabutTinggi();
 const $=(id:string)=>document.getElementById(id)!;
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.75;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(renderer.domElement);
@@ -30,7 +32,7 @@ const bag=(r:number,l:number,c:string,y:number,parent:THREE.Object3D=orang,x=0)=
 bag(.24,.4,'#b4572b',.2);bag(.17,.04,'#c98d63',.72);bag(.18,.02,'#2d1d12',.82);
 for(const [x,y,c,l] of [[-.14,-.1,'#34495a',.6],[.14,-.1,'#34495a',.6],[-.34,.45,'#c98d63',.48],[.34,.45,'#c98d63',.48]] as const){const g=new THREE.Group();g.position.set(x,y,0);bag(.09,l,c,-l/2-.05,g);orang.add(g);anggota.push(g)}
 scene.add(orang);
-const dunia=buatDunia(scene);
+const dunia=buatDunia(scene),gumpalan=pasangGumpalan(scene,tinggi);
 const lengan=new THREE.Mesh(new THREE.CapsuleGeometry(.055,.4,4,10),kain('#c98d63'));lengan.position.set(.3,-.32,-.55);lengan.rotation.set(-1.15,0,.3);cam.add(lengan);scene.add(cam);
 const debuG=new THREE.BufferGeometry(),dArr=new Float32Array(900);for(let i=0;i<900;i++)dArr[i]=(Math.random()-.5)*(i%3===1?8:40);
 debuG.setAttribute('position',new THREE.BufferAttribute(dArr,3));
@@ -116,7 +118,7 @@ function gambar(){
   const d=Math.min(jam.getDelta(),.1),w=jam.elapsedTime;
   bolehLari=surv.tick(d,main&&!ditahan,diMenu,(lari||!!tombol.ShiftLeft)&&(!!jx||!!jy||!!tombol.KeyW||!!tombol.KeyA||!!tombol.KeyS||!!tombol.KeyD));
   if(main&&!ditahan){akum+=d;while(akum>=dt){langkah();akum-=dt}}
-  const t=badan.translation();orang.position.set(t.x,t.y,t.z);orang.visible=false;dunia.uT.value=w;
+  const t=badan.translation();orang.position.set(t.x,t.y,t.z);orang.visible=false;dunia.uT.value=w;gumpalan(w,[0,6,11,16][q]);
   const kepala=new THREE.Vector3(t.x,t.y+(surv.tunggang()?1.9:.75)+Math.sin(w*1.7)*.012+Math.abs(Math.sin(fase))*.05,t.z);
   const lihat=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(pitch,yaw,0,'YXZ'));
   if(diMenu){cam.position.set(-3+Math.sin(w*.1)*1.5,raft.position.y+3.5,mulaiZ+8);cam.lookAt(-3,raft.position.y+.5,mulaiZ)}else{cam.position.copy(kepala);cam.lookAt(kepala.add(lihat))}
@@ -157,7 +159,7 @@ serbuk.frustumCulled=false;serbuk.geometry.setDrawRange(0,60);scene.add(serbuk);
 (function gerakDebu(t:number){const p=serbuk.geometry.attributes.position as THREE.BufferAttribute;for(let i=0;i<p.count;i++)p.setXYZ(i,acakD[i*3]+Math.sin(t/1900+i)*.8,acakD[i*3+1]+Math.sin(t/1300+i*2)*.4,acakD[i*3+2]+Math.cos(t/2300+i)*.8);p.needsUpdate=true;serbuk.position.copy(cam.position);requestAnimationFrame(gerakDebu)})(0);
 // Semua tombol aksi kontekstual dikumpulkan di kiri minimap agar tidak pernah tertutup.
 const konteks=document.createElement('div');konteks.id='konteks';$('hud').append(konteks);
-for(const id of ['ak','ah','pt','fx','naik','duduk','kapal']){const e=document.getElementById(id);if(e)konteks.append(e)}
+for(const id of ['ak','ah','pk','pt','fx','naik','duduk','kapal']){const e=document.getElementById(id);if(e)konteks.append(e)}
 import('./tekstur').then(t=>t.pasangTekstur(scene));
 // Partikel bulat lembut (bukan kotak).
 {const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d')!,r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'#fff');r.addColorStop(1,'#fff0');g.fillStyle=r;g.fillRect(0,0,32,32);(serbuk.material as THREE.PointsMaterial).map=new THREE.CanvasTexture(c)}

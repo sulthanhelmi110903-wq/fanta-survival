@@ -15,4 +15,11 @@ export const ASLI:Record<string,string>={
  gergaji:p('M2 17L17 3l3 4-3 1 1 3-4 0 1 3-4 0v3l-4 0v3z','#c3c8cc')+p('M15 4l4-2 4 6-4 3z','#8a5a30'),
  sabit:g('M7 21l5-7','#8a5a30',3)+p('M12 14Q22 9 16 2q11 3 4 13-3 3-7 1z','#c3c8cc'),
  sekop:g('M7 5l8 9M4 8l6-6','#8a5a30',2.4)+p('M13 14l5-3q5 7 1 11-6 1-8-5z','#a7adb0'),
+ pisau:g('M5 20l5-6','#8a5a30',3.4)+p('M10 14L19 2q3 7-6 14z','#c3c8cc')+g('M9 13l3 3','#d8bd78',1.6),
+ jaring:g('M4 6l16 0-3 12q-5 4-10 0zM8 6l2 14M12 6v15M16 6l-2 14M5 10h14M6 14h12','#d4b36c',1.2),
+ perangkap:p('M3 18h18v3H3z','#8a5a30')+g('M4 18V9q8-6 16 0v9M8 18V7M12 18V6M16 18V7','#b07a46',1.6),
+ lentera_tangan:g('M8 8q4-9 8 0','#a9a69c',1.4)+p('M7 8h10v2H7zM7 19h10v3H7z','#5c5a55')+p('M8 10h8l-1 9H9z','#ffce73'),
+ kompas:'<circle cx="12" cy="12" r="9" fill="#10252d" stroke="#d9a95a" stroke-width="2"/>'+p('M12 5l3 7H9z','#e0503a')+p('M12 19l3-7H9z','#e9dcb5'),
+ pakan:p('M6 8h12l2 13H4z','#c9a25c')+g('M8 8q4-7 8 0M9 14l2 3 4-5','#6e553d',1.4),
+ obat:p('M9 3h6v4l3 4v10H6V11l3-4z','#7fb26a')+g('M12 12v6M9 15h6','#fff',1.8),
  perban:'<rect x="3" y="7" width="18" height="11" rx="4" fill="#efe8da" stroke="#0006"/>'+g('M12 10v5M9.500 12.5h5','#c0392b',2)};

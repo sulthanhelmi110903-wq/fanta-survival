@@ -6,13 +6,14 @@ export const tokoAwal=():Toko=>({koin:40,xp:0,level:1,q:0,n:0,hari:0,hn:0,hs:0,h
 type D=[number,number,number,string];const D:Record<string,D>={};
 const isiD=(kat:string,s:string)=>s.split(' ').forEach(x=>{const[k,h,n,l]=x.split(':');D[k]=[+h,+n,+l,kat]});
 isiD('Umum','kelapa:6:10:1 ikan_bakar:18:4:2 sup_sayur:30:3:3 telur:8:0:1 susu:14:0:1 wol:20:0:1 sutra:30:0:1 daging:14:0:1 kulit:12:0:1 tulang:6:0:1 bulu:5:0:1 jagung:8:0:1 wortel:6:0:1 tomat:7:0:1 cabai:8:0:1 kentang:7:0:1 pisang:5:0:1 nila:12:0:1 sarden:8:0:1 lele:16:0:1 mas:28:0:1 gurame:40:0:1 tuna:120:0:1');
-isiD('Alat','kapak:30:2:1 cangkul:25:2:1 ember:20:2:1');isiD('Alat','obor:12:5:1 botol:10:3:1 peti:50:1:2 kasur:60:1:2');isiD('Senjata','tombak:35:2:2 busur:60:1:3 panah:2:40:3');isiD('Pancing','pancing:30:2:1 cacing:3:30:1');
+isiD('Alat','kapak:30:2:1 cangkul:25:2:1 ember:20:2:1');isiD('Alat','obor:12:5:1 botol:10:3:1 peti:50:1:2 kasur:60:1:2');isiD('Alat','pisau:22:2:1 jaring:35:1:2 perangkap:40:2:2 lentera_tangan:45:1:2 kompas:30:1:1');isiD('Umum','ikan_asap:32:3:2 bubur_jagung:38:2:3 obat:40:3:2 perban:14:5:1 pakan:6:20:1');
+isiD('Senjata','tombak:35:2:2 busur:60:1:3 panah:2:40:3');isiD('Pancing','pancing:30:2:1 cacing:3:30:1');
 isiD('Bibit','bibit_jagung:5:20:1 bibit_wortel:4:20:1 bibit_tomat:5:15:1 bibit_cabai:6:15:2 bibit_kentang:5:15:2');isiD('Bahan Bangunan','kayu:4:60:1 batu:5:40:1 serat:3:40:1 tali:10:10:2');
 isiD('Hewan','h_ayam:60:3:1 h_kambing:140:2:3 h_anjing:180:1:4 h_kuda:400:1:5');
 const HEWAN:Record<string,string>={h_ayam:'Ayam',h_kambing:'Kambing',h_anjing:'Anjing',h_kuda:'Kuda'};
 // jenis kejadian, teks, target, koin, xp
-const M:[string,string,number,number,number][]=[['kayu','Kumpulkan 10 kayu',10,20,30],['kapak','Buat kapak batu',1,20,30],['minum','Minum air',1,10,20],['api','Buat api unggun',1,20,30],['ikan','Tangkap ikan pertama',1,30,40],['tanam','Tanam 5 bibit',5,30,40],['ayam','Jinakkan ayam',1,40,50],['bangun','Bangun fondasi dan dinding',1,40,50],['buru','Buru rusa',1,60,70],['jual','Jual hasil ke pedagang',1,30,40]];
-const HARIAN:[string,string,number][]=[['panen','Panen 2 kali',2],['jual','Jual 5 barang',5],['ikan','Pancing 3 ikan',3],['buru','Buru 1 hewan',1]];
+const M:[string,string,number,number,number][]=[['kayu','Kumpulkan 10 kayu',10,20,30],['kapak','Buat kapak batu',1,20,30],['minum','Minum air',1,10,20],['api','Buat api unggun',1,20,30],['ikan','Tangkap ikan pertama',1,30,40],['tanam','Tanam 5 bibit',5,30,40],['ayam','Jinakkan ayam',1,40,50],['bangun','Bangun fondasi dan dinding',1,40,50],['buru','Buru rusa',1,60,70],['jual','Jual hasil ke pedagang',1,30,40],['kompas','Buat atau beli kompas',1,30,40],['jaring','Tangkap ikan memakai jaring',1,35,45],['perangkap','Ambil hasil perangkap',1,40,50],['masak','Masak 3 hidangan',3,40,50],['greenhouse','Bangun rumah kaca',1,60,80],['kandangbesar','Bangun kandang besar',1,60,80],['anak','Dapatkan anak hewan',1,80,100]];
+const HARIAN:[string,string,number][]=[['panen','Panen 2 kali',2],['jual','Jual 5 barang',5],['ikan','Pancing 3 ikan',3],['buru','Buru 1 hewan',1],['jaring','Tebar jaring 3 kali',3],['masak','Masak 2 hidangan',2],['perangkap','Ambil 1 hasil perangkap',1]];
 export function pasangToko(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:number},tinggi:(x:number,z:number)=>number,raft:THREE.Vector3,S:()=>any,ubah:(k:string,n:number)=>void,nama:(k:string)=>string,ikon:(k:string)=>string,info:(t:string)=>void}){
  const T=()=>o.S().toko as Toko,simpan=()=>dispatchEvent(new Event('fs-simpan'));
  let ac:AudioContext|undefined;const nada=(...f:number[])=>{ac??=new AudioContext();f.forEach((h,i)=>{const s=ac!.createOscillator(),g=ac!.createGain(),t=ac!.currentTime+i*.09;s.frequency.value=h;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);s.connect(g).connect(ac!.destination);s.start(t);s.stop(t+.2)})};
@@ -27,6 +28,7 @@ export function pasangToko(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:num
   else if(['jagung','wortel','tomat','cabai','kentang','pisang'].includes(k)){t.panen++;xp(8);kejadian('panen')}
   else if(d&&['Alat','Senjata','Pancing'].includes(d[3])||k==='tali'||k==='api')xp(8)}
  addEventListener('fs-buru',(e:any)=>{xp(15);kejadian('buru',1);if(e.detail!=='rusa'&&M[T().q]?.[0]==='buru')T().n--});
+ for(const j of['jaring','perangkap','masak','anak'])addEventListener('fs-'+j,()=>kejadian(j));
  // pedagang dan lapak
  let px=o.raft.x-11,pz=o.raft.z-3,best=1e9;
  for(let dx=-16;dx<=4;dx+=2)for(let dz=-18;dz<=8;dz+=2){const x=o.raft.x+dx,z=o.raft.z+dz,h=[o.tinggi(x-2.3,z-1.6),o.tinggi(x+2.3,z-1.6),o.tinggi(x-2.3,z+1.6),o.tinggi(x+2.3,z+1.6),o.tinggi(x,z)];if(Math.min(...h)<.55)continue;const skor=(Math.max(...h)-Math.min(...h))*3+Math.hypot(dx+11,dz+3)*.04;if(skor<best){best=skor;px=x;pz=z}}
@@ -73,6 +75,6 @@ export function pasangToko(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:num
  return{x:px,z:pz,catat,muat(){tutup();hausLalu=o.S().haus},
   tick(dt:number,main:boolean){mixer?.update(dt);const q=o.pos(),d=Math.hypot(q.x-px,q.z-pz);if(d<8)lapak.rotation.y=0;bc.style.display=main&&d<3.5&&!tampil?'block':'none';if(d>6&&tampil==='toko')tutup();if(!main)return;
    const S=o.S(),t=T(),h=harian();if(S.haus>hausLalu+5)kejadian('minum');hausLalu=S.haus;
-   const m=M[t.q];if(m){const c=m[0];if((c==='kapak'&&S.isi.kapak)||(c==='api'&&S.api.length)||(c==='ayam'&&S.hewan.some((a:any)=>a.j==='ayam'&&a.jinak&&!a.beli))||(c==='bangun'&&S.bangun.some((b:any)=>b[0]==='fondasi')&&S.bangun.some((b:any)=>b[0]==='dinding'||b[0]==='jendela')))t.n=1;
+   const m=M[t.q];if(m){const c=m[0];if((c==='kapak'&&S.isi.kapak)||(c==='api'&&S.api.length)||(c==='kompas'&&S.isi.kompas)||((c==='greenhouse'||c==='kandangbesar')&&S.bangun.some((b:any)=>b[0]===c))||(c==='ayam'&&S.hewan.some((a:any)=>a.j==='ayam'&&a.jinak&&!a.beli))||(c==='bangun'&&S.bangun.some((b:any)=>b[0]==='fondasi')&&S.bangun.some((b:any)=>b[0]==='dinding'||b[0]==='jendela')))t.n=1;
     if(t.n>=m[2]){t.q++;t.n=0;hadiah(m[1],m[3],m[4])}}
    const a=M[t.q],s=`Level ${t.level} · ${t.koin} koin\n${a?`Misi: ${a[1]} (${Math.min(t.n,a[2])}/${a[2]})`:`Harian: ${h[1]} (${Math.min(t.hn,h[2])}/${h[2]})`}`;if(kn.textContent!==s){kn.textContent=s;kn.style.whiteSpace='pre'}}}}
