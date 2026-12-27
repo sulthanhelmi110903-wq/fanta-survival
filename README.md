@@ -1,4 +1,4 @@
-# FANTA SURVIVAL (FANTALABS), v0.4.2: Phase 4 survival + landscape-only
+# FANTA SURVIVAL (FANTALABS), v0.5.0: Phase 4 survival + landscape-only
 Save: IndexedDB `fanta` (5 slot); setelan: localStorage `fs-set`.
 `npm install && npm run build`. Buat ulang aset: `blender -b -P blender/buat_aset.py`.
 
@@ -29,3 +29,6 @@ SFX tebang, tambang, makan, dan crafting memakai berkas langkah pasir (cadangan 
 
 ## Building modular
 Tombol Bangun: pilih bagian, Putar/Pasang/Batal (R/Enter). Pintu: F. Bongkar mengembalikan separuh bahan. Modul: src/bangun.ts.
+
+## Phase 5 (bagian 1)
+Kebun, memancing, memasak: src/kebun.ts. Tombol aksi / G. SFX baru memakai suara Freesound yang sudah ada. Belum: ternak, berburu.
