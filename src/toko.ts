@@ -6,7 +6,7 @@ export const tokoAwal=():Toko=>({koin:40,xp:0,level:1,q:0,n:0,hari:0,hn:0,hs:0,h
 type D=[number,number,number,string];const D:Record<string,D>={};
 const isiD=(kat:string,s:string)=>s.split(' ').forEach(x=>{const[k,h,n,l]=x.split(':');D[k]=[+h,+n,+l,kat]});
 isiD('Umum','kelapa:6:10:1 ikan_bakar:18:4:2 sup_sayur:30:3:3 telur:8:0:1 susu:14:0:1 wol:20:0:1 sutra:30:0:1 daging:14:0:1 kulit:12:0:1 tulang:6:0:1 bulu:5:0:1 jagung:8:0:1 wortel:6:0:1 tomat:7:0:1 cabai:8:0:1 kentang:7:0:1 pisang:5:0:1 nila:12:0:1 sarden:8:0:1 lele:16:0:1 mas:28:0:1 gurame:40:0:1 tuna:120:0:1');
-isiD('Alat','kapak:30:2:1 cangkul:25:2:1 ember:20:2:1');isiD('Senjata','tombak:35:2:2 busur:60:1:3 panah:2:40:3');isiD('Pancing','pancing:30:2:1 cacing:3:30:1');
+isiD('Alat','kapak:30:2:1 cangkul:25:2:1 ember:20:2:1');isiD('Alat','obor:12:5:1 botol:10:3:1 peti:50:1:2 kasur:60:1:2');isiD('Senjata','tombak:35:2:2 busur:60:1:3 panah:2:40:3');isiD('Pancing','pancing:30:2:1 cacing:3:30:1');
 isiD('Bibit','bibit_jagung:5:20:1 bibit_wortel:4:20:1 bibit_tomat:5:15:1 bibit_cabai:6:15:2 bibit_kentang:5:15:2');isiD('Bahan Bangunan','kayu:4:60:1 batu:5:40:1 serat:3:40:1 tali:10:10:2');
 isiD('Hewan','h_ayam:60:3:1 h_kambing:140:2:3 h_anjing:180:1:4 h_kuda:400:1:5');
 const HEWAN:Record<string,string>={h_ayam:'Ayam',h_kambing:'Kambing',h_anjing:'Anjing',h_kuda:'Kuda'};
@@ -29,9 +29,9 @@ export function pasangToko(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:num
  addEventListener('fs-buru',(e:any)=>{xp(15);kejadian('buru',1);if(e.detail!=='rusa'&&M[T().q]?.[0]==='buru')T().n--});
  // pedagang dan lapak
  let px=o.raft.x-11,pz=o.raft.z-3;for(let i=0;i<60&&o.tinggi(px,pz)<.8;i++)pz-=1;
- const lapak=new THREE.Group();lapak.position.set(px,o.tinggi(px,pz),pz);o.scene.add(lapak);
+ const lapak=new THREE.Group();const yTanah=Math.min(o.tinggi(px-2,pz-1.2),o.tinggi(px+2,pz-1.2),o.tinggi(px-2,pz+1.2),o.tinggi(px+2,pz+1.2),o.tinggi(px,pz));lapak.position.set(px,yTanah-.06,pz);o.scene.add(lapak);
  const kotak=(w:number,h:number,d:number,c:string,x:number,y:number,z:number)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,roughness:.9}));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;lapak.add(m);return m};
- for(const x of[-1.5,1.5])for(const z of[-1,1])kotak(.12,2.6,.12,'#5d3d22',x,1.3,z);
+ kotak(4.6,.18,3.2,'#8a6b48',0,.02,0);for(const x of[-1.5,1.5])for(const z of[-1,1])kotak(.12,2.6,.12,'#5d3d22',x,1.3,z);
  for(let i=0;i<8;i++)kotak(.45,.08,2.6,i%2?'#e9ddc0':'#c4552f',-1.57+i*.45,2.65,0).rotation.x=.12;
  kotak(2.4,.12,.7,'#8a5f38',0,.95,.8);for(const x of[-1,1])kotak(.14,.9,.6,'#5d3d22',x,.45,.8);
  for(const[x,y,z]of[[1.9,.3,.4],[2,.85,.4],[-2,.3,-.2]]){kotak(.6,.55,.6,'#9a6f3f',x,y,z);kotak(.64,.08,.64,'#4a3019',x,y,z)}

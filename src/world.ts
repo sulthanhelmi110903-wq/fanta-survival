@@ -14,16 +14,17 @@ function peta(t:THREE.CanvasTexture,kuat:number){const s=(t.image as HTMLCanvasE
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=(y*n+x)*4,dx=(h(x-1,y)-h(x+1,y))*kuat,dy=(h(x,y+1)-h(x,y-1))*kuat,l=Math.hypot(dx,dy,1);o.data.set([(dx/l*.5+.5)*255,(dy/l*.5+.5)*255,(1/l*.5+.5)*255,255],i)}
   g.putImageData(o,0,0);const r=new THREE.CanvasTexture(c);r.wrapS=r.wrapT=THREE.RepeatWrapping;r.repeat.copy(t.repeat);return r}
 export function buatDunia(scene:THREE.Scene){
-  const tex=butiran(),nor=peta(tex,1.5);
+  const uT={value:0},tex=butiran(),nor=peta(tex,2.4);
   const geo=new THREE.PlaneGeometry(220,220,160,160).rotateX(-Math.PI/2);
   const p=geo.attributes.position,warna:number[]=[],c=new THREE.Color();
   for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=tinggi(x,z);p.setY(i,y);
     c.set(y<.2?'#8d7a55':y<1.2?'#d9c08a':y<9?'#587a32':'#777468').offsetHSL(0,0,(noise(x*.3,z*.3)-.5)*.14);warna.push(c.r,c.g,c.b)}
   geo.setAttribute('color',new THREE.Float32BufferAttribute(warna,3));geo.computeVertexNormals();
   const tanah=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,map:tex,normalMap:nor,roughnessMap:tex,roughness:1}));
-  tanah.receiveShadow=true;scene.add(tanah);
-  const uT={value:0};
-  const airMat=new THREE.MeshStandardMaterial({color:'#127d8c',roughness:.12,metalness:.15,transparent:true,opacity:.78});
+  tanah.receiveShadow=true;
+  (tanah.material as THREE.Material).onBeforeCompile=s=>{s.uniforms.uT=uT;s.vertexShader='varying vec3 vW;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;');
+   s.fragmentShader='uniform float uT;varying vec3 vW;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat k=abs(sin(vW.x*2.+sin(vW.z*1.7+uT))*sin(vW.z*2.+sin(vW.x*1.3-uT)));totalEmissiveRadiance+=vec3(.12,.18,.16)*pow(1.-k,6.)*step(vW.y,0.)*smoothstep(-2.,0.,vW.y);')};scene.add(tanah);
+    const airMat=new THREE.MeshStandardMaterial({color:'#127d8c',roughness:.12,metalness:.15,transparent:true,opacity:.78});
   airMat.onBeforeCompile=s=>{s.uniforms.uT=uT;s.vertexShader='uniform float uT;\n'+s.vertexShader
     .replace('#include <beginnormal_vertex>','vec3 objectNormal=normalize(vec3(-cos(position.x*.35+uT)*.09-cos(position.x*1.3+position.z+uT*2.)*.08,1.,sin(position.z*.4+uT*.8)*.09-cos(position.z*1.7+uT*1.6)*.08));')
     .replace('#include <begin_vertex>','vec3 transformed=position+vec3(0.,sin(position.x*.35+uT)*.12+cos(position.z*.4+uT*.8)*.1,0.);')};
