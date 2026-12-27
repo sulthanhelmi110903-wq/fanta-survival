@@ -148,4 +148,16 @@ pasangUI({
   jeda:j=>{main=!j;jx=jy=0;for(const k in tombol)tombol[k]=false;if(j)ac?.suspend();else ac?.resume()},
   menu:()=>{main=false;diMenu=true;$('hud').style.display='none';ac?.suspend()},
   potret:()=>{const t=tumpang.darat??badan.translation();renderer.render(scene,cam);const c=document.createElement('canvas');c.width=160;c.height=90;c.getContext('2d')!.drawImage(renderer.domElement,0,0,160,90);return{ekstra:surv.data(),pos:[t.x,t.y,t.z],yaw,foto:c.toDataURL('image/jpeg',.6)}},
-  terapkan:v=>{q=v.gfx;grafis();if(ac){induk.gain.value=senyap?0:v.induk;ambienG.gain.value=v.ambien;efekG.gain.value=v.efek}}});
+  terapkan:v=>{q=v.gfx;grafis();document.body.dataset.gfx=String(q);serbuk.geometry.setDrawRange(0,[0,60,140,220][q]);if(ac){induk.gain.value=senyap?0:v.induk;ambienG.gain.value=v.ambien;efekG.gain.value=v.efek}}});
+
+// Partikel serbuk dan kunang-kunang di sekitar kamera.
+const acakD=Float32Array.from({length:660},(_,i)=>(Math.random()-.5)*(i%3===1?5:28));
+const serbuk=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(acakD.slice(),3)),new THREE.PointsMaterial({color:'#ffd98a',size:.06,transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending}));
+serbuk.frustumCulled=false;serbuk.geometry.setDrawRange(0,60);scene.add(serbuk);
+(function gerakDebu(t:number){const p=serbuk.geometry.attributes.position as THREE.BufferAttribute;for(let i=0;i<p.count;i++)p.setXYZ(i,acakD[i*3]+Math.sin(t/1900+i)*.8,acakD[i*3+1]+Math.sin(t/1300+i*2)*.4,acakD[i*3+2]+Math.cos(t/2300+i)*.8);p.needsUpdate=true;serbuk.position.copy(cam.position);requestAnimationFrame(gerakDebu)})(0);
+// Semua tombol aksi kontekstual dikumpulkan di kiri minimap agar tidak pernah tertutup.
+const konteks=document.createElement('div');konteks.id='konteks';$('hud').append(konteks);
+for(const id of ['ak','ah','pt','fx','naik','duduk','kapal']){const e=document.getElementById(id);if(e)konteks.append(e)}
+import('./tekstur').then(t=>t.pasangTekstur(scene));
+// Partikel bulat lembut (bukan kotak).
+{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d')!,r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'#fff');r.addColorStop(1,'#fff0');g.fillStyle=r;g.fillRect(0,0,32,32);(serbuk.material as THREE.PointsMaterial).map=new THREE.CanvasTexture(c)}

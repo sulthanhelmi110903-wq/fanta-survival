@@ -1,3 +1,4 @@
+import {pasangJoran} from './joran';
 import * as THREE from 'three';
 export type Petak=[j:string,x:number,z:number,tumbuh:number,air:number];
 type Isi=Record<string,number>;
@@ -82,6 +83,7 @@ export function pasangKebun(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:nu
  function tanamPisang(){const t=o.pos();pohon=[-1,1,2].map(i=>{const x=t.x+i*7;let z=t.z-9;for(let n=0;n<60&&o.tinggi(x,z)<.8;n++)z-=1;const g=new THREE.Group(),buah=new THREE.Group();g.position.set(x,o.tinggi(x,z),z);
    rupaPisang(g,buah,i+2);
    g.add(buah);o.scene.add(g);return{x,z,siap:0,buah}})}
+ const jr=pasangJoran(o.scene,(o as any).cam,pelampung);
  return{uji:{aksi:()=>aksi?.(),label:()=>ak.textContent,benih:(k:string)=>benih=k,buka,data:o.data},
   muat(){henti();masak=null;panel.style.display='none';jenisPanel='';rupa.forEach(v=>v[1].removeFromParent());rupa.clear()},
   tick(dt:number,main:boolean){jam+=dt;if(main&&!pohon)tanamPisang();pohon?.forEach(p=>{if(main)p.siap-=dt;p.buah.visible=p.siap<=0});
@@ -91,9 +93,9 @@ export function pasangKebun(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:nu
     const f=pancing;if(f){f.w-=dt;pelampung.position.y=.08+Math.sin(jam*3)*.03-(f.fase?.12+Math.sin(jam*18)*.08:0);
      if(f.fase===0&&f.w<=0){f.fase=1;f.w=6;o.info('Ikan menyambar! Ketuk TARIK');o.suara()}
      else if(f.fase===1){f.tarik-=dt*22;if(f.tarik>=100){let r=Math.random()*100;const[k,v]=Object.entries(IKAN).find(([,v])=>(r-=v[2])<0)??['nila',IKAN.nila];
-        const berat=v[3]+Math.random()*(v[4]-v[3]);o.ubah(k,1);o.info(`${v[0]} ${berat.toFixed(2)} kg, ${Math.round(20+Math.cbrt(berat)*22)} cm (${v[5]})`);henti();simpan()}
+        const berat=v[3]+Math.random()*(v[4]-v[3]);o.ubah(k,1);o.info(`${v[0]} ${berat.toFixed(2)} kg, ${Math.round(20+Math.cbrt(berat)*22)} cm (${v[5]})`);henti();jr.dapat();simpan()}
       else if(f.tarik<=0||f.w<=0){o.info('Ikan lepas');henti()}}}}
-   cipratan.visible=pancing?.fase===1;if(cipratan.visible){cipratan.position.copy(pelampung.position).setY(.12);cipratan.scale.setScalar(1+(jam*2%1)*2);cipratan.material.opacity=1-jam*2%1}
+   jr.tick(dt,pancing?pancing.fase:null);cipratan.visible=pancing?.fase===1;if(cipratan.visible){cipratan.position.copy(pelampung.position).setY(.12);cipratan.scale.setScalar(1+(jam*2%1)*2);cipratan.material.opacity=1-jam*2%1}
    asap.visible=!!masak;if(masak){const t=o.pos();asap.position.set(t.x-Math.sin(o.yaw()),t.y+(jam%1),t.z-Math.cos(o.yaw()));asap.scale.setScalar(.5+jam%1)}
    o.data().forEach(bentuk);const a=main?cari():null;aksi=a?.[1]??null;ak.style.display=a?'block':'none';if(a&&ak.textContent!==a[0]+'')ak.textContent=a[0]+'';
    if(jenisPanel==='kebun'&&(segar-=dt)<0){segar=1;isiPanel()}}}}

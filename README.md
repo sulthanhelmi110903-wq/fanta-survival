@@ -56,3 +56,6 @@ Pesisir diratakan agar lapak pedagang menapak datar; dermaga kayu + perahu bergo
 
 ## Tahap 6 v1.1.0 (bagian 1+2)
 Panel Buat Barang berkategori + kartu resep + pilihan jumlah (src/buat.ts), migrasi tinggi bangunan/kebun save lama di pesisir (src/migrasi.ts), label peta besar tidak bertumpuk, naik perahu + mancing dari perahu (src/tumpang.ts), ikon/bar Oksigen + mekanik napas berenang air dalam, tenda dilengkapi, prompt tidak tertutup minimap, Jeda/Pengaturan berbingkai. Audio Freesound CC0 dipertahankan.
+
+## Tahap 6 v1.2.0 (bagian 3+4+5)
+Panel Bangun berkategori kartu kompak + perabot (meja, kursi, rak, lemari, karpet), menu/loading logo papan kayu, prompt tidak tertutup minimap, Duduk→Bangun dan Tidur→Bangun terkunci (src/rehat.ts), joran+benang pancing POV (src/joran.ts), tekstur permukaan polos + ikon barang mirip asli (src/tekstur.ts, src/ikon.ts), alat gergaji/palu/sabit/sekop/perban, bangunan dapur/jembatan/pagar batu/lentera gantung/sumur minum. Audio Freesound CC0 dipertahankan.

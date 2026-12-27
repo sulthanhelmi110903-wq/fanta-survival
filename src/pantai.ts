@@ -1,3 +1,4 @@
+import {mulaiRehat,tickRehat} from './rehat';
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
 import {tumpang} from './tumpang';
@@ -38,7 +39,7 @@ export function pasangPantai(o:any){ // scene,fisika,tinggi,pos,yaw,S,info,raft,
  const posisi=tbl(()=>jongkok=!jongkok);
  const api=new THREE.PointLight('#ffac55',2,6);api.position.set(0,1.5,-.8);tenda.add(api);
  let duduk:any=null;const b=document.createElement('button');b.id='duduk';document.getElementById('hud')!.append(b);
- b.onclick=()=>{duduk=duduk?null:{x:o.pos().x,z:o.pos().z};o.info(duduk?'Duduk beristirahat':'Berdiri')};
+ b.onclick=()=>{mulaiRehat('duduk',o)};
  const mini=document.createElement('canvas');mini.id='mini';mini.width=mini.height=200;document.getElementById('hud')!.append(mini);
  const darat=document.createElement('canvas');darat.width=darat.height=200;const dg=darat.getContext('2d')!;
  for(let i=0;i<200;i+=2)for(let j=0;j<200;j+=2){const y=o.tinggi(i-100,j-100);dg.fillStyle=y<-1.5?'#0f4456':y<.2?'#2b8a93':y<1.3?'#dcc38a':y<4?'#57833a':y<9?'#3f6630':'#8b857a';dg.fillRect(i,j,2,2)}
@@ -49,8 +50,8 @@ export function pasangPantai(o:any){ // scene,fisika,tinggi,pos,yaw,S,info,raft,
   x.font='700 15px "Barlow Semi Condensed",sans-serif';x.textAlign='center';x.fillStyle='#ffd58a';for(const [h,a,b2] of [['U',100,15],['S',100,195],['B',10,105],['T',190,105]] as const)x.fillText(h,a,b2);x.textAlign='left'}
  return{tenda:{x:tx,z:tz},gambar,
   tick(dt:number){const q=o.pos(),S=o.S();perahu.position.y=.12+Math.sin(performance.now()/900)*.06;perahu.rotation.z=Math.sin(performance.now()/1300)*.035;
-   if(duduk&&Math.hypot(q.x-duduk.x,q.z-duduk.z)>.4)duduk=null;if(duduk)S.stamina=Math.min(100,S.stamina+18*dt);
+   tickRehat(dt);if(duduk&&Math.hypot(q.x-duduk.x,q.z-duduk.z)>.4)duduk=null;if(duduk)S.stamina=Math.min(100,S.stamina+18*dt);
    if(tumpang.p)tumpang.p.y=perahu.position.y+(jongkok?.65:1.15);
    const dekatP=!!tumpang.p||Math.hypot(q.x-px,q.z-pz)<4;naik.style.display=dekatP?'block':'none';posisi.style.display=tumpang.p?'block':'none';
-   const t1=tumpang.p?'Turun':'Naik Perahu',t2=jongkok?'Berdiri':'Duduk';if(naik.textContent!==t1)naik.textContent=t1;if(posisi.textContent!==t2)posisi.textContent=t2;if(tumpang.p&&jongkok)S.stamina=Math.min(100,S.stamina+12*dt);
-   b.style.display=Math.hypot(q.x-tx,q.z-tz)<2.6?'block':'none';b.textContent=duduk?'Berdiri':'Duduk';gambar(mini)}}}
+   const t1=tumpang.p?'Turun':'Naik Perahu',t2=jongkok?'Bangun':'Duduk';if(naik.textContent!==t1)naik.textContent=t1;if(posisi.textContent!==t2)posisi.textContent=t2;if(tumpang.p&&jongkok)S.stamina=Math.min(100,S.stamina+12*dt);
+   b.style.display=Math.hypot(q.x-tx,q.z-tz)<2.6?'block':'none';if(tumpang.p)b.style.display='none';if(b.textContent!=='Duduk')b.textContent='Duduk';gambar(mini)}}}

@@ -4,27 +4,46 @@ export type Bagian=[j:string,x:number,y:number,z:number,r:number,buka:number];
 type Isi=Record<string,number>;
 const H=2.5,P=Math.PI/2;
 const J:Record<string,[string,Isi,string]>={
- fondasi:['Fondasi',{kayu:6,batu:4},'M3 14h18v6H3z'],lantai:['Lantai',{kayu:4},'M2 12l10-5 10 5-10 5z'],
- dinding:['Dinding',{kayu:4,serat:2},'M3 4h18v16H3z'],jendela:['Dinding Jendela',{kayu:4,serat:2},'M3 4h18v16H3zm5 4v6h8V8z'],
- pintu:['Pintu',{kayu:5,serat:3},'M5 3h14v18h-4v-8H9v8H5z'],atap:['Atap',{kayu:4,serat:4},'M2 16l10-11 10 11z'],
+ fondasi:['Fondasi',{kayu:6,batu:4},'M2 11h9v4H2zM13 11h9v4h-9zM2 16h5v4H2zM9 16h8v4H9zM19 16h3v4h-3z'],lantai:['Lantai',{kayu:4},'M2 12l10-5 10 5-10 5z'],
+ dinding:['Dinding',{kayu:4,serat:2},'M3 4h3v16H3zM7 4h3v16H7zM11 4h3v16h-3zM15 4h3v16h-3zM19 4h2v16h-2z'],jendela:['Dinding Jendela',{kayu:4,serat:2},'M3 4h18v16H3zm5 4v6h8V8z'],
+ pintu:['Pintu',{kayu:5,serat:3},'M5 2h14v20h-2V4H7v18H5zM8 5h8v17H8zM13 13h2v2h-2z'],atap:['Atap',{kayu:4,serat:4},'M12 3L1 14l2 2 9-9 9 9 2-2zM12 9l-7 7h3l4-4 4 4h3zM12 14l-4 4h8z'],
  pagar:['Pagar Ternak',{kayu:3},'M3 8h3v12H3zm15 0h3v12h-3zM3 11h18v2H3zm0 5h18v2H3z'],kandang:['Kandang Ayam',{kayu:8,serat:4},'M3 11l9-7 9 7v9H3zm7 3v6h4v-6z'],
  tangga:['Tangga',{kayu:6,serat:2},'M3 20v-4h5v-4h5V8h5V4h3v16z'],raft:['Fondasi Raft',{kayu:6,serat:4},'M2 9h20v3H2zm0 5h20v3H2z']};
-const nama:Isi|any={kayu:'Kayu',batu:'Batu',serat:'Serat'};
+const nama:Isi|any={kayu:'Kayu',batu:'Batu',serat:'Serat',tali:'Tali Serat'};
 const dasar=(j:string)=>j==='fondasi'||j==='raft'||j==='lantai',tembok=(j:string)=>j==='dinding'||j==='jendela'||j==='pintu';
 const sama=(a:Bagian,x:number,z:number,y:number)=>Math.abs(a[1]-x)<.1&&Math.abs(a[3]-z)<.1&&Math.abs(a[2]-y)<.1;
 const tepi=(p:Bagian)=>[p[1]+Math.sin(p[4]*P),p[3]+Math.cos(p[4]*P)];
+// Perabot: kotak [lebar,tinggi,dalam,x,y,z]
+const kaki4=(x:number,z:number,h:number)=>[-x,x].flatMap(a=>[-z,z].map(b=>[.09,h,.09,a,h/2,b]));
+const PERABOT:Record<string,[string,Isi,string,number[][]]>={
+ meja:['Meja',{kayu:4},'M2 8h20v3H2zM4 11h2v10H4zM18 11h2v10h-2z',[[1.2,.09,.8,0,.75,0],...kaki4(.5,.3,.72)]],
+ kursi:['Kursi',{kayu:3},'M6 3h3v10h9v3H6zM6 16h2v5H6zM16 16h2v5h-2z',[[.55,.08,.55,0,.45,0],[.55,.6,.08,0,.78,-.24],...kaki4(.22,.22,.42)]],
+ rak:['Rak',{kayu:5},'M4 3h2v18H4zM18 3h2v18h-2zM6 6h12v2H6zM6 12h12v2H6zM6 18h12v2H6z',[[.08,1.6,.4,-.6,.8,0],[.08,1.6,.4,.6,.8,0],...[.3,.8,1.3].map(y=>[1.2,.07,.4,0,y,0])]],
+ lemari:['Lemari',{kayu:8,tali:1},'M5 2h14v20H5zM11.5 4h1v16h-1zM9 11h1.5v3H9zM13.5 11H15v3h-1.5z',[[1,1.7,.5,0,.85,0],[1.08,.1,.58,0,1.75,0],[.05,.3,.05,-.1,.9,.28],[.05,.3,.05,.1,.9,.28]]],
+ karpet:['Karpet Anyam',{serat:6},'M3 7h18v10H3zM5 9v6h14V9zM1 8h2v1H1zM1 15h2v1H1zM21 8h2v1h-2zM21 15h2v1h-2z',[[1.6,.03,1.2,0,.02,0]]]};
+// Bangunan luar: menempel tanah, tanpa butuh fondasi
+const LUAR:Record<string,[string,Isi,string,number[][]]>={
+ dapur:['Dapur Tanah',{batu:8,kayu:4},'M3 12h18v9H3zM7 15h4v6H7zM14 4h3v8h-3z',[[1.5,.7,.7,0,.35,0],[.3,1,.3,.5,1.2,-.15],[.45,.18,.45,-.3,.8,0]]],
+ sumur:['Sumur Batu',{batu:10,kayu:4},'M4 13h16v8H4zM5 3h14v3H5zM6 6h2v7H6zM16 6h2v7h-2z',[...[[0,-.55,1.3,.25],[0,.55,1.3,.25],[-.55,0,.25,.85],[.55,0,.25,.85]].map(([x,z,w,d])=>[w,.8,d,x,.4,z]),[.12,1.3,.12,-.6,1.4,0],[.12,1.3,.12,.6,1.4,0],[1.6,.15,.9,0,2.1,0]]],
+ jembatan:['Jembatan Kayu',{kayu:8,tali:2},'M2 14q10-8 20 0v3q-10-7-20 0zM4 8h1v7H4zM19 8h1v7h-1z',[[1.6,.14,2,0,-.07,0],...[-.75,.75].flatMap(x=>[[.1,.9,.1,x,.45,-.9],[.1,.9,.1,x,.45,.9],[.08,.08,2,x,.85,0]])]],
+ pagarbatu:['Pagar Batu',{batu:6},'M2 11h6v5H2zM9 11h6v5H9zM16 11h6v5h-6zM4 17h7v4H4zM13 17h7v4h-7z',[[2,.45,.35,0,.22,0],[.95,.35,.3,-.5,.62,0],[.9,.35,.3,.5,.62,0]]]};
+const GANTUNG:[string,Isi,string,number[][]]=['Lentera Gantung',{kayu:2,serat:2},'M11 2h2v5h-2zM7 7h10l-1 3v8l1 2H7l1-2v-8z',[[.02,.6,.02,0,2.1,0],[.22,.28,.22,0,1.66,0]]];
 function tekstur(w:string,batu=false){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d')!;g.fillStyle=w;g.fillRect(0,0,128,128);
  for(let i=0;i<500;i++){g.fillStyle=Math.random()<.5?'#0002':'#fff1';g.fillRect(Math.random()*128,Math.random()*128,batu?6:1,batu?5:14+Math.random()*20)}
  g.fillStyle='#0007';for(let i=0;i<128;i+=32){g.fillRect(batu?0:i,batu?i:0,batu?128:2,batu?2:128);if(!batu){g.fillRect(i+14,8,3,3);g.fillRect(i+14,116,3,3)}}
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:1.5,roughness:.92})}
 export function pasangBangun(o:{scene:THREE.Scene,fisika:RAPIER.World,cam:THREE.Camera,raft:THREE.Vector3,pos:()=>{x:number,y:number,z:number},yaw:()=>number,tinggi:(x:number,z:number)=>number,
  data:()=>Bagian[],isi:()=>Isi,ubah:(k:string,n:number)=>void,suara:()=>void}){
+ const nyala=new THREE.MeshStandardMaterial({color:'#ffd27a',emissive:'#ff9a2a',emissiveIntensity:1.2});
  const kayu=tekstur('#8a5f38'),atap=tekstur('#a98a48'),batu=tekstur('#77736a',true);
  const hijau=new THREE.MeshBasicMaterial({color:'#4dff77',transparent:true,opacity:.45,depthWrite:false}),merah=hijau.clone();merah.color.set('#ff4638');
  const induk=new THREE.Group();o.scene.add(induk);
  const benda:{p:Bagian,g:THREE.Group,c:RAPIER.Collider[]}[]=[];
  // kotak: [lebar,tinggi,dalam,x,y,z,miring]
  function kotak(p:Bagian):number[][]{const[j,x,y,z,,b]=p;
+  if(LUAR[j])return LUAR[j][3];
+  if(j==='lentera')return GANTUNG[3];
+  if(PERABOT[j])return PERABOT[j][3];
   if(j==='fondasi'){const h=Math.max(.4,y-o.tinggi(x,z)+.8);return[[2,h,2,0,-h/2,0]]}
   if(j==='pagar')return[[.14,1,.14,-.93,.5,1],[.14,1,.14,.93,.5,1],[2,.1,.08,0,.45,1],[2,.1,.08,0,.82,1]];
   if(j==='kandang')return[[1.4,.75,1.2,0,.6,0],[1.65,.12,1.45,0,1.04,0],[.12,.25,.12,-.6,.12,-.5],[.12,.25,.12,.6,.12,-.5],[.12,.25,.12,-.6,.12,.5],[.12,.25,.12,.6,.12,.5]];
@@ -36,7 +55,8 @@ export function pasangBangun(o:{scene:THREE.Scene,fisika:RAPIER.World,cam:THREE.
  function bentuk(p:Bagian,m?:THREE.Material){const g=new THREE.Group();g.position.set(p[1],p[2],p[3]);g.rotation.y=p[4]*P;
   const tambah=(geo:THREE.BufferGeometry,mt:THREE.Material,x:number,y:number,z:number)=>{const b=new THREE.Mesh(geo,m??mt);b.position.set(x,y,z);b.castShadow=b.receiveShadow=!m;g.add(b);return b};
   if(p[0]==='tangga')for(let i=0;i<10;i++)tambah(new THREE.BoxGeometry(1.3,.12,.34),kayu,0,(i+1)*H/10-.06,-2.04+i*.32);
-  else for(const[w,h,d,x,y,z]of kotak(p))tambah(new THREE.BoxGeometry(w,h,d),p[0]==='fondasi'?batu:p[0]==='atap'?atap:kayu,x,y,z);
+  else for(const[w,h,d,x,y,z]of kotak(p))tambah(new THREE.BoxGeometry(w,h,d),p[0]==='fondasi'?batu:p[0]==='atap'?atap:/dapur|sumur|pagarbatu/.test(p[0])?batu:p[0]==='lentera'?nyala:kayu,x,y,z);
+  if(p[0]==='lentera'&&!m){const l=new THREE.PointLight('#ffb050',4,7);l.position.y=1.6;g.add(l)}
   if(p[0]==='atap')tambah(new THREE.ConeGeometry(1.55,.7,4).rotateY(P/2),atap,0,.4,0);
   return g}
  function badan(b:typeof benda[0]){b.c.forEach(c=>o.fisika.removeCollider(c,false));const a=new THREE.Quaternion().setFromEuler(new THREE.Euler(0,b.p[4]*P,0));
@@ -45,7 +65,7 @@ export function pasangBangun(o:{scene:THREE.Scene,fisika:RAPIER.World,cam:THREE.
  function wujud(p:Bagian){const b={p,g:bentuk(p),c:[] as RAPIER.Collider[]};induk.add(b.g);badan(b);benda.push(b)}
  const dekatRakit=(x:number,z:number)=>Math.max(Math.abs(x-o.raft.x),Math.abs(z-o.raft.z));
  function sah(p:Bagian,l:Bagian[]):boolean{const[j,x,y,z]=p;
-  if(j==='fondasi'||j==='pagar'||j==='kandang')return true;
+  if(j==='fondasi'||j==='pagar'||j==='kandang'||LUAR[j])return true;
   if(j==='raft'){const lihat=new Set<Bagian>(),antre=l.filter(a=>a[0]==='raft'&&dekatRakit(a[1],a[3])<2.7);antre.forEach(a=>lihat.add(a));
    for(const a of antre)for(const b of l)if(b[0]==='raft'&&!lihat.has(b)&&Math.abs(Math.abs(a[1]-b[1])+Math.abs(a[3]-b[3])-2)<.1){lihat.add(b);antre.push(b)}return lihat.has(p)}
   if(j==='lantai'||j==='atap')return l.some(a=>dasar(a[0])&&sama(a,x,z,y-H))&&l.some(a=>{if(!tembok(a[0])||Math.abs(a[2]-y+H)>.1)return false;const[ex,ez]=tepi(a);return Math.abs(Math.hypot(ex-x,ez-z)-1)<.1});
@@ -55,7 +75,8 @@ export function pasangBangun(o:{scene:THREE.Scene,fisika:RAPIER.World,cam:THREE.
  const efek=(p:Bagian)=>{debu.position.set(p[1],p[2]+.3,p[3]);debuT=.7;o.suara();dispatchEvent(new Event('fs-simpan'))};
  function hitung():[Bagian,string]{const t=o.pos(),x=t.x-Math.sin(o.yaw())*2.6,z=t.z-Math.cos(o.yaw())*2.6,kaki=t.y-.9,l=o.data();
   let p:Bagian=[pilih,x,kaki,z,rot,0],salah='';
-  if(pilih==='pagar'||pilih==='kandang'){p[1]=2*Math.round(x/2);p[3]=2*Math.round(z/2);const[ex,ez]=pilih==='pagar'?tepi(p):[p[1],p[3]];p[2]=o.tinggi(ex,ez);if(p[2]<.5)salah='Terlalu dekat air'}
+  if(LUAR[pilih]){p[1]=2*Math.round(x/2);p[3]=2*Math.round(z/2);const y=o.tinggi(p[1],p[3]);p[2]=pilih==='jembatan'?Math.max(.9,y+.1):y;if(y<.5&&pilih!=='jembatan')salah='Terlalu dekat air'}
+  else if(pilih==='pagar'||pilih==='kandang'){p[1]=2*Math.round(x/2);p[3]=2*Math.round(z/2);const[ex,ez]=pilih==='pagar'?tepi(p):[p[1],p[3]];p[2]=o.tinggi(ex,ez);if(p[2]<.5)salah='Terlalu dekat air'}
   else if(pilih==='fondasi'){const a=l.filter(a=>a[0]==='fondasi'||a[0]==='raft').find(a=>Math.hypot(a[1]-x,a[3]-z)<3.2);
    p[1]=a?a[1]+2*Math.round((x-a[1])/2):2*Math.round(x/2);p[3]=a?a[3]+2*Math.round((z-a[3])/2):2*Math.round(z/2);
    const s=[[0,0],[-1,-1],[1,-1],[-1,1],[1,1]].map(([i,k])=>o.tinggi(p[1]+i,p[3]+k)),atas=Math.max(...s);p[2]=a?a[2]:atas+.1;
@@ -68,7 +89,7 @@ export function pasangBangun(o:{scene:THREE.Scene,fisika:RAPIER.World,cam:THREE.
    const a=l.filter(a=>dasar(a[0])).sort((a,b)=>nilai(a)-nilai(b))[0];
    if(!a||Math.hypot(a[1]-x,a[3]-z)>3)salah='Butuh fondasi atau lantai';else{p[1]=a[1];p[2]=a[2]+atas;p[3]=a[3];if(!sah(p,l))salah='Butuh dinding penopang di bawahnya'}}
   const slot=(a:Bagian)=>{if(Math.abs(a[2]-p[2])>.1)return false;if(tembok(p[0])||p[0]==='pagar'){const[i,k]=tepi(a),[m,n]=tepi(p);return(tembok(a[0])||a[0]==='pagar')&&Math.hypot(i-m,k-n)<.1}
-   const gol=(j:string)=>dasar(j)||j==='atap'?'alas':j;return gol(a[0])===gol(p[0])&&Math.hypot(a[1]-p[1],a[3]-p[3])<1.9};
+   const gol=(j:string)=>PERABOT[j]?'perabot':dasar(j)||j==='atap'?'alas':j;return gol(a[0])===gol(p[0])&&Math.hypot(a[1]-p[1],a[3]-p[3])<1.9};
   if(!salah&&l.some(slot))salah='Tempat sudah terisi';
   if(!salah&&(pilih==='fondasi'||pilih==='raft')&&o.fisika.intersectionWithShape({x:p[1],y:p[2]+.65,z:p[3]},{x:0,y:0,z:0,w:1},new RAPIER.Cuboid(.85,.4,.85)))salah='Terhalang benda';
   if(!salah&&pilih!=='fondasi'&&pilih!=='raft'){const g=bentuk(p,hijau);g.updateMatrixWorld(true);const k=new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(t.x,t.y,t.z),new THREE.Vector3(.5,1.6,.5));
@@ -93,9 +114,15 @@ export function pasangBangun(o:{scene:THREE.Scene,fisika:RAPIER.World,cam:THREE.
   const[p,s]=hitung();if(s)return;o.data().push(p);wujud(p);for(const[k,n]of Object.entries(J[pilih][1]))o.ubah(k,-n);efek(p)}
  const putar=tom('Putar',()=>rot=(rot+1)%4,bar),utama=tom('Pasang',aksi,bar);tom('Batal',keluar,bar);
  const buka=document.createElement('button');buka.textContent='Bangun';document.getElementById('atas')!.prepend(buka);
- buka.onclick=()=>{if(menu.style.display==='grid')return keluar();keluar();menu.innerHTML='';
-  for(const[k,[n,b,i]]of Object.entries(J))tom(`<svg viewBox="0 0 24 24"><path d="${i}"/></svg><b>${n}</b><br>${Object.entries(b).map(([a,v])=>`${nama[a]} ${o.isi()[a]||0}/${v}`).join(' · ')}`,()=>mulai(k),menu);
-  tom('<b>Bongkar</b><br>Separuh bahan kembali',()=>mulai('bongkar'),menu);tom('Tutup',keluar,menu);menu.style.display='grid'};
+ for(const[k,[n,b,i]]of Object.entries(PERABOT))J[k]=[n,b,i];
+ for(const[k,[n,b,i]]of Object.entries({...LUAR,lentera:GANTUNG}))J[k]=[n,b,i];
+ const KAT:[string,RegExp][]=[['Fondasi',/^(fondasi|lantai|raft)$/],['Dinding',/^dinding$/],['Atap',/^atap/],['Pintu',/^pintu/],['Jendela',/^jendela/],['Tangga',/^tangga/],['Perabot',/^(meja|kursi|rak|lemari|karpet|lentera)|^(dapur|sumur)/],['Lainnya',/./]];
+ let kat='Semua';const kelompok=(k:string)=>KAT.find(c=>c[1].test(k))![0];
+ function isiMenu(){menu.innerHTML='';const kepala=document.createElement('header');menu.append(kepala);kepala.innerHTML='<h3>Bangun</h3>';tom('Tutup',keluar,kepala);
+  const nav=document.createElement('nav');menu.append(nav);for(const c of ['Semua',...KAT.map(c=>c[0]).filter(c=>Object.keys(J).some(k=>kelompok(k)===c))])tom(c,()=>{kat=c;isiMenu()},nav).className=c===kat?'on':'';
+  for(const[k,[n,bb,i]]of Object.entries(J))if(kat==='Semua'||kelompok(k)===kat)tom(`<svg viewBox="0 0 24 24"><path d="${i}"/></svg><b>${n}</b><small>${Object.entries(bb).map(([a,v])=>`<i class="${(o.isi()[a]||0)<v?'kurang':''}">${nama[a]} ${o.isi()[a]||0}/${v}</i>`).join(' ')}</small>`,()=>mulai(k),menu);
+  tom('<b>Bongkar</b><small>Separuh bahan kembali</small>',()=>mulai('bongkar'),menu)}
+ buka.onclick=()=>{if(menu.style.display==='grid')return keluar();keluar();isiMenu();menu.style.display='grid'};
  let pintu:typeof benda[0]|undefined;
  pt.onclick=()=>{if(!pintu)return;pintu.p[5]=pintu.p[5]?0:1;induk.remove(pintu.g);induk.add(pintu.g=bentuk(pintu.p));badan(pintu);o.suara();dispatchEvent(new Event('fs-simpan'))};
  addEventListener('keydown',e=>{if(hud.style.display==='none')return;if(e.code==='KeyR')rot=(rot+1)%4;if(e.code==='Enter')aksi();if(e.code==='KeyF')pt.click()});

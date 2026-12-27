@@ -47,13 +47,20 @@ export function buatDunia(scene:THREE.Scene){
   for(let i=0;i<dp.count;i++){const x=dp.getX(i),j=Math.round(x*4)%2;dp.setXYZ(i,x,-(x*x)*.13+Math.abs(dp.getY(i))*.3,dp.getY(i)*Math.sin(Math.PI*Math.min(.95,x/4+.08))*(j?.35:1))}
   daun.computeVertexNormals();
   const pelepah:THREE.BufferGeometry[]=[];for(let i=0;i<8;i++)pelepah.push(daun.clone().rotateZ(.25+(i%3)*.15).rotateY(i*.785).translate(1.2,6,0));
-  const mBatang=new THREE.MeshStandardMaterial({color:'#7a5b3c',map:tex,normalMap:nor,roughness:1}),mDaun=new THREE.MeshStandardMaterial({color:'#3f7a2c',side:THREE.DoubleSide,roughness:.8});
+  const serat=(dasar:string,garis:string[],tegak:boolean)=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d')!;g.fillStyle=dasar;g.fillRect(0,0,256,256);
+   for(let i=0;i<260;i++){g.strokeStyle=garis[i%garis.length];g.lineWidth=1+hash(i,3)*4;const a=hash(i,5)*256,b=hash(i,9)*256;g.beginPath();if(tegak){g.moveTo(a,b);g.lineTo(a+3,b+50)}else{g.moveTo(a,b);g.lineTo(a+40,b+(b<128?-14:14))}g.stroke()}
+   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
+  const kayuT=serat('#8a6743',['#4a341f','#a58258','#6b4c2e'],true),daunT=serat('#4a8a32',['#2f6420','#7bab45','#3d7a28'],false),batuT=serat('#918c81',['#6f6a62','#b4afa2','#7d8268'],false);
+  const rim=(m:THREE.MeshStandardMaterial,w:string,k:number)=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(${w})*pow(1.-abs(dot(normal,normalize(vViewPosition))),3.)*${k.toFixed(2)};`)};return m};
+  const mBatang=new THREE.MeshStandardMaterial({map:kayuT,normalMap:peta(kayuT,2),roughnessMap:kayuT,roughness:1}),mDaun=rim(new THREE.MeshStandardMaterial({map:daunT,normalMap:peta(daunT,1.4),side:THREE.DoubleSide,roughness:.8}),'1.,.72,.35',.16);
   const pohon=(g:THREE.BufferGeometry,m:THREE.Material)=>sebar(g,m,90,1.4,7,o=>{const s=o.scale.x;o.rotation.x=(hash(o.position.x,1)-.5)*.2;o.rotation.z=(hash(o.position.z,2)-.5)*.2;o.scale.y=s*(.75+hash(s,4)*.55)});
   const palem=[pohon(batang,mBatang),...pelepah.map(g=>pohon(g,mDaun))];
   const batu=new THREE.IcosahedronGeometry(1,3),rp=batu.attributes.position,v=new THREE.Vector3();
   for(let i=0;i<rp.count;i++){v.fromBufferAttribute(rp,i);v.multiplyScalar(.7+noise(v.x*2+v.y,v.z*2)*.55);rp.setXYZ(i,v.x,v.y*.65,v.z)}
   batu.computeVertexNormals();
-  const batuIM=sebar(batu,new THREE.MeshStandardMaterial({color:'#8a857a',map:tex,normalMap:nor,roughnessMap:tex,roughness:1}),110,-.6,15,()=>{});
+  const warnai=(im:THREE.InstancedMesh)=>{const w=new THREE.Color();for(let i=0;i<im.count;i++)im.setColorAt(i,w.setHSL(.09+hash(i,31)*.14,.25,.72+hash(i,17)*.24))};
+  palem.slice(1).forEach(warnai);
+  const batuIM=sebar(batu,rim(new THREE.MeshStandardMaterial({map:batuT,normalMap:peta(batuT,3),roughnessMap:batuT,roughness:1}),'.7,.82,1.',.14),110,-.6,15,()=>{});warnai(batuIM);
   const hp:number[]=[];for(let i=0;i<7;i++){const a=i*2.4,x=Math.cos(a)*.14,z=Math.sin(a)*.14;hp.push(x-.03,0,z, x+.03,0,z, x*2.6,.3+(i%3)*.12,z*2.6)}
   const helai=new THREE.BufferGeometry();helai.setAttribute('position',new THREE.Float32BufferAttribute(hp,3));helai.setAttribute('normal',new THREE.Float32BufferAttribute(hp.map((_,i)=>i%3===1?1:0),3));
   const rumput=sebar(helai,new THREE.MeshStandardMaterial({color:'#86a844',side:THREE.DoubleSide,roughness:.9}),9000,1.4,9,()=>{},false);

@@ -1,3 +1,4 @@
+import {mulaiRehat} from './rehat';
 import * as THREE from 'three';
 import {pasangPantai} from './pantai';
 export function pasangFitur(o:any){ // o: scene,cam,pos,yaw,tinggi,surya,raft,S,ubah,info,toko,hujanSuara,jeda
@@ -40,5 +41,5 @@ export function pasangFitur(o:any){ // o: scene,cam,pos,yaw,tinggi,surya,raft,S,
    if(kuda){const dx=q.x-(kuda.px??q.x),dz=q.z-(kuda.pz??q.z),v=Math.hypot(dx,dz)/Math.max(dt,.001);kuda.px=q.x;kuda.pz=q.z;kuda.x=q.x+Math.sin(o.yaw())*.45;kuda.z=q.z+Math.cos(o.yaw())*.45;kuda.tgg=v>5?3:v>.3?1:0;kuda.arah=o.yaw()+Math.PI;if(q.y<.1)naik()}
    naikB.textContent=kuda?'Turun':'Naiki kuda';naikB.style.display=kuda||S.hewan.some((h:any)=>h.j==='kuda'&&h.jinak&&dekat(h.x,h.z,3))?'block':'none';
    const k=S.kasur.find((p:any)=>dekat(p.x,p.z))||dekat(pantai.tenda.x,pantai.tenda.z),p=S.peti.find((p:any)=>dekat(p.x,p.z)),malam=S.jam>=19||S.jam<5;
-   aksi=k&&malam?tidur:p?()=>peti(p):null;fx.textContent=k&&malam?'Tidur':'Buka peti';fx.style.display=aksi?'block':'none';
+   aksi=k&&malam?()=>mulaiRehat('tidur',o,tidur):p?()=>peti(p):null;fx.textContent=k&&malam?'Tidur':'Buka peti';fx.style.display=aksi&&!document.body.matches('.tidur,.duduk')?'block':'none';
    return basah?`${S.jam<5||S.jam>19?22:25}°C hujan`:`${S.jam<5||S.jam>19?26:31}°C cerah`}}}

@@ -1,5 +1,5 @@
 type Isi=Record<string,number>;
-const KAT:[string,RegExp][]=[['Alat',/^(kapak|cangkul|ember|pancing|obor|botol)$/],['Senjata',/^(tombak|busur|panah)$/],['Bahan',/^tali$/],['Perkemahan',/./]];
+const KAT:[string,RegExp][]=[['Alat',/^(kapak|cangkul|ember|pancing|obor|botol|palu|gergaji|sabit|sekop)$/],['Senjata',/^(tombak|busur|panah)$/],['Bahan',/^tali$/],['Perkemahan',/./]];
 export function pasangBuat(o:{resep:[string,Isi][],isi:()=>Isi,nama:(k:string)=>string,ket:(k:string)=>string,ikon:(k:string)=>string,buat:(k:string,butuh:Isi,n:number)=>void}){
  const el=document.createElement('div');el.id='buat';document.getElementById('hud')!.append(el);
  let kat='Semua',pilih=o.resep[0][0],n=1;
