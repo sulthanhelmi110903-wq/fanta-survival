@@ -120,6 +120,7 @@ function gambar(){
   if(main)$('info').textContent=`X ${t.x.toFixed(0)}, Z ${t.z.toFixed(0)} · ${t.y<.1?'Berenang':t.y<2.9?'Pantai':t.y<9?'Hutan':'Bukit'}`;
   if(q>1)komposer.render();else renderer.render(scene,cam)}
 let total=0,selesai=0;const muat=async(p:string)=>{total++;try{return await new GLTFLoader().loadAsync('/assets/'+p+'.glb')}catch{console.warn('GLB belum ada:',p);return null}finally{selesai++}};
+if((import.meta as any).env.DEV)(window as any).__tp=(x:number,y:number,z:number)=>{badan.setTranslation({x,y,z},true);badan.setNextKinematicTranslation({x,y,z});vy=0};
 const bayang=(o:THREE.Object3D)=>o.traverse(c=>{c.castShadow=c.receiveShadow=true});
 muat('characters/pemain').then(g=>{if(!g)return;orang.children.forEach(c=>c.visible=false);g.scene.position.y=-.9;bayang(g.scene);orang.add(g.scene);mixer=new THREE.AnimationMixer(g.scene);for(const c of g.animations)aksi[c.name]=mixer.clipAction(c)});
 for(const [p,t] of [['buildings/raft',raft],['buildings/gubuk',null]] as const)muat(p).then(g=>{if(!g)return;bayang(g.scene);if(t){t.children.forEach(c=>c.visible=false);g.scene.position.y=-.2;t.add(g.scene)}else{g.scene.position.set(-9,tinggi(-9,mulaiZ-8),mulaiZ-8);scene.add(g.scene);fisika.createCollider(RAPIER.ColliderDesc.cuboid(1.6,1.5,1.6).setTranslation(-9,g.scene.position.y+1.5,mulaiZ-8))}});
@@ -129,7 +130,7 @@ async function ganti(nama:string,asal:THREE.InstancedMesh[]){const v=await Promi
 ganti('palem',dunia.palem);ganti('batu',[dunia.batu]);
 renderer.setAnimationLoop(gambar);
 
-const surv=pasangSurvival({scene,orang,palem:dunia.palem[0],batu:dunia.batu,raft:raft.position,pos:()=>badan.translation(),yaw:()=>yaw,tinggi,surya,arah,langit:su.sunPosition,kabut:(scene.fog as THREE.FogExp2).color,
+const surv=pasangSurvival({fisika,cam,scene,orang,palem:dunia.palem[0],batu:dunia.batu,raft:raft.position,pos:()=>badan.translation(),yaw:()=>yaw,tinggi,surya,arah,langit:su.sunPosition,kabut:(scene.fog as THREE.FogExp2).color,
   tabrakan:(x,z,a)=>fisika.forEachCollider(c=>{const t=c.translation();if(Math.abs(t.x-x)<.05&&Math.abs(t.z-z)<.05)c.setEnabled(a)}),
   jeda:j=>{main=!j;jx=jy=0},hidup:()=>{const p={x:mulaiX,y:tinggi(mulaiX,mulaiZ)+2,z:mulaiZ};badan.setTranslation(p,true);badan.setNextKinematicTranslation(p);vy=0},suara:()=>bunyi('pasir',.25)});
 pasangUI({

@@ -7,7 +7,7 @@ const ambil=(i:number)=>idb<Simpan|undefined>('readonly',s=>s.get(i)),tulis=(i:n
 export let setelan:Setelan={gfx:1,skala:1,sensi:1,induk:1,ambien:.8,efek:1,fp:false,auto:true};
 try{Object.assign(setelan,JSON.parse(localStorage.getItem('fs-set')||'{}'))}catch{}
 const esc=(s:string)=>s.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
-const logo=`<div class="logo"><svg viewBox="0 0 24 24"><path d="M11 22c1-6 0-10 1-13-3-2-6-1-8 1 1-4 5-5 8-3-1-3-4-4-6-3 3-3 7-2 8 1 2-3 6-3 8-1-3 0-5 1-6 3 3-1 6 1 6 4-2-2-5-3-8-2 1 4 0 9-1 13z"/></svg><b>FANTA</b><i>SURVIVAL</i><p>Bertahan • Buat • Bangun • Jelajahi</p><small>FANTALABS · v0.4.1</small></div>`;
+const logo=`<div class="logo"><svg viewBox="0 0 24 24"><path d="M11 22c1-6 0-10 1-13-3-2-6-1-8 1 1-4 5-5 8-3-1-3-4-4-6-3 3-3 7-2 8 1 2-3 6-3 8-1-3 0-5 1-6 3 3-1 6 1 6 4-2-2-5-3-8-2 1 4 0 9-1 13z"/></svg><b>FANTA</b><i>SURVIVAL</i><p>Bertahan • Buat • Bangun • Jelajahi</p><small>FANTALABS · v0.4.2</small></div>`;
 export const tegak=matchMedia('(orientation:portrait) and (pointer:coarse)');
 async function layarPenuh(){if(!matchMedia('(pointer:coarse)').matches)return;try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();await (screen.orientation as any).lock('landscape')}catch{}}
 export function pasangUI(g:Gim){
@@ -45,6 +45,7 @@ export function pasangUI(g:Gim){
   document.getElementById('jeda')!.onclick=jeda;addEventListener('keydown',e=>{if(e.code==='Escape')jeda()});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)jeda()});
   setInterval(()=>{if(sejak&&setelan.auto)simpan()},60000);
+  addEventListener('fs-simpan',()=>{if(sejak)simpan()});
   let tunda=0;const putar=()=>{if(tegak.matches){tunda=Date.now();g.tahan(true)}else{if(sejak&&tunda)sejak+=Date.now()-tunda;tunda=0;g.tahan(false)}};tegak.addEventListener('change',putar);
   document.querySelector<HTMLButtonElement>('#putar button')!.onclick=layarPenuh;if(tegak.matches)putar();
   const tips=['Rakit adalah tempat berangkatmu.','Berenang lebih lambat daripada berlari.','Geser layar untuk melihat sekeliling.'];let n=0;
