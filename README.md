@@ -1,4 +1,4 @@
-# FANTA SURVIVAL (FANTALABS), v0.5.2: Phase 4 survival + landscape-only
+# FANTA SURVIVAL (FANTALABS), v0.6.0: Phase 6 merchant, toko, misi, level
 Save: IndexedDB `fanta` (5 slot); setelan: localStorage `fs-set`.
 `npm install && npm run build`. Buat ulang aset: `blender -b -P blender/buat_aset.py`.
 
@@ -38,3 +38,6 @@ Ternak + berburu: src/hewan.ts (13 hewan model prosedural bervolume, suara hewan
 
 ## Hewan GLB Simulator Pemburu Hantu (v0.5.2)
 Ayam, kelinci, kuda, sapi, rusa, musang, laba-laba memakai model GLB beranimasi yang sama persis dari Simulator Pemburu Hantu (public/assets/animals/), AnimationMixer: diam/jalan/lari/makan/tidur (+serang laba-laba). Kredit: Quaternius (quaternius.com) CC0 1.0 untuk ayam, rusa, sapi, kuda, musang (fox), laba-laba; kelinci Kenney Cube Pets CC0 (kenney.nl/assets/cube-pets, tekstur Textures/colormap.png). Hewan baru: kuda + musang jinak pakan dan ikut (tunggang kuda belum), laba-laba liar hutan loot Benang Sutra.
+
+## Phase 6
+Pedagang, toko, misi, level: src/toko.ts. Suara koin/misi sintetis.

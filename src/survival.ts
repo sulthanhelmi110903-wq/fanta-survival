@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {pasangKebun,BARANG,RESEP,bisaDipakai,makan,Petak} from './kebun';
 import {pasangHewan,BARANG_HEWAN,RESEP_HEWAN,Hewan} from './hewan';
+import {pasangToko,tokoAwal} from './toko';
 import {pasangBangun,Bagian} from './bangun';
 import RAPIER from '@dimforge/rapier3d-compat';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -18,7 +19,7 @@ const R:[string,Isi][]=[['tali',{serat:3}],['kapak',{kayu:3,batu:2,tali:1}],...R
 const ikon=(k:string)=>`<svg viewBox="0 0 24 24" fill="${B[k].w}"><path d="${B[k].i}"/></svg>`;
 export function pasangSurvival(o:{fisika:RAPIER.World,cam:THREE.Camera,scene:THREE.Scene,orang:THREE.Group,palem:THREE.InstancedMesh,batu:THREE.InstancedMesh,raft:THREE.Vector3,pos:()=>{x:number,y:number,z:number},yaw:()=>number,tinggi:(x:number,z:number)=>number,
  tabrakan:(x:number,z:number,aktif:boolean)=>void,jeda:(j:boolean)=>void,hidup:()=>void,suara:()=>void,surya:THREE.DirectionalLight,arah:THREE.Vector3,langit:{value:THREE.Vector3},kabut:THREE.Color}){
- const awal=()=>({sehat:100,lapar:80,haus:80,stamina:100,jam:8,hari:1,isi:{} as Isi,pilih:0,hilang:[] as number[][],api:[] as number[][],kebun:[] as Petak[],hewan:[] as Hewan[],bangun:[] as Bagian[]});
+ const awal=()=>({sehat:100,lapar:80,haus:80,stamina:100,jam:8,hari:1,isi:{} as Isi,pilih:0,hilang:[] as number[][],api:[] as number[][],kebun:[] as Petak[],toko:tokoAwal(),hewan:[] as Hewan[],bangun:[] as Bagian[]});
  let S=awal(),mati=false,ayun=0,sebab='';
  const m=new THREE.Matrix4(),p=new THREE.Vector3(),nol=new THREE.Matrix4().makeScale(0,0,0);
  const sumber=[o.palem,o.batu].flatMap((im,j)=>Array.from({length:im.count},(_,i)=>{im.getMatrixAt(i,m);p.setFromMatrixPosition(m);return{x:p.x,z:p.z,pohon:j===0,kena:0}}));
@@ -47,7 +48,8 @@ export function pasangSurvival(o:{fisika:RAPIER.World,cam:THREE.Camera,scene:THR
  const el=(id:string,tag='div')=>{const e=document.createElement(tag);e.id=id;hud.append(e);return e};
  const bar=el('bar'),hot=el('hot'),ambil=el('ambil','button'),tasb=el('tasb','button'),tas=el('tas'),pesan=el('pesan'),peta=el('peta','canvas') as HTMLCanvasElement;
  peta.width=peta.height=90;tasb.textContent='Tas';document.getElementById('atas')!.prepend(tasb);let tp=0;const info=(t:string)=>{pesan.textContent=t;tp=2.5};
- const ubah=(k:string,n:number)=>{S.isi[k]=(S.isi[k]||0)+n;if(S.isi[k]<=0)delete S.isi[k];gambarTas()};
+ const ubah=(k:string,n:number)=>{ubahDiam(k,n);tk.catat(k,n)};
+ const ubahDiam=(k:string,n:number)=>{S.isi[k]=(S.isi[k]||0)+n;if(S.isi[k]<=0)delete S.isi[k];gambarTas()};
  const terpilih=()=>Object.keys(S.isi)[S.pilih];
  function pakai(k:string){if(bisaDipakai(k)){const t=makan(k,S);ubah(k,-1);info(t);o.suara();return}if(k==='kelapa'){S.haus=Math.min(100,S.haus+30);S.lapar=Math.min(100,S.lapar+18);ubah(k,-1);info('Kamu memakan kelapa');o.suara()}
   else if(k==='api'){const q=o.pos(),x=q.x-Math.sin(o.yaw())*2,z=q.z-Math.cos(o.yaw())*2;if(o.tinggi(x,z)<.3)return info('Tidak bisa dipasang di air');pasangApi(x,z);S.api.push([x,z]);ubah(k,-1);info('Api unggun dipasang')}}
@@ -74,13 +76,15 @@ export function pasangSurvival(o:{fisika:RAPIER.World,cam:THREE.Camera,scene:THR
  if((import.meta as any).env.DEV)(window as any).__kb={...kb.uji,S:()=>S,ubah,pakai};
  const hw=pasangHewan({...o,data:()=>S.hewan,bangun:()=>S.bangun,jam:()=>S.jam,isi:()=>S.isi,ubah,info:(t:string)=>info(t)});
  if((import.meta as any).env.DEV)(window as any).__hw=hw.uji;
- const bg=pasangBangun({...o,data:()=>S.bangun,isi:()=>S.isi,ubah});
+ const bg=pasangBangun({...o,data:()=>S.bangun,isi:()=>S.isi,ubah:ubahDiam});
+ const tk=pasangToko({...o,S:()=>S,ubah:ubahDiam,nama:(k:string)=>(B as any)[k]?.n??k,info:(t:string)=>info(t)});
+ if((import.meta as any).env.DEV)(window as any).__tk={S:()=>S,tk,ubah};
  if((import.meta as any).env.DEV)(window as any).__uji={...bg.uji,S:()=>S,ubah,pos:o.pos};
  return{
   data:()=>({...S,sehat:S.sehat>0?S.sehat:50}),
   muat(d?:ReturnType<typeof awal>){for(const [im,i,x] of asli.splice(0).reverse()){im.setMatrixAt(i,x);im.instanceMatrix.needsUpdate=true}for(const h of S.hilang)o.tabrakan(h[0],h[1],true);unggun.splice(0).forEach(g=>g.removeFromParent());
-   S={...awal(),...structuredClone(d??{})};sumber.forEach(s=>s.kena=0);S.hilang.forEach(h=>hilangkan(h[0],h[1]));S.api.forEach(a=>pasangApi(a[0],a[1]));mati=false;gambarTas();hw.muat();kb.muat();bg.muat()},
-  tick(dt:number,main:boolean,menu:boolean,lari:boolean){waktu(menu);bg.tick(dt);kb.tick(dt,main&&!mati);hw.tick(dt,main&&!mati);if(!main||mati)return lari;const q=o.pos();
+   S={...awal(),...structuredClone(d??{})};sumber.forEach(s=>s.kena=0);S.hilang.forEach(h=>hilangkan(h[0],h[1]));S.api.forEach(a=>pasangApi(a[0],a[1]));mati=false;gambarTas();tk.muat();hw.muat();kb.muat();bg.muat()},
+  tick(dt:number,main:boolean,menu:boolean,lari:boolean){waktu(menu);bg.tick(dt);tk.tick(dt,main&&!mati);kb.tick(dt,main&&!mati);hw.tick(dt,main&&!mati);if(!main||mati)return lari;const q=o.pos();
    S.jam+=dt/25;if(S.jam>=24){S.jam-=24;S.hari++}
    S.lapar=Math.max(0,S.lapar-dt*.11);S.haus=Math.max(0,S.haus-dt*(lari?.3:.17));S.stamina=THREE.MathUtils.clamp(S.stamina+dt*(lari?-9:S.haus<20?3:7),0,100);
    const hangat=unggun.some(g=>Math.hypot(g.position.x-q.x,g.position.z-q.z)<3);
@@ -90,5 +94,5 @@ export function pasangSurvival(o:{fisika:RAPIER.World,cam:THREE.Camera,scene:THR
    const s=dekat();ambil.textContent=s?`Ambil (E): ${s.pohon?'Kayu':'Batu'}`:'Gunakan (E)';
    kapak.visible=terpilih()==='kapak';ayun=Math.max(0,ayun-dt);kapak.rotation.x=Math.sin(ayun/.35*Math.PI)*1.8;if((tp-=dt)<0)pesan.textContent='';
    const g=peta.getContext('2d')!,titik=(x:number,z:number,w:string,r=3)=>{g.fillStyle=w;g.beginPath();g.arc(45+x*.4,45+z*.4,r,0,7);g.fill()};
-   g.fillStyle='#14596a';g.fillRect(0,0,90,90);titik(0,0,'#cdb37c',36);titik(0,0,'#4f7a32',30);titik(o.raft.x,o.raft.z,'#f29a2e');titik(q.x,q.z,'#fff');
+   g.fillStyle='#14596a';g.fillRect(0,0,90,90);titik(0,0,'#cdb37c',36);titik(0,0,'#4f7a32',30);titik(o.raft.x,o.raft.z,'#f29a2e');titik(tk.x,tk.z,'#ffd23f',4);titik(q.x,q.z,'#fff');
    return lari&&S.stamina>1}}}

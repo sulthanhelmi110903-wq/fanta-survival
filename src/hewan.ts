@@ -96,7 +96,7 @@ export function pasangHewan(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:nu
  const panahG=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.7,5).rotateX(Math.PI/2),gading);panahG.visible=false;o.scene.add(panahG);const tujuan=new THREE.Vector3();
  function serang(h:Hewan,d:number,jauh:boolean){jeda=.8;if(jauh){o.ubah('panah',-1);panahG.position.set(o.pos().x,o.pos().y+.5,o.pos().z);tujuan.set(h.x,o.tinggi(h.x,h.z)+.5,h.z);panahG.lookAt(tujuan);panahG.visible=true}
   o.suara();h.darah-=jauh?35:45;rupa.get(h)!.aksi=3;
-  if(h.darah<=0){h.mati=90;for(const[k,n]of Object.entries(LOOT[h.j]))o.ubah(k,n);o.info(`${J[h.j][0]} didapat: ${Object.entries(LOOT[h.j]).map(([k,n])=>`${(BARANG_HEWAN as any)[k].n} ${n}`).join(', ')}`);simpan()}else o.info(`${J[h.j][0]} terluka (${d|0} m)`)}
+  if(h.darah<=0){h.mati=90;dispatchEvent(new CustomEvent('fs-buru',{detail:h.j}));for(const[k,n]of Object.entries(LOOT[h.j]))o.ubah(k,n);o.info(`${J[h.j][0]} didapat: ${Object.entries(LOOT[h.j]).map(([k,n])=>`${(BARANG_HEWAN as any)[k].n} ${n}`).join(', ')}`);simpan()}else o.info(`${J[h.j][0]} terluka (${d|0} m)`)}
  function cari():[string,()=>void]|null{const t=o.pos(),hidup=o.data().filter(h=>!h.mati).map(h=>({h,d:Math.hypot(h.x-t.x,h.z-t.z)})).sort((a,b)=>a.d-b.d);
   const dekat=hidup.find(a=>!LIAR.includes(a.h.j)&&a.d<2.2);
   const incar=isi('tombak')&&hidup.find(a=>LIAR.includes(a.h.j)&&a.d<2.8);
