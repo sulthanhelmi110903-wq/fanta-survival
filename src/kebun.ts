@@ -64,9 +64,24 @@ export function pasangKebun(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:nu
  let jam=0,segar=0;
  const sirip=Array.from({length:8},(_,i)=>{const g=new THREE.Group(),m=mat(i%2?'#5d7f8c':'#c08a3a');tambah(g,daunG,m,0,0,0).scale.set(.07,.11,.25);tambah(g,new THREE.ConeGeometry(.1,.18,4),m,0,0,-.3).rotation.x=1.57;let z=60;while(o.tinggi(i*3-12,z)>-.35&&z<140)z+=.5;g.userData={x:i*3-12,z:z+.5};o.scene.add(g);return g});
  let pohon:{x:number,z:number,siap:number,buah:THREE.Group}[]|null=null;
+ function kain(w:string,garis:string,urat:boolean){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d')!;x.fillStyle=w;x.fillRect(0,0,128,128);x.strokeStyle=garis;
+  for(let i=0;i<60;i++){x.lineWidth=1+Math.random()*2;x.beginPath();const p=Math.random()*128;if(urat){x.moveTo(p,64);x.lineTo(p+22,i%2?0:128)}else{x.moveTo(p,0);x.lineTo(p+4,128)}x.stroke()}
+  if(urat){x.fillStyle='#b9cc6a';x.fillRect(0,61,128,6)}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+ function rupaPisang(g:THREE.Group,buah:THREE.Group,n:number){const st=(o:THREE.MeshStandardMaterialParameters)=>new THREE.MeshStandardMaterial({roughness:.75,...o}),tx=kain('#7d8f45','#4f3f22',false),tl=kain('#4c8c2c','#2f641c',true);
+  const batang=st({map:tx,bumpMap:tx,bumpScale:2}),daun=st({map:tl,side:THREE.DoubleSide,roughness:.55}),kuning=st({color:'#e8c532'}),jantung=st({color:'#6e2346'});
+  const taruh=(geo:THREE.BufferGeometry,m:THREE.Material,x:number,y:number,z:number,ke:THREE.Object3D=g)=>{const q=new THREE.Mesh(geo,m);q.position.set(x,y,z);q.castShadow=q.receiveShadow=true;ke.add(q);return q};
+  taruh(new THREE.CylinderGeometry(.11,.22,2.6,12,6),batang,0,1.3,0);taruh(new THREE.CylinderGeometry(.06,.09,1.1,8),batang,.45,.55,.2).rotation.z=-.18;
+  for(let k=0;k<11;k++){const L=1.7+(k*n%4)*.2,geo=new THREE.PlaneGeometry(L,.8,18,4).translate(L/2,0,0),p=geo.attributes.position,naik=k>7?1.5:.45+(k%3)*.25;
+   for(let i=0;i<p.count;i++){const u=p.getX(i)/L,v=p.getY(i),lebar=Math.pow(Math.sin(Math.PI*Math.min(.96,u*.85+.1)),.6),robek=Math.abs(v)>.3&&(Math.round(u*18)+k)%5===0?.5:1;
+    p.setXYZ(i,u*L*Math.cos(naik*.5),u*L*Math.sin(naik*.7)-u*u*(k>7?.3:1.25)+Math.abs(v)*.28*lebar,v*lebar*robek)}
+   geo.computeVertexNormals();taruh(geo,daun,0,2.45+(k%4)*.07,0).rotation.y=k*2.4+n}
+  taruh(new THREE.CylinderGeometry(.035,.035,.9,6),batang,.3,2.1,.15,buah).rotation.z=-.5;
+  const jari=new THREE.TorusGeometry(.13,.038,6,8,2);
+  for(let t=0;t<4;t++)for(let k=0;k<8;k++){const a=k*.785+t*.4,q=taruh(jari,kuning,.45+Math.cos(a)*.13,1.95-t*.15,.15+Math.sin(a)*.13,buah);q.rotation.set(Math.PI/2,.5,a,'YXZ')}
+  taruh(new THREE.ConeGeometry(.1,.28,8),jantung,.47,1.22,.15,buah).rotation.x=Math.PI}
  function tanamPisang(){const t=o.pos();pohon=[-1,1,2].map(i=>{const x=t.x+i*7;let z=t.z-9;for(let n=0;n<60&&o.tinggi(x,z)<.8;n++)z-=1;const g=new THREE.Group(),buah=new THREE.Group();g.position.set(x,o.tinggi(x,z),z);
-   tambah(g,batangG,M.daun,0,1,0).scale.set(5,2,5);for(let k=0;k<7;k++){const d=tambah(g,daunG,M.daun,Math.cos(k*.9)*.6,2.1,Math.sin(k*.9)*.6);d.scale.set(.8,.04,.24);d.rotation.set(0,-k*.9,-.35)}
-   for(let k=0;k<6;k++)tambah(buah,buahG,M.jagung,.2+Math.cos(k)*.08,1.65-k*.04,Math.sin(k)*.12).scale.set(.8,2.2,.8);g.add(buah);o.scene.add(g);return{x,z,siap:0,buah}})}
+   rupaPisang(g,buah,i+2);
+   g.add(buah);o.scene.add(g);return{x,z,siap:0,buah}})}
  return{uji:{aksi:()=>aksi?.(),label:()=>ak.textContent,benih:(k:string)=>benih=k,buka,data:o.data},
   muat(){henti();masak=null;panel.style.display='none';jenisPanel='';rupa.forEach(v=>v[1].removeFromParent());rupa.clear()},
   tick(dt:number,main:boolean){jam+=dt;if(main&&!pohon)tanamPisang();pohon?.forEach(p=>{if(main)p.siap-=dt;p.buah.visible=p.siap<=0});

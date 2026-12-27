@@ -12,7 +12,7 @@ export function pasangFitur(o:any){ // o: scene,cam,pos,yaw,tinggi,surya,raft,S,
  const nyala=new THREE.Mesh(new THREE.ConeGeometry(.05,.14,7),new THREE.MeshBasicMaterial({color:'#ffa030'}));nyala.position.y=.23;
  const cahaya=new THREE.PointLight('#ff9a40',0,14);cahaya.position.y=.3;obor.add(tongkat,nyala,cahaya);
  const n=700,a=new Float32Array(n*6);for(let i=0;i<n;i++){const x=Math.random()*24-12,y=Math.random()*10,z=Math.random()*24-12;a.set([x,y,z,x+.05,y+.45,z],i*6)}
- const tetes=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(a,3)),new THREE.LineBasicMaterial({color:'#bcd4e0',transparent:true,opacity:.45}));o.scene.add(tetes);
+ const tetes=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(a,3)),new THREE.LineBasicMaterial({color:'#bcd4e0',transparent:true,opacity:.85}));o.scene.add(tetes);
  const kotak=(w:number,h:number,d:number,c:string,y:number,ke:THREE.Object3D,x=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,roughness:.9}));m.position.set(x,y,0);m.castShadow=m.receiveShadow=true;ke.add(m)};
  function taruh(jenis:'kasur'|'peti',x:number,z:number){const q=new THREE.Group();q.position.set(x,o.tinggi(x,z),z);
   if(jenis==='kasur'){kotak(2,.25,1,'#7a5232',.15,q);kotak(1.8,.15,.9,'#c9b184',.35,q);kotak(.4,.15,.7,'#eee3c4',.48,q,-.65)}else{kotak(.9,.55,.6,'#8a6038',.28,q);kotak(.96,.14,.66,'#5c3d22',.62,q)}g.add(q)}

@@ -13,7 +13,7 @@ const HEWAN:Record<string,string>={h_ayam:'Ayam',h_kambing:'Kambing',h_anjing:'A
 // jenis kejadian, teks, target, koin, xp
 const M:[string,string,number,number,number][]=[['kayu','Kumpulkan 10 kayu',10,20,30],['kapak','Buat kapak batu',1,20,30],['minum','Minum air',1,10,20],['api','Buat api unggun',1,20,30],['ikan','Tangkap ikan pertama',1,30,40],['tanam','Tanam 5 bibit',5,30,40],['ayam','Jinakkan ayam',1,40,50],['bangun','Bangun fondasi dan dinding',1,40,50],['buru','Buru rusa',1,60,70],['jual','Jual hasil ke pedagang',1,30,40]];
 const HARIAN:[string,string,number][]=[['panen','Panen 2 kali',2],['jual','Jual 5 barang',5],['ikan','Pancing 3 ikan',3],['buru','Buru 1 hewan',1]];
-export function pasangToko(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:number},tinggi:(x:number,z:number)=>number,raft:THREE.Vector3,S:()=>any,ubah:(k:string,n:number)=>void,nama:(k:string)=>string,info:(t:string)=>void}){
+export function pasangToko(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:number},tinggi:(x:number,z:number)=>number,raft:THREE.Vector3,S:()=>any,ubah:(k:string,n:number)=>void,nama:(k:string)=>string,ikon:(k:string)=>string,info:(t:string)=>void}){
  const T=()=>o.S().toko as Toko,simpan=()=>dispatchEvent(new Event('fs-simpan'));
  let ac:AudioContext|undefined;const nada=(...f:number[])=>{ac??=new AudioContext();f.forEach((h,i)=>{const s=ac!.createOscillator(),g=ac!.createGain(),t=ac!.currentTime+i*.09;s.frequency.value=h;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);s.connect(g).connect(ac!.destination);s.start(t);s.stop(t+.2)})};
  function xp(n:number){const t=T();t.xp+=n;while(t.xp>=t.level*60){t.xp-=t.level*60;t.level++;t.koin+=t.level*20;o.info(`Naik ke level ${t.level}! +${t.level*20} koin`);nada(523,659,784,1046)}}
@@ -28,8 +28,10 @@ export function pasangToko(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:num
   else if(d&&['Alat','Senjata','Pancing'].includes(d[3])||k==='tali'||k==='api')xp(8)}
  addEventListener('fs-buru',(e:any)=>{xp(15);kejadian('buru',1);if(e.detail!=='rusa'&&M[T().q]?.[0]==='buru')T().n--});
  // pedagang dan lapak
- let px=o.raft.x-11,pz=o.raft.z-3;for(let i=0;i<60&&o.tinggi(px,pz)<.8;i++)pz-=1;
- const lapak=new THREE.Group();const yTanah=Math.min(o.tinggi(px-2,pz-1.2),o.tinggi(px+2,pz-1.2),o.tinggi(px-2,pz+1.2),o.tinggi(px+2,pz+1.2),o.tinggi(px,pz));lapak.position.set(px,yTanah-.06,pz);o.scene.add(lapak);
+ let px=o.raft.x-11,pz=o.raft.z-3,best=1e9;
+ for(let dx=-16;dx<=4;dx+=2)for(let dz=-18;dz<=8;dz+=2){const x=o.raft.x+dx,z=o.raft.z+dz,h=[o.tinggi(x-2.3,z-1.6),o.tinggi(x+2.3,z-1.6),o.tinggi(x-2.3,z+1.6),o.tinggi(x+2.3,z+1.6),o.tinggi(x,z)];if(Math.min(...h)<.55)continue;const skor=(Math.max(...h)-Math.min(...h))*3+Math.hypot(dx+11,dz+3)*.04;if(skor<best){best=skor;px=x;pz=z}}
+ const lapak=new THREE.Group();const sudut=[o.tinggi(px-2.3,pz-1.6),o.tinggi(px+2.3,pz-1.6),o.tinggi(px-2.3,pz+1.6),o.tinggi(px+2.3,pz+1.6)];const yTanah=Math.max(...sudut,o.tinggi(px,pz))+.12;lapak.position.set(px,yTanah,pz);o.scene.add(lapak);
+ const pasir=new THREE.Mesh(new THREE.CylinderGeometry(3.6,4.1,.5,24),new THREE.MeshStandardMaterial({color:'#e3cf9e',roughness:1}));pasir.position.y=-.28;pasir.receiveShadow=true;lapak.add(pasir);
  const kotak=(w:number,h:number,d:number,c:string,x:number,y:number,z:number)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,roughness:.9}));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;lapak.add(m);return m};
  kotak(4.6,.18,3.2,'#8a6b48',0,.02,0);for(const x of[-1.5,1.5])for(const z of[-1,1])kotak(.12,2.6,.12,'#5d3d22',x,1.3,z);
  for(let i=0;i<8;i++)kotak(.45,.08,2.6,i%2?'#e9ddc0':'#c4552f',-1.57+i*.45,2.65,0).rotation.x=.12;
@@ -59,7 +61,7 @@ export function pasangToko(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:num
    tom(jual?'Beralih ke Beli':'Beralih ke Jual',()=>{jual=!jual;gambar()});
    if(!jual){for(const c of['Umum','Alat','Senjata','Pancing','Hewan','Bibit','Bahan Bangunan'])tom(c===kat?c+' ✓':c,()=>{kat=c;gambar()})}
    const daftar=Object.entries(D).filter(([k,d])=>jual?o.S().isi[k]>0:d[3]===kat&&d[1]>0);if(!daftar.length)teks(jual?'Tidak ada barang yang bisa dijual.':'Kosong.');
-   for(const[k,[harga,stok,lv]]of daftar){const r=document.createElement('div');r.className='brs';const s=t.stok[k]??stok,n=HEWAN[k]??o.nama(k),x=document.createElement('span');panel.append(r);r.append(x);
+   for(const[k,[harga,stok,lv]]of daftar){const r=document.createElement('div');r.className='brs';const s=t.stok[k]??stok,n=HEWAN[k]??o.nama(k),x=document.createElement('span');panel.append(r);r.insertAdjacentHTML('beforeend',o.ikon(k)||'<svg viewBox="0 0 24 24" fill="#f5c15c"><path d="M7 9v1M5 12a3 3 0 100-.1M10 6a2.5 2.5 0 100-.1M15 6a2.5 2.5 0 100-.1M19 12a3 3 0 100-.1M7 19q5-10 10 0z"/></svg>');r.append(x);
     if(jual){x.textContent=`${n} ×${o.S().isi[k]} · ${Math.max(1,harga>>1)} koin`;tom('Jual',()=>jualBarang(k),r)}
     else{const alasan=t.level<lv?`Terbuka di level ${lv}`:s<1?'Stok habis, isi ulang besok':t.koin<harga?`Koin kurang ${harga-t.koin}`:'';x.textContent=`${n} · ${harga} koin · stok ${s}${alasan?' · '+alasan:''}`;tom('Beli',()=>beli(k),r,!!alasan)}}}
   else if(tampil==='misi'){teks('Misi','h3');M.forEach((m,i)=>{if(i<=t.q)teks(`${i<t.q?'✓ Selesai':'▶ Aktif'}: ${m[1]}${i===t.q?` (${Math.min(t.n,m[2])}/${m[2]})`:''} · ${m[3]} koin, ${m[4]} XP`)});teks(`Harian: ${h[1]} (${Math.min(t.hn,h[2])}/${h[2]})${t.hs?' ✓':''} · 50 koin, 40 XP`)}
