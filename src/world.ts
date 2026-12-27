@@ -53,4 +53,6 @@ export function buatDunia(scene:THREE.Scene){
   const hp:number[]=[];for(let i=0;i<7;i++){const a=i*2.4,x=Math.cos(a)*.14,z=Math.sin(a)*.14;hp.push(x-.03,0,z, x+.03,0,z, x*2.6,.3+(i%3)*.12,z*2.6)}
   const helai=new THREE.BufferGeometry();helai.setAttribute('position',new THREE.Float32BufferAttribute(hp,3));helai.setAttribute('normal',new THREE.Float32BufferAttribute(hp.map((_,i)=>i%3===1?1:0),3));
   const rumput=sebar(helai,new THREE.MeshStandardMaterial({color:'#86a844',side:THREE.DoubleSide,roughness:.9}),9000,1.4,9,()=>{},false);
+  for(const [c,s] of [['#f2d14a',11],['#e86a8a',13],['#f4efe0',17]] as const)sebar(new THREE.IcosahedronGeometry(.07,0).translate(0,.25,0),new THREE.MeshStandardMaterial({color:c}),50+s,1.4,6,()=>{},false);
+  sebar(new THREE.IcosahedronGeometry(.45,1).scale(1,.65,1).translate(0,.2,0),new THREE.MeshStandardMaterial({color:'#3d6b2c',flatShading:true,map:tex}),90,1.5,9,()=>{});
   return{geo,uT,palem,rumput,batu:batuIM,tex,nor}}

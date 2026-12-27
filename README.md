@@ -41,3 +41,7 @@ Ayam, kelinci, kuda, sapi, rusa, musang, laba-laba memakai model GLB beranimasi 
 
 ## Phase 6
 Pedagang, toko, misi, level: src/toko.ts. Suara koin/misi sintetis.
+
+## Upgrade besar v0.7.0 (tahap 1+2)
+Kamera hanya POV orang pertama (tangan/alat terlihat, tanpa tampilan karakter), splash/menu/panel premium beranimasi, grafis tier Rendah–Ultra anti-silau (eksposur/matahari/kabut/bloom/langit per tier), tunggang kuda jinak, tidur di Tempat Tidur lewati malam, hujan/badai, peta besar, pengaturan sensitivitas/volume/FPS/bayangan/jarak pandang, resep Peti/Botol Air/Obor. Modul baru: src/fitur.ts.
+Hewan GLB download CC0 (Poly Pizza): domba Sheep, babi Pig, anjing Shiba Inu, kucing Cat, burung Pigeon — Quaternius CC0 1.0 beranimasi penuh; bebek animal-mallard + kambing animal-goat Kenney Cube Pets v3.0 CC0 beranimasi penuh (kenney.nl/assets/cube-pets, tekstur Textures/colormap.png); babi hutan memakai model babi di-tint cokelat gelap (file babi-hutan.glb varian Pig Quaternius CC0 hanya Idle+Jump, tidak dipakai). Sumber lengkap: ~/workspace/fanta-survival-aset-hewan/SUMBER.md. Suara hujan derau sintetis, bukan rekaman.

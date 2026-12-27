@@ -30,6 +30,14 @@ export function pasangHewan(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:nu
  const mats:Record<string,THREE.Material>={};
  // Model GLB beranimasi sama persis dengan Simulator Pemburu Hantu (Quaternius CC0; kelinci Kenney Cube Pets CC0)
  const GLB:Record<string,[string,number,Record<string,string>]>={
+  bebek:['bebek',0.6,{diam:'idle',jalan:'walk',lari:'run',makan:'eat',tidur:'sleep'}],
+  kambing:['kambing',1.05,{diam:'idle',jalan:'walk',lari:'run',makan:'eat',tidur:'sleep'}],
+  domba:['domba',1,{diam:'Idle',jalan:'Walk',lari:'Run',makan:'Idle_Eating',tidur:'Idle'}],
+  babi:['babi',0.9,{diam:'Idle',jalan:'Walk',lari:'Run',makan:'Idle_Eating',tidur:'Idle'}],
+  anjing:['anjing',0.8,{diam:'Idle',jalan:'Walk',lari:'Gallop',makan:'Eating',tidur:'Idle_2_HeadLow'}],
+  kucing:['kucing',0.45,{diam:'Idle',jalan:'Walk',lari:'Walk',makan:'Idle',tidur:'Idle'}],
+  babihutan:['babi',1.05,{diam:'Idle',jalan:'Walk',lari:'Run',makan:'Idle_Eating',tidur:'Idle'}],
+  burung:['burung',0.35,{diam:'Idle',jalan:'Walk',lari:'Walk',makan:'Idle',tidur:'Idle'}],
   ayam:['ayam',.68,{diam:'Idle',jalan:'Run',lari:'Run',makan:'Idle_Peck',tidur:'Idle'}],
   kelinci:['kelinci',.58,{diam:'idle',jalan:'walk',lari:'run',makan:'eat',tidur:'sleep'}],
   kelinciliar:['kelinci',.58,{diam:'idle',jalan:'walk',lari:'run',makan:'eat',tidur:'sleep'}],
@@ -117,7 +125,7 @@ export function pasangHewan(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:nu
    if(main&&o.data().length&&!o.data().some(h=>h.j==='kuda')){const z=o.pos().z;for(const[j,x,dz]of[['kuda',9,-20],['musang',-9,-16],['labalaba',13,-34],['labalaba',-13,-42]]as[string,number,number][]){let hz=z+dz;for(let n=0;n<60&&o.tinggi(x,hz)<.8;n++)hz-=1;o.data().push({j,x,z:hz,jinak:0,ikut:0,hx:x,hz,lapar:60,haus:60,sehat:100,senang:50,hasil:0,darah:40,mati:0})}}const t=o.pos();if(main)jeda-=dt;
    if(panahG.visible){panahG.position.lerp(tujuan,Math.min(1,dt*14));if(panahG.position.distanceTo(tujuan)<.2)panahG.visible=false}
    for(const h of o.data()){let r=rupa.get(h);if(!r){r={...model(h.j),a:Math.random()*6,f:0,w:0,aksi:0,makan:0};rupa.set(h,r);o.scene.add(r.g);
-     const gb=GLB[h.j];if(gb)ambilGLB(gb[0]).then(g=>{if(!g||rupa.get(h)!==r)return;const dalam=klonTulang(g.scene);dalam.traverse((m:any)=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false}});
+     const gb=GLB[h.j];if(gb)ambilGLB(gb[0]).then(g=>{if(!g||rupa.get(h)!==r)return;const dalam=klonTulang(g.scene);dalam.traverse((m:any)=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;if(h.j==='babihutan'){m.material=matBake.clone();m.material.color=new THREE.Color('#7a5638')}}});
       const kotak=new THREE.Box3().setFromObject(dalam),ukuran=kotak.getSize(new THREE.Vector3());dalam.scale.setScalar(gb[1]/Math.max(ukuran.y,.001));
       const k2=new THREE.Box3().setFromObject(dalam);dalam.position.set(-(k2.min.x+k2.max.x)/2,-k2.min.y,-(k2.min.z+k2.max.z)/2);
       r!.badan.visible=false;r!.g.add(dalam);r!.mixer=new THREE.AnimationMixer(dalam);r!.klip=g.animations;r!.anim=''}).catch(e=>console.error('pasang GLB gagal',h.j,e))}
@@ -126,14 +134,14 @@ export function pasangHewan(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:nu
     const liar=LIAR.includes(h.j),d=Math.hypot(t.x-h.x,t.z-h.z),tidur=!liar&&!h.ikut&&(o.jam()<5||o.jam()>20);
     if(h.jinak){h.lapar=Math.max(0,h.lapar-dt*.15);h.haus=Math.max(0,h.haus-dt*.18);const kurang=!h.lapar||!h.haus;h.sehat=Math.max(1,Math.min(100,h.sehat+(kurang?-.3:.2)*dt));h.senang=Math.max(0,h.senang-(kurang?.4:.05)*dt);
      if(HASIL[h.j]&&h.lapar>30&&h.haus>30){const kandang=o.bangun().some(p=>p[0]==='kandang'&&Math.hypot(p[1]-h.x,p[3]-h.z)<4);h.hasil=Math.min(1,h.hasil+dt/HASIL[h.j][2]*(kandang?1.5:1))}}
-    let v=0;r.w-=dt;r.aksi-=dt;
+    let v=0;r.w-=dt;r.aksi-=dt;if((h as any).tgg!=null)r.a=(h as any).arah;
     if(liar&&(d<6||r.aksi>0)){r.a=Math.atan2(h.x-t.x,h.z-t.z);v=r.aksi>0?4.5:3}
     else if(h.ikut){if(d>2.2){r.a=Math.atan2(t.x-h.x,t.z-h.z);v=Math.min(6,d)}if(h.j==='anjing'&&r.w<0){r.w=12+Math.random()*10;suaraHewan(260)}}
     else if(!tidur){if(r.w<0){r.w=2+Math.random()*5;r.f=Math.random()<.5?1:0;r.a=Math.hypot(h.x-h.hx,h.z-h.hz)>3?Math.atan2(h.hx-h.x,h.hz-h.z):Math.random()*6.28}v=r.f?.5:0}
     if(v){const x=h.x+Math.sin(r.a)*v*dt,z=h.z+Math.cos(r.a)*v*dt;if(o.tinggi(x,z)>.3&&!terhalang(x,z)){h.x=x;h.z=z}else r.a+=2}
     r.g.position.set(h.x,o.tinggi(h.x,h.z),h.z);r.g.rotation.y=r.a;r.badan.position.y=tidur?-J[h.j][5]*.8:0;
     r.makan-=dt;
-    if(r.mixer&&r.klip){const gb=GLB[h.j],keadaan=h.j==='labalaba'&&d<1.6?'serang':r.makan>0?'makan':tidur?'tidur':v>1.6?'lari':v>0?'jalan':'diam',nama=gb[2][keadaan]||gb[2].diam;
+    if(r.mixer&&r.klip){const gb=GLB[h.j],keadaan=h.j==='labalaba'&&d<1.6?'serang':r.makan>0?'makan':tidur?'tidur':((h as any).tgg??v)>1.6?'lari':((h as any).tgg??v)>0?'jalan':'diam',nama=gb[2][keadaan]||gb[2].diam;
      if(r.anim!==nama){const klip=r.klip.find(c=>c.name===nama||c.name.endsWith('|'+nama));if(klip){const baru=r.mixer.clipAction(klip);baru.reset().setLoop(THREE.LoopRepeat,Infinity).fadeIn(.25).play();if(r.aksiAnim&&r.aksiAnim!==baru)r.aksiAnim.fadeOut(.25);r.aksiAnim=baru;r.anim=nama}}
      if(d<40)r.mixer.update(Math.min(dt,.05))}
     const s=performance.now()*.004*(2+v);r.kaki.forEach((q,i)=>q.rotation.x=v?Math.sin(s*2+(i===1||i===2?3.14:0))*.6:0);

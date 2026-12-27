@@ -1,15 +1,18 @@
 export type Simpan={nama:string,tokoh:string,sulit:string,waktu:number,main:number,pos:number[],yaw:number,foto:string,ekstra?:any};
-export type Setelan={gfx:number,skala:number,sensi:number,induk:number,ambien:number,efek:number,fp:boolean,auto:boolean};
+export type Setelan={gfx:number,skala:number,sensi:number,induk:number,ambien:number,efek:number,fp:boolean,auto:boolean,fps:number,bayang:number,jarak:number};
 export type Gim={kemajuan:()=>number,mulai:(s?:Simpan)=>void,jeda:(j:boolean)=>void,menu:()=>void,tahan:(t:boolean)=>void,potret:()=>{pos:number[],yaw:number,foto:string,ekstra?:any},terapkan:(s:Setelan)=>void};
 const db=new Promise<IDBDatabase>((ok,no)=>{const r=indexedDB.open('fanta',1);r.onupgradeneeded=()=>r.result.createObjectStore('slot');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 async function idb<T>(mode:IDBTransactionMode,f:(s:IDBObjectStore)=>IDBRequest):Promise<T>{const t=(await db).transaction('slot',mode),r=f(t.objectStore('slot'));return new Promise((ok,no)=>{t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})}
 const ambil=(i:number)=>idb<Simpan|undefined>('readonly',s=>s.get(i)),tulis=(i:number,v:Simpan)=>idb('readwrite',s=>s.put(v,i)),hapus=(i:number)=>idb('readwrite',s=>s.delete(i));
-export let setelan:Setelan={gfx:1,skala:1,sensi:1,induk:1,ambien:.8,efek:1,fp:false,auto:true};
+export let setelan:Setelan={gfx:1,skala:1,sensi:1,induk:1,ambien:.8,efek:1,fp:false,auto:true,fps:0,bayang:2,jarak:1};
 try{Object.assign(setelan,JSON.parse(localStorage.getItem('fs-set')||'{}'))}catch{}
 const esc=(s:string)=>s.replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
-const logo=`<div class="logo"><svg viewBox="0 0 24 24"><path d="M11 22c1-6 0-10 1-13-3-2-6-1-8 1 1-4 5-5 8-3-1-3-4-4-6-3 3-3 7-2 8 1 2-3 6-3 8-1-3 0-5 1-6 3 3-1 6 1 6 4-2-2-5-3-8-2 1 4 0 9-1 13z"/></svg><b>FANTA</b><i>SURVIVAL</i><p>Bertahan • Buat • Bangun • Jelajahi</p><small>FANTALABS · v0.6.0</small></div>`;
+const logo=`<div class="logo"><svg viewBox="0 0 24 24"><path d="M11 22c1-6 0-10 1-13-3-2-6-1-8 1 1-4 5-5 8-3-1-3-4-4-6-3 3-3 7-2 8 1 2-3 6-3 8-1-3 0-5 1-6 3 3-1 6 1 6 4-2-2-5-3-8-2 1 4 0 9-1 13z"/></svg><b>FANTA</b><i>SURVIVAL</i><p>Bertahan • Buat • Bangun • Jelajahi</p><small>FANTALABS · v0.7.0</small></div>`;
 export const tegak=matchMedia('(orientation:portrait) and (pointer:coarse)');
 async function layarPenuh(){if(!matchMedia('(pointer:coarse)').matches)return;try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();await (screen.orientation as any).lock('landscape')}catch{}}
+const IKON:Record<string,string>={game:'M8 5v14l11-7z',lanjut:'M8 5v14l11-7z',muat:'M5 3h11l3 3v15H5zM8 3v6h7V3',simpan:'M5 3h11l3 3v15H5zM8 3v6h7V3',pengaturan:'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3',kredit:'M12 11v7M12 6v1',kel:'M10 4H4v16h6M9 12h12l-4-4m4 4-4 4',kembali:'M20 12H4l6-6m-6 6 6 6',tas:'M5 8h14v13H5zM9 8a3 3 0 016 0',peta:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16',jeda:'M8 4v16M16 4v16',suara:'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8',grafis:'M3 4h18v12H3zM8 20h8',kebun:'M12 21V9M12 12Q4 12 4 4q8 0 8 8q0-6 8-6 0 8-8 8',hewan:'M7 9v1M17 9v1M10 5v1M14 5v1M8 18q4-8 8 0z',misi:'M6 3v18M6 4h12l-3 4 3 4H6',karakter:'M12 4a4 4 0 100 8 4 4 0 000-8zM4 21q8-12 16 0'};
+const beriIkon=()=>document.querySelectorAll('button').forEach(b=>{if(b.querySelector('svg'))return;const t=(b.textContent||'').toLowerCase(),k=Object.keys(IKON).find(k=>t.includes(k));if(k)b.insertAdjacentHTML('afterbegin',`<svg class="ik" viewBox="0 0 24 24"><path d="${IKON[k]}"/></svg>`)});
+new MutationObserver(beriIkon).observe(document.body,{childList:true,subtree:true,characterData:true});
 export function pasangUI(g:Gim){
   const L=document.getElementById('layar')!;let slot=-1,data:Simpan|null=null,lama=0,sejak=0;
   const durasi=()=>lama+(sejak?(Date.now()-sejak)/1000:0);
@@ -37,10 +40,10 @@ export function pasangUI(g:Gim){
     tombol('Buat Dunia',()=>{const v=(id:string,d:string)=>(document.getElementById(id) as HTMLInputElement).value.trim()||d;
       jalan({nama:v('w','Pulau Baru'),tokoh:v('c','Penyintas'),sulit:'Normal',waktu:Date.now(),main:0,pos:[],yaw:0,foto:''},i,true)});tombol('Kembali',()=>layarSlot(true))}
   function layarSetelan(balik:()=>void){const s={...setelan};tampil('<div class="panel"><h2>Pengaturan</h2></div>','tengah');const P=L.querySelector('.panel')!;
-    const geser=(t:string,k:'skala'|'sensi'|'induk'|'ambien'|'efek'|'gfx',min:number,max:number,step:number)=>{const l=document.createElement('label');l.innerHTML=`${t}<input type="range" min="${min}" max="${max}" step="${step}" value="${s[k]}"><output></output>`;
-      const n=l.querySelector('input')!,o=l.querySelector('output')!,f=()=>{s[k]=+n.value;o.textContent=k==='gfx'?['Rendah','Sedang','Tinggi','Ultra'][s[k]]:Math.round(s[k]*100)+'%'};n.oninput=f;f();P.append(l)};
-    geser('Grafis','gfx',0,3,1);geser('Resolusi','skala',.5,1,.1);geser('Sensitivitas Kamera','sensi',.4,2,.1);geser('Volume Utama','induk',0,1,.1);geser('Suasana','ambien',0,1,.1);geser('Efek Suara','efek',0,1,.1);
-    for(const [t,k] of [['Kamera orang pertama','fp'],['Simpan otomatis tiap 60 detik','auto']] as const){const l=document.createElement('label');l.innerHTML=`${t}<input type="checkbox" ${s[k]?'checked':''}>`;l.querySelector('input')!.onchange=e=>s[k]=(e.target as HTMLInputElement).checked;P.append(l)}
+    const geser=(t:string,k:'skala'|'sensi'|'induk'|'ambien'|'efek'|'gfx'|'fps'|'bayang'|'jarak',min:number,max:number,step:number)=>{const l=document.createElement('label');l.innerHTML=`${t}<input type="range" min="${min}" max="${max}" step="${step}" value="${s[k]}"><output></output>`;
+      const n=l.querySelector('input')!,o=l.querySelector('output')!,f=()=>{s[k]=+n.value;o.textContent=k==='gfx'?['Rendah','Sedang','Tinggi','Ultra'][s[k]]:k==='fps'?(s[k]||'Bebas')+'':k==='bayang'?['Mati','Hemat','Penuh'][s[k]]:Math.round(s[k]*100)+'%'};n.oninput=f;f();P.append(l)};
+    geser('Batas FPS','fps',0,60,30);geser('Bayangan','bayang',0,2,1);geser('Jarak Pandang','jarak',.6,1.6,.2);geser('Grafis','gfx',0,3,1);geser('Resolusi','skala',.5,1,.1);geser('Sensitivitas Kamera','sensi',.4,2,.1);geser('Volume Utama','induk',0,1,.1);geser('Suasana','ambien',0,1,.1);geser('Efek Suara','efek',0,1,.1);
+    for(const [t,k] of [['Simpan otomatis tiap 60 detik','auto']] as const){const l=document.createElement('label');l.innerHTML=`${t}<input type="checkbox" ${s[k]?'checked':''}>`;l.querySelector('input')!.onchange=e=>s[k]=(e.target as HTMLInputElement).checked;P.append(l)}
     tombol('TERAPKAN',()=>{setelan=s;try{localStorage.setItem('fs-set',JSON.stringify(s))}catch{}g.terapkan(s);balik()});tombol('Kembali',balik)}
   document.getElementById('jeda')!.onclick=jeda;addEventListener('keydown',e=>{if(e.code==='Escape')jeda()});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)jeda()});
@@ -48,6 +51,6 @@ export function pasangUI(g:Gim){
   addEventListener('fs-simpan',()=>{if(sejak)simpan()});
   let tunda=0;const putar=()=>{if(tegak.matches){tunda=Date.now();g.tahan(true)}else{if(sejak&&tunda)sejak+=Date.now()-tunda;tunda=0;g.tahan(false)}};tegak.addEventListener('change',putar);
   document.querySelector<HTMLButtonElement>('#putar button')!.onclick=layarPenuh;if(tegak.matches)putar();
-  const tips=['Rakit adalah tempat berangkatmu.','Berenang lebih lambat daripada berlari.','Geser layar untuk melihat sekeliling.'];let n=0;
+  const tips=['Rakit adalah tempat berangkatmu.','Berenang lebih lambat daripada berlari.','Geser layar untuk melihat sekeliling.','Buat Tempat Tidur untuk melewati malam.','Hujan menyirami kebunmu.','Jinakkan kuda lalu tungganginya.'];let n=0;
   tampil(logo+'<div class="muat"><progress max="1"></progress><p></p></div>','tengah');
-  const t=setInterval(()=>{const k=g.kemajuan();L.querySelector('progress')!.value=k;L.querySelector('p')!.textContent=`${k<.5?'Memuat Dunia...':'Memuat Lingkungan...'} ${Math.round(k*100)}%. ${tips[(n++>>4)%3]}`;if(k>=1){clearInterval(t);g.terapkan(setelan);utama()}},150)}
+  const t=setInterval(()=>{const k=g.kemajuan();L.querySelector('progress')!.value=k;L.querySelector('p')!.textContent=`${k<.5?'Memuat Dunia...':'Memuat Lingkungan...'} ${Math.round(k*100)}%. ${tips[(n++>>4)%tips.length]}`;if(k>=1){clearInterval(t);g.terapkan(setelan);utama()}},150)}

@@ -15,11 +15,11 @@ renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(renderer.do
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(70,1,.1,1500);
 scene.fog=new THREE.FogExp2('#b9cfd0',.0042);
 const arah=new THREE.Vector3(.6,.55,.4).normalize();
-const langit=new Sky();langit.scale.setScalar(1000);const su=langit.material.uniforms;su.sunPosition.value.copy(arah);su.turbidity.value=5;su.rayleigh.value=1.6;
+const langit=new Sky();langit.scale.setScalar(1000);const su=langit.material.uniforms;su.sunPosition.value.copy(arah);su.turbidity.value=2.5;su.rayleigh.value=1.4;su.mieCoefficient.value=.002;
 const env=new THREE.Scene();env.add(langit);scene.environment=new THREE.PMREMGenerator(renderer).fromScene(env).texture;scene.environmentIntensity=.45;scene.add(langit);
 const surya=new THREE.DirectionalLight('#ffe0b0',2.6);surya.castShadow=true;surya.shadow.bias=-.0004;surya.shadow.normalBias=.04;
 Object.assign(surya.shadow.camera,{left:-35,right:35,top:35,bottom:-35,far:160});
-scene.add(surya,surya.target,new THREE.HemisphereLight('#bfe0ff','#6b5a3a',.55));
+scene.add(surya,surya.target,new THREE.HemisphereLight('#bfe0ff','#6b5a3a',.45));
 // karakter prosedural (diganti GLB Blender nanti)
 const orang=new THREE.Group(),anggota:THREE.Group[]=[];
 const kain=(c:string)=>new THREE.MeshStandardMaterial({color:c,roughness:.9});
@@ -28,14 +28,17 @@ bag(.24,.4,'#b4572b',.2);bag(.17,.04,'#c98d63',.72);bag(.18,.02,'#2d1d12',.82);
 for(const [x,y,c,l] of [[-.14,-.1,'#34495a',.6],[.14,-.1,'#34495a',.6],[-.34,.45,'#c98d63',.48],[.34,.45,'#c98d63',.48]] as const){const g=new THREE.Group();g.position.set(x,y,0);bag(.09,l,c,-l/2-.05,g);orang.add(g);anggota.push(g)}
 scene.add(orang);
 const dunia=buatDunia(scene);
+const lengan=new THREE.Mesh(new THREE.CapsuleGeometry(.055,.4,4,10),kain('#c98d63'));lengan.position.set(.3,-.32,-.55);lengan.rotation.set(-1.15,0,.3);cam.add(lengan);scene.add(cam);
 const debuG=new THREE.BufferGeometry(),dArr=new Float32Array(900);for(let i=0;i<900;i++)dArr[i]=(Math.random()-.5)*(i%3===1?8:40);
 debuG.setAttribute('position',new THREE.BufferAttribute(dArr,3));
 const debu=new THREE.Points(debuG,new THREE.PointsMaterial({color:'#ffe9b8',size:.05,transparent:true,opacity:.7,depthWrite:false}));scene.add(debu);
 const tier=['Rendah','Sedang','Tinggi','Ultra'];let q=1;try{q=+(localStorage.getItem('fs-gfx')??1)}catch{}
-const komposer=new EffectComposer(renderer);komposer.addPass(new RenderPass(scene,cam));komposer.addPass(new UnrealBloomPass(new THREE.Vector2(512,256),.35,.4,1.1));komposer.addPass(new OutputPass());
+const komposer=new EffectComposer(renderer);komposer.addPass(new RenderPass(scene,cam));const bloom=new UnrealBloomPass(new THREE.Vector2(512,256),.1,.3,2.5);komposer.addPass(bloom);komposer.addPass(new OutputPass());
 function ukuran(){renderer.setSize(innerWidth,innerHeight);komposer.setPixelRatio(renderer.getPixelRatio());komposer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 function grafis(){renderer.setPixelRatio(Math.min(devicePixelRatio,[.7,1,1.5,2][q])*setelan.skala);renderer.shadowMap.enabled=q>0;
-  surya.shadow.mapSize.setScalar([512,1024,2048,4096][q]);surya.shadow.map?.dispose();surya.shadow.map=null;
+  renderer.toneMappingExposure=[.7,.68,.66,.64][q];(scene.fog as THREE.FogExp2).density=[.0048,.0034,.0028,.0024][q];bloom.strength=[0,0,.08,.12][q];(scene.fog as THREE.FogExp2).density/=setelan.jarak;renderer.shadowMap.enabled=q>0&&setelan.bayang>0;
+  const j=[20,28,40,50][q];Object.assign(surya.shadow.camera,{left:-j,right:j,top:j,bottom:-j});surya.shadow.camera.updateProjectionMatrix();
+  surya.shadow.mapSize.setScalar([512,1024,2048,4096][q]*(setelan.bayang===1?.5:1));surya.shadow.map?.dispose();surya.shadow.map=null;
   dunia.rumput.count=Math.min([1500,3500,6500,9000][q],dunia.rumput.instanceMatrix.count);debuG.setDrawRange(0,[60,120,220,300][q]);
   scene.traverse(o=>{const m=(o as THREE.Mesh).material as THREE.Material|undefined;if(m)m.needsUpdate=true});
   $('gfx').textContent='Grafis: '+tier[q];try{localStorage.setItem('fs-gfx',''+q)}catch{}ukuran()}
@@ -55,12 +58,12 @@ async function audio(){ac=new AudioContext();induk=ac.createGain();induk.connect
 // input
 let ditahan=false,diMenu=true,bolehLari=false;
 let mixer:THREE.AnimationMixer|undefined,sekarang="";const aksi:Record<string,THREE.AnimationAction>={};
-const tombol:Record<string,boolean>={};let jx=0,jy=0,yaw=.8,pitch=-.25,fp=false,lari=false,lompat=false,idJoy=-1,idLihat=-1,lx=0,ly=0;
-const gantiKam=()=>{fp=!fp},gantiLari=()=>{lari=!lari;$('lari').style.background=lari?'#b4572b':''};
-addEventListener('keydown',e=>{tombol[e.code]=true;if(e.code==='KeyV')gantiKam();if(e.code==='Space')lompat=true});
+const tombol:Record<string,boolean>={};let jx=0,jy=0,yaw=.8,pitch=-.25,lari=false,lompat=false,idJoy=-1,idLihat=-1,lx=0,ly=0;
+const gantiLari=()=>{lari=!lari;$('lari').style.background=lari?'#b4572b':''};
+addEventListener('keydown',e=>{tombol[e.code]=true;if(e.code==='Space')lompat=true});
 addEventListener('keyup',e=>tombol[e.code]=false);
 const tekan=(id:string,f:()=>void)=>$(id).addEventListener('pointerdown',e=>{e.stopPropagation();f()});
-tekan('kam',gantiKam);tekan('sua',()=>{senyap=!senyap;if(ac)induk.gain.value=senyap?0:setelan.induk;$('sua').textContent='Suara: '+(senyap?'Mati':'Nyala')});tekan('lari',gantiLari);tekan('lompat',()=>lompat=true);tekan('gfx',()=>{q=setelan.gfx=(q+1)%4;grafis()});
+tekan('sua',()=>{senyap=!senyap;if(ac)induk.gain.value=senyap?0:setelan.induk;$('sua').textContent='Suara: '+(senyap?'Mati':'Nyala')});tekan('lari',gantiLari);tekan('lompat',()=>lompat=true);tekan('gfx',()=>{q=setelan.gfx=(q+1)%4;grafis()});
 function joy(e:PointerEvent){const r=$('joy').getBoundingClientRect();let x=(e.clientX-r.left-65)/50,y=(e.clientY-r.top-65)/50;const l=Math.max(1,Math.hypot(x,y));jx=x/l;jy=y/l;$('knob').style.transform=`translate(${jx*40}px,${jy*40}px)`}
 $('joy').addEventListener('pointerdown',e=>{idJoy=e.pointerId;joy(e)});
 renderer.domElement.addEventListener('pointerdown',e=>{idLihat=e.pointerId;lx=e.clientX;ly=e.clientY});
@@ -91,7 +94,7 @@ let vy=0,fase=0,main=false,darat=false,akum=0;const jam=new THREE.Clock(),dt=1/6
 function langkah(){
   let x=jx+(tombol.KeyD?1:0)-(tombol.KeyA?1:0),z=jy+(tombol.KeyS?1:0)-(tombol.KeyW?1:0);const n=Math.max(1,Math.hypot(x,z));x/=n;z/=n;
   const t=badan.translation(),renang=t.y<.1;
-  const v=(renang?2.5:bolehLari?7:3.8),dx=(x*Math.cos(yaw)+z*Math.sin(yaw))*v,dz=(z*Math.cos(yaw)-x*Math.sin(yaw))*v;
+  const v=(renang?2.5:surv.tunggang()?(bolehLari?12:8):bolehLari?7:3.8),dx=(x*Math.cos(yaw)+z*Math.sin(yaw))*v,dz=(z*Math.cos(yaw)-x*Math.sin(yaw))*v;
   if(renang){vy+=((-.1-t.y)*8-vy*4)*dt;if(lompat)vy=3}else{vy-=14*dt;if(darat)vy=lompat?5.5:Math.max(vy,-1)}
   lompat=false;
   if(vy>0)kc.disableSnapToGround();else kc.enableSnapToGround(.3);
@@ -102,16 +105,18 @@ function langkah(){
   if(gerak>.2){const sebelum=Math.sin(fase);fase+=gerak*dt*2.2;const a=Math.atan2(dx,dz)-orang.rotation.y;orang.rotation.y+=Math.atan2(Math.sin(a),Math.cos(a))*.2;
     if(sebelum*Math.sin(fase)<0&&(darat||renang))bunyi(renang?'renang':t.y<2.9?'pasir':'rumput',.1)}
   const s=Math.sin(fase)*Math.min(1,gerak/4);anggota.forEach((g,i)=>g.rotation.x=renang?Math.sin(fase+i*3)*1.4:darat?s*(i===0||i===3?1:-1):-.5)}
+let hg:GainNode|undefined,akhir=0;
+function hujanSuara(v:number){if(!ac)return;if(!hg){const s=ac.createBufferSource(),f=ac.createBiquadFilter();hg=ac.createGain();s.buffer=derau;s.loop=true;f.frequency.value=3500;s.connect(f).connect(hg).connect(ambienG);s.start()}hg.gain.value=v}
 function gambar(){
+  const kini=performance.now();if(setelan.fps&&kini-akhir<1000/setelan.fps-2)return;akhir=kini;
   const d=Math.min(jam.getDelta(),.1),w=jam.elapsedTime;
   bolehLari=surv.tick(d,main&&!ditahan,diMenu,(lari||!!tombol.ShiftLeft)&&(!!jx||!!jy||!!tombol.KeyW||!!tombol.KeyA||!!tombol.KeyS||!!tombol.KeyD));
   if(main&&!ditahan){akum+=d;while(akum>=dt){langkah();akum-=dt}}
-  const t=badan.translation();orang.position.set(t.x,t.y,t.z);orang.visible=diMenu||!fp;dunia.uT.value=w;
-  const kepala=new THREE.Vector3(t.x,t.y+.75+Math.sin(w*1.7)*.012+(fp?Math.abs(Math.sin(fase))*.05:0),t.z);
+  const t=badan.translation();orang.position.set(t.x,t.y,t.z);orang.visible=false;dunia.uT.value=w;
+  const kepala=new THREE.Vector3(t.x,t.y+(surv.tunggang()?1.9:.75)+Math.sin(w*1.7)*.012+Math.abs(Math.sin(fase))*.05,t.z);
   const lihat=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(pitch,yaw,0,'YXZ'));
-  if(diMenu){cam.position.set(-3+Math.sin(w*.1)*1.5,raft.position.y+3.5,mulaiZ+8);cam.lookAt(-3,raft.position.y+.5,mulaiZ)}else if(fp){cam.position.copy(kepala);cam.lookAt(kepala.add(lihat))}else{
-    const balik=lihat.clone().negate(),kena=fisika.castRay(new RAPIER.Ray(kepala,balik),5.5,true,undefined,undefined,kapsul);
-    cam.position.copy(kepala).addScaledVector(balik,kena?Math.max(.6,kena.timeOfImpact-.3):5.5);cam.position.y=Math.max(cam.position.y,tinggi(cam.position.x,cam.position.z)+.5,.5);cam.lookAt(kepala)}
+  if(diMenu){cam.position.set(-3+Math.sin(w*.1)*1.5,raft.position.y+3.5,mulaiZ+8);cam.lookAt(-3,raft.position.y+.5,mulaiZ)}else{cam.position.copy(kepala);cam.lookAt(kepala.add(lihat))}
+  lengan.visible=!diMenu;lengan.position.y=-.32+Math.abs(Math.sin(fase))*.025;
   surya.position.set(t.x,t.y,t.z).addScaledVector(arah,70);surya.target.position.set(t.x,t.y,t.z);
   debu.position.set(t.x+Math.sin(w*.2),t.y+1+Math.sin(w*.5)*.4,t.z);debu.rotation.y=w*.02;
   if(buf.burung&&(waktuBurung-=d)<0){putar(buf.burung,.3,4);waktuBurung=5+Math.random()*8}
@@ -130,7 +135,7 @@ async function ganti(nama:string,asal:THREE.InstancedMesh[]){const v=await Promi
 ganti('palem',dunia.palem);ganti('batu',[dunia.batu]);
 renderer.setAnimationLoop(gambar);
 
-const surv=pasangSurvival({fisika,cam,scene,orang,palem:dunia.palem[0],batu:dunia.batu,raft:raft.position,pos:()=>badan.translation(),yaw:()=>yaw,tinggi,surya,arah,langit:su.sunPosition,kabut:(scene.fog as THREE.FogExp2).color,
+const surv=pasangSurvival({fisika,cam,scene,orang,palem:dunia.palem[0],batu:dunia.batu,raft:raft.position,pos:()=>badan.translation(),yaw:()=>yaw,tinggi,surya,hujanSuara,arah,langit:su.sunPosition,kabut:(scene.fog as THREE.FogExp2).color,
   tabrakan:(x,z,a)=>fisika.forEachCollider(c=>{const t=c.translation();if(Math.abs(t.x-x)<.05&&Math.abs(t.z-z)<.05)c.setEnabled(a)}),
   jeda:j=>{main=!j;jx=jy=0},hidup:()=>{const p={x:mulaiX,y:tinggi(mulaiX,mulaiZ)+2,z:mulaiZ};badan.setTranslation(p,true);badan.setNextKinematicTranslation(p);vy=0},suara:()=>bunyi('pasir',.25)});
 pasangUI({
@@ -139,4 +144,4 @@ pasangUI({
   jeda:j=>{main=!j;jx=jy=0;for(const k in tombol)tombol[k]=false;if(j)ac?.suspend();else ac?.resume()},
   menu:()=>{main=false;diMenu=true;$('hud').style.display='none';ac?.suspend()},
   potret:()=>{const t=badan.translation();renderer.render(scene,cam);const c=document.createElement('canvas');c.width=160;c.height=90;c.getContext('2d')!.drawImage(renderer.domElement,0,0,160,90);return{ekstra:surv.data(),pos:[t.x,t.y,t.z],yaw,foto:c.toDataURL('image/jpeg',.6)}},
-  terapkan:v=>{q=v.gfx;fp=v.fp;grafis();if(ac){induk.gain.value=senyap?0:v.induk;ambienG.gain.value=v.ambien;efekG.gain.value=v.efek}}});
+  terapkan:v=>{q=v.gfx;grafis();if(ac){induk.gain.value=senyap?0:v.induk;ambienG.gain.value=v.ambien;efekG.gain.value=v.efek}}});
