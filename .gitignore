@@ -5,3 +5,9 @@ dist
 docs/screenshots/
 .env
 .env.*
+
+android/app/src/main/assets/
+android/.gradle/
+android/app/build/
+*.p12
+*.keystore
