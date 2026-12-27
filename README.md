@@ -21,6 +21,7 @@ SFX khusus Freesound CC0 (terhubung tahap 9 v1.5.0):
 - sfx-koin.ogg — "Pickup_Coin56.wav" oleh combine2005 (freesound.org/s/456693), CC0
 - sfx-quest.ogg — "jingle_quest_done.wav" oleh metalfortress (freesound.org/s/611791), CC0
 - amb-hujan.ogg — "Rain From Inside a Car Loop (1)" oleh OwlStorm (freesound.org/s/541291), CC0, dipotong 20 dtk
+- sfx-petir.ogg — "Distant Thunder 1" oleh Fission9 (freesound.org/s/581122), CC0, dipotong 8 dtk (tahap 10 v1.6.0)
 Aset GLB Blender tahap 8 (terhubung tahap 9 v1.5.0): public/assets/t8/ lapak/dermaga/perahu/raft/tenda/peti/kasur/pancing/kapak/cangkul/tombak/ember.glb dirender Blender 4.2.9 lokal dari blender/aset_tahap8.py.
 
 ## Aset (meter; origin di dasar; tekstur 256px BaseColor, Roughness, Normal; tanpa AO, metallic 0)
@@ -80,3 +81,6 @@ Alat: pisau (potong serat, berburu dekat, hasil +1), jaring ikan, perangkap hewa
 
 ## Tahap 9 v1.5.0
 GLB Blender tahap 8 terpasang via pemuat generik src/aset.ts (daftar.json): lapak, dermaga, perahu, raft, tenda, peti, kasur, kapak, pancing, cangkul, tombak, ember (tangan POV). SFX Freesound CC0 terhubung slot src/sfx.ts (daftar.json): tebang, tambang, makan, crafting, pasang, api loop, koin, quest, hujan loop, hewan ayam+sapi. Menu/loading sinematik, grafis normal/roughness/rim. APK Android id.fantasurvival.app (instal-timpa, signing key stabil di luar repo).
+
+## Tahap 10 v1.6.0
+Pulau utara (hutan/gunung/sungai/danau/gua/kapal karam, peta diperluas), musim + badai petir + gelombang, musuh malam serigala/laba raksasa serangan base, NPC Bang Raga nelayan + Bu Sari petani (quest/reputasi/tim), event pasar/ikan langka/meteor/festival, mode kreatif. SFX petir Freesound CC0 terhubung slot badai.

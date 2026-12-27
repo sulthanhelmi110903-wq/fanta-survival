@@ -1,3 +1,4 @@
+import {pasangJagat,awalJagat} from './jagat';
 import {sfx,sfxUlang} from './sfx';
 import {pasangAset} from './aset';
 import {ASLI} from './ikon';
@@ -32,7 +33,7 @@ for(const [k,n,d] of [['palu','Palu Batu','Alat: menambang lebih cepat.'],['gerg
 const ikon=(k:string)=>ASLI[k]?`<svg viewBox="0 0 24 24" style="fill:none">${ASLI[k]}</svg>`:`<svg viewBox="0 0 24 24" fill="${B[k]?.w||'#ccc'}"><path d="${B[k]?.i||''}"/></svg>`;
 export function pasangSurvival(o:{fisika:RAPIER.World,cam:THREE.Camera,scene:THREE.Scene,orang:THREE.Group,palem:THREE.InstancedMesh,batu:THREE.InstancedMesh,raft:THREE.Vector3,pos:()=>{x:number,y:number,z:number},pindah:(p:{x:number,y:number,z:number})=>void,yaw:()=>number,tinggi:(x:number,z:number)=>number,
  tabrakan:(x:number,z:number,aktif:boolean)=>void,jeda:(j:boolean)=>void,hujanSuara:(v:number)=>void,hidup:()=>void,suara:()=>void,surya:THREE.DirectionalLight,arah:THREE.Vector3,langit:{value:THREE.Vector3},kabut:THREE.Color}){
- const awal=()=>({sehat:100,lapar:80,haus:80,stamina:100,jam:8,hari:1,napas:100,isi:{} as Isi,pilih:-1,air:0,panel:Array(8).fill(null) as (string|null)[],hilang:[] as number[][],api:[] as number[][],kebun:[] as Petak[],toko:tokoAwal(),hewan:[] as Hewan[],bangun:[] as Bagian[],kasur:[] as any[],peti:[] as any[],capai:[] as string[],perangkap:[] as Perangkap[],lentera:0,kompas:0});
+ const awal=()=>({sehat:100,lapar:80,haus:80,stamina:100,jam:8,hari:1,napas:100,isi:{} as Isi,pilih:-1,air:0,panel:Array(8).fill(null) as (string|null)[],hilang:[] as number[][],api:[] as number[][],kebun:[] as Petak[],toko:tokoAwal(),hewan:[] as Hewan[],bangun:[] as Bagian[],kasur:[] as any[],peti:[] as any[],capai:[] as string[],perangkap:[] as Perangkap[],lentera:0,kompas:0,jagat:awalJagat()});
  let S=awal(),taruh='',mati=false,ayun=0,sebab='';
  const m=new THREE.Matrix4(),p=new THREE.Vector3(),nol=new THREE.Matrix4().makeScale(0,0,0);
  const sumber=[o.palem,o.batu].flatMap((im,j)=>Array.from({length:im.count},(_,i)=>{im.getMatrixAt(i,m);p.setFromMatrixPosition(m);return{x:p.x,z:p.z,pohon:j===0,kena:0}}));
@@ -109,13 +110,15 @@ export function pasangSurvival(o:{fisika:RAPIER.World,cam:THREE.Camera,scene:THR
  const ft=pasangFitur({...o,fisika:o.fisika,S:()=>S,ubah,info,nama:(k:string)=>B[k].n,toko:()=>tk});
  const al=pasangAlat({...o,lapak:()=>tk,S:()=>S,terpilih:()=>terpilih()??'',ubah,info:(t:string)=>info(t)});
  addEventListener('fs-tutup',()=>bg.keluar());
+ const jg=pasangJagat({...o,S:()=>S,ubah,info,terpilih,hancur:(i:number)=>{S.bangun.splice(i,1);bg.muat()}});
+ if((import.meta as any).env.DEV)(window as any).__jg=jg.uji;
  const hd=pasangHud((t:string)=>info(t));
  return{
   tunggang:()=>ft.tunggang(),
   data:()=>({...S,sehat:S.sehat>0?S.sehat:50}),
   muat(d?:ReturnType<typeof awal>){for(const [im,i,x] of asli.splice(0).reverse()){im.setMatrixAt(i,x);im.instanceMatrix.needsUpdate=true}for(const h of S.hilang)o.tabrakan(h[0],h[1],true);unggun.splice(0).forEach(g=>g.removeFromParent());
-   S={...awal(),...structuredClone(d??{})};migrasiPantai(S.bangun);sumber.forEach(s=>s.kena=0);S.hilang.forEach(h=>hilangkan(h[0],h[1]));S.api.forEach(a=>pasangApi(a[0],a[1]));mati=false;gambarTas();tk.muat();hw.muat();kb.muat();bg.muat();ft.muat();al.muat()},
-  tick(dt:number,main:boolean,menu:boolean,lari:boolean){waktu(menu);bg.tick(dt);tk.tick(dt,main&&!mati);kb.tick(dt,main&&!mati);hw.tick(dt,main&&!mati);al.tick(dt,main&&!mati);const cuaca=ft.tick(dt,main&&!mati,terpilih()??'');if(!main||mati){Object.values(tangan).forEach(g=>g.visible=false);sfxUlang('sfx-api',0);return lari}const dk=o.pos();sfxUlang('sfx-api',Math.max(0,...unggun.map(g=>1-Math.hypot(g.position.x-dk.x,g.position.z-dk.z)/9)));hd(S);const q=o.pos();
+   S={...awal(),...structuredClone(d??{})};migrasiPantai(S.bangun);sumber.forEach(s=>s.kena=0);S.hilang.forEach(h=>hilangkan(h[0],h[1]));S.api.forEach(a=>pasangApi(a[0],a[1]));mati=false;gambarTas();tk.muat();hw.muat();kb.muat();bg.muat();ft.muat();jg.muat();al.muat()},
+  tick(dt:number,main:boolean,menu:boolean,lari:boolean){waktu(menu);bg.tick(dt);tk.tick(dt,main&&!mati);kb.tick(dt,main&&!mati);hw.tick(dt,main&&!mati);al.tick(dt,main&&!mati);jg.tick(dt,main&&!mati);const cuaca=ft.tick(dt,main&&!mati,terpilih()??'');if(!main||mati){Object.values(tangan).forEach(g=>g.visible=false);sfxUlang('sfx-api',0);return lari}const dk=o.pos();sfxUlang('sfx-api',Math.max(0,...unggun.map(g=>1-Math.hypot(g.position.x-dk.x,g.position.z-dk.z)/9)));hd(S);const q=o.pos();
    S.jam+=dt/25;if(S.jam>=24){S.jam-=24;S.hari++}
    S.lapar=Math.max(0,S.lapar-dt*.11);S.haus=Math.max(0,S.haus-dt*(lari?.3:.17));S.stamina=THREE.MathUtils.clamp(S.stamina+dt*(lari?-9:S.haus<20?3:7),0,100);
    const hangat=unggun.some(g=>Math.hypot(g.position.x-q.x,g.position.z-q.z)<3);

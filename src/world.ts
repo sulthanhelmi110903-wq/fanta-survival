@@ -4,9 +4,12 @@ const hash=(x:number,z:number)=>{const s=Math.sin(x*127.1+z*311.7)*43758.5453;re
 function noise(x:number,z:number){const i=Math.floor(x),k=Math.floor(z),f=x-i,g=z-k,u=f*f*(3-2*f),v=g*g*(3-2*g),L=THREE.MathUtils.lerp;
   return L(L(hash(i,k),hash(i+1,k),u),L(hash(i,k+1),hash(i+1,k+1),u),v)}
 export function tinggiLama(x:number,z:number){const d=Math.hypot(x,z)/R+(noise(x*.04,z*.04)-.5)*.3;
-  const darat=THREE.MathUtils.smoothstep(1-d,0,.35);
+  const d2=Math.hypot(x,z+125)/R+(noise(x*.05,z*.05)-.5)*.3;
+  const darat=Math.max(THREE.MathUtils.smoothstep(1-d,0,.35),THREE.MathUtils.smoothstep(1-d2,0,.35));
   const bukit=Math.exp(-((x+25)**2+(z+30)**2)/500)*16;
-  const h=-5+darat*(6.5+noise(x*.1,z*.1)*2+bukit);
+  const gunung=Math.exp(-((x-32)**2+(z+165)**2)/420)*24;
+  let h=-5+darat*(6.5+noise(x*.1,z*.1)*2+bukit+gunung);
+  if(z<-85){const danau=1-THREE.MathUtils.smoothstep(Math.hypot(x+32,z+128),8,16),sungai=x>-32?1-THREE.MathUtils.smoothstep(Math.abs(z+128-Math.sin(x*.09)*9),1.5,5):0;h+=(-1.6-h)*Math.max(danau,sungai)*(h>-1.6?1:0)}
   return h}
 export function tinggi(x:number,z:number){const h=tinggiLama(x,z);
  const rata=THREE.MathUtils.smoothstep(30-Math.hypot((x+2)*.8,z-64),0,10)*THREE.MathUtils.smoothstep(h,-.2,.9);return h+(.95-h)*rata}
@@ -18,7 +21,7 @@ function peta(t:THREE.CanvasTexture,kuat:number){const s=(t.image as HTMLCanvasE
   g.putImageData(o,0,0);const r=new THREE.CanvasTexture(c);r.wrapS=r.wrapT=THREE.RepeatWrapping;r.repeat.copy(t.repeat);return r}
 export function buatDunia(scene:THREE.Scene){
   const uT={value:0},tex=butiran(),nor=peta(tex,2.4);
-  const geo=new THREE.PlaneGeometry(220,220,160,160).rotateX(-Math.PI/2);
+  const geo=new THREE.PlaneGeometry(220,345,160,251).rotateX(-Math.PI/2).translate(0,0,-62.5);
   const p=geo.attributes.position,warna:number[]=[],c=new THREE.Color();
   for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=tinggi(x,z);p.setY(i,y);
     c.set(y<.2?'#8d7a55':y<1.2?'#d9c08a':y<9?'#587a32':'#777468').offsetHSL(0,0,(noise(x*.3,z*.3)-.5)*.14);warna.push(c.r,c.g,c.b)}
@@ -36,9 +39,11 @@ export function buatDunia(scene:THREE.Scene){
   for(const [x,z,s] of [[-260,-120,40],[210,-240,55],[280,160,30]]){const m=new THREE.Mesh(new THREE.ConeGeometry(s,s*.5,9),new THREE.MeshStandardMaterial({color:'#355a4a',flatShading:true}));m.position.set(x,s*.2,z);scene.add(m)}
   const d=new THREE.Object3D();
   function sebar(g:THREE.BufferGeometry,m:THREE.Material,n:number,min:number,max:number,atur:(o:THREE.Object3D)=>void,bayang=true){
-    const im=new THREE.InstancedMesh(g,m,n);let k=0;
+    const im=new THREE.InstancedMesh(g,m,n*2);let k=0;
     for(let i=0;i<n*20&&k<n;i++){const x=(hash(i,n)-.5)*2*R,z=(hash(n,i+7)-.5)*2*R,y=tinggi(x,z);if(y<min||y>max)continue;
       d.position.set(x,y,z);d.rotation.set(0,hash(i,3)*6.28,0);d.scale.setScalar(.7+hash(i,5)*.7);atur(d);d.updateMatrix();im.setColorAt(k,c.setHSL(.1,.1,.8+hash(i,9)*.2));im.setMatrixAt(k++,d.matrix)}
+    const awalUtara=k;for(let i=0;i<n*30&&k<awalUtara+n;i++){const x=(hash(i+5000,n)-.5)*2*R,z=(hash(n,i+9000)-.5)*2*R-125,y=tinggi(x,z);if(z>-88||y<min||y>max)continue;
+      d.position.set(x,y,z);d.rotation.set(0,hash(i,3)*6.28,0);d.scale.setScalar(.8+hash(i,5)*.8);atur(d);d.updateMatrix();im.setColorAt(k,c.setHSL(.1,.1,.8));im.setMatrixAt(k++,d.matrix)}
     im.count=k;im.castShadow=bayang;im.receiveShadow=true;scene.add(im);return im}
   const batang=new THREE.CylinderGeometry(.18,.34,6,8,8).translate(0,3,0),bp=batang.attributes.position;
   for(let i=0;i<bp.count;i++){const y=bp.getY(i);bp.setX(i,bp.getX(i)*(1+(Math.round(y/.75)%2)*.12)+(y/6)**2*1.2)}
