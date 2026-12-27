@@ -84,7 +84,7 @@ export function pasangSurvival(o:{fisika:RAPIER.World,cam:THREE.Camera,scene:THR
  const tk=pasangToko({...o,ikon:(k:string)=>(B as any)[k]?ikon(k):'',S:()=>S,ubah:ubahDiam,nama:(k:string)=>(B as any)[k]?.n??k,info:(t:string)=>info(t)});
  if((import.meta as any).env.DEV)(window as any).__tk={S:()=>S,tk,ubah};
  if((import.meta as any).env.DEV)(window as any).__uji={...bg.uji,S:()=>S,ubah,pos:o.pos};
- const ft=pasangFitur({...o,S:()=>S,ubah,info,nama:(k:string)=>B[k].n,toko:()=>tk});
+ const ft=pasangFitur({...o,fisika:o.fisika,S:()=>S,ubah,info,nama:(k:string)=>B[k].n,toko:()=>tk});
  const hd=pasangHud((t:string)=>info(t));
  return{
   tunggang:()=>ft.tunggang(),
@@ -98,7 +98,7 @@ export function pasangSurvival(o:{fisika:RAPIER.World,cam:THREE.Camera,scene:THR
    if(!S.lapar||!S.haus){S.sehat-=dt*.8;sebab=S.haus?'kelaparan':'kehausan'}else S.sehat=Math.min(100,S.sehat+dt*(hangat?2:.2));
    if(S.sehat<=0)matiLayar();
    bar.innerHTML=([['Kesehatan',S.sehat,'#c0392b'],['Haus',S.haus,'#2e86c1'],['Stamina',S.stamina,'#3e9b4f'],['Lapar',S.lapar,'#d98a1f']] as const).map(([n,v,w])=>`<div><i style="width:${v}%;background:${w}"></i><b>${v<20?'! ':''}${n} ${Math.ceil(v)}</b></div>`).join('')+`Hari ${S.hari}, ${String(S.jam|0).padStart(2,'0')}.${String(S.jam%1*60|0).padStart(2,'0')} · ${cuaca} · Arah ${['U','BL','B','BD','S','TG','T','TL'][((Math.round(o.yaw()/.7854)%8)+8)%8]}`;
-   const s=dekat();ambil.textContent=s?`Ambil (E): ${s.pohon?'Kayu':'Batu'}`:'Gunakan (E)';
+   const s=dekat();ambil.textContent=s?`Ambil: ${s.pohon?'Kayu':'Batu'}`:'Gunakan';
    kapak.visible=terpilih()==='kapak';ayun=Math.max(0,ayun-dt);kapak.rotation.x=Math.sin(ayun/.35*Math.PI)*1.8;if((tp-=dt)<0)pesan.textContent='';
    const g=peta.getContext('2d')!,titik=(x:number,z:number,w:string,r=3)=>{g.fillStyle=w;g.beginPath();g.arc(45+x*.4,45+z*.4,r,0,7);g.fill()};
    g.fillStyle='#14596a';g.fillRect(0,0,90,90);titik(0,0,'#cdb37c',36);titik(0,0,'#4f7a32',30);titik(o.raft.x,o.raft.z,'#f29a2e');titik(tk.x,tk.z,'#ffd23f',4);titik(q.x,q.z,'#fff');

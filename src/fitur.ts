@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {pasangPantai} from './pantai';
 export function pasangFitur(o:any){ // o: scene,cam,pos,yaw,tinggi,surya,raft,S,ubah,info,toko,hujanSuara,jeda
  const $=(i:string)=>document.getElementById(i)!,hud=$('hud'),g=new THREE.Group();o.scene.add(g);
  const btn=(t:string,f:()=>void,ke:Element,id='')=>{const b=document.createElement('button');b.textContent=t;b.id=id;b.onclick=f;ke.append(b);return b};
@@ -23,23 +24,21 @@ export function pasangFitur(o:any){ // o: scene,cam,pos,yaw,tinggi,surya,raft,S,
  function peti(p:any){buka('Peti Penyimpanan');const baris=(judul:string,isi:any,f:(k:string)=>void)=>{panel.insertAdjacentHTML('beforeend',`<b>${judul}</b>`);for(const k in isi)btn(`${o.nama(k)} ×${isi[k]}`,()=>{f(k);peti(p)},panel)};
   baris('Tas (ketuk untuk simpan)',o.S().isi,k=>{p.isi[k]=(p.isi[k]||0)+1;o.ubah(k,-1)});baris('Peti (ketuk untuk ambil)',p.isi,k=>{if(!--p.isi[k])delete p.isi[k];o.ubah(k,1)})}
  function naik(){if(kuda){delete kuda.tgg;kuda=null;return}const h=o.S().hewan.find((h:any)=>h.j==='kuda'&&h.jinak&&dekat(h.x,h.z,3));if(h)kuda=h}
- function peta(){buka('Peta Pulau');const c=document.createElement('canvas');c.width=c.height=220;panel.append(c);const x=c.getContext('2d')!,s=(v:number)=>(v+110);
-  for(let i=0;i<220;i+=2)for(let j=0;j<220;j+=2){const y=o.tinggi(i-110,j-110);x.fillStyle=y<0?'#14596a':y<1.2?'#d3b878':y<9?'#4d7a31':'#77736a';x.fillRect(i,j,2,2)}
-  const t=(px:number,pz:number,w:string,l:string)=>{x.fillStyle=w;x.beginPath();x.arc(s(px),s(pz),4,0,7);x.fill();x.fillStyle='#fff';x.font='bold 10px system-ui';x.fillText(l,s(px)+5,s(pz))},q=o.pos();
-  t(o.raft.x,o.raft.z,'#f29a2e','Rakit');t(o.toko().x,o.toko().z,'#ffd23f','Pak Bahari (misi)');t(q.x,q.z,'#e33','Kamu')}
- if((import.meta as any).env.DEV)(window as any).__hujan=()=>hujan=45;
+ let pc:HTMLCanvasElement|null=null;
+ function peta(){buka('Peta Pulau');pc=document.createElement('canvas');pc.width=pc.height=200;panel.append(pc)}
+ const pantai=pasangPantai(o);
  return{
   pakai(k:string){const S=o.S();if(k==='kasur'||k==='peti')pasang(k);
    else if(k==='botol'){if(hujan<=0&&!S.api.some((a:number[])=>dekat(a[0],a[1])))return o.info('Isi saat hujan atau di dekat api unggun');o.ubah(k,-1);o.ubah('botol_isi',1)}
    else if(k==='botol_isi'){S.haus=Math.min(100,S.haus+40);o.ubah(k,-1);o.ubah('botol',1)}},
   tunggang:()=>!!kuda,
   muat(){g.clear();kuda=null;hujan=0;panel.style.display='none';for(const k of ['kasur','peti'] as const)o.S()[k].forEach((p:any)=>taruh(k,p.x,p.z))},
-  tick(dt:number,main:boolean,pilih:string){const S=o.S(),q=o.pos();obor.visible=pilih==='obor';cahaya.intensity=obor.visible?9+Math.random()*2:0;
+  tick(dt:number,main:boolean,pilih:string){pantai.tick(dt);if(pc?.isConnected)pantai.gambar(pc);const S=o.S(),q=o.pos();obor.visible=pilih==='obor';cahaya.intensity=obor.visible?9+Math.random()*2:0;
    if(main){if(hujan>0)hujan-=dt;else if((berikut-=dt)<0){hujan=45;berikut=150+Math.random()*120;o.info(Math.random()<.4?'Badai datang':'Hujan turun')}}
    const basah=hujan>0;tetes.visible=basah;o.hujanSuara(basah&&main?.12:0);
    if(basah){tetes.position.set(q.x,q.y-2-(performance.now()/90%3),q.z);o.surya.intensity*=.45;if(main){S.kebun.forEach((p:any)=>p[4]=Math.max(p[4],30))}}
    if(kuda){const dx=q.x-(kuda.px??q.x),dz=q.z-(kuda.pz??q.z),v=Math.hypot(dx,dz)/Math.max(dt,.001);kuda.px=q.x;kuda.pz=q.z;kuda.x=q.x+Math.sin(o.yaw())*.45;kuda.z=q.z+Math.cos(o.yaw())*.45;kuda.tgg=v>5?3:v>.3?1:0;kuda.arah=o.yaw()+Math.PI;if(q.y<.1)naik()}
    naikB.textContent=kuda?'Turun':'Naiki kuda';naikB.style.display=kuda||S.hewan.some((h:any)=>h.j==='kuda'&&h.jinak&&dekat(h.x,h.z,3))?'block':'none';
-   const k=S.kasur.find((p:any)=>dekat(p.x,p.z)),p=S.peti.find((p:any)=>dekat(p.x,p.z)),malam=S.jam>=19||S.jam<5;
+   const k=S.kasur.find((p:any)=>dekat(p.x,p.z))||dekat(pantai.tenda.x,pantai.tenda.z),p=S.peti.find((p:any)=>dekat(p.x,p.z)),malam=S.jam>=19||S.jam<5;
    aksi=k&&malam?tidur:p?()=>peti(p):null;fx.textContent=k&&malam?'Tidur':'Buka peti';fx.style.display=aksi?'block':'none';
    return basah?`${S.jam<5||S.jam>19?22:25}°C hujan`:`${S.jam<5||S.jam>19?26:31}°C cerah`}}}

@@ -146,5 +146,5 @@ export function pasangHewan(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:nu
      if(d<40)r.mixer.update(Math.min(dt,.05))}
     const s=performance.now()*.004*(2+v);r.kaki.forEach((q,i)=>q.rotation.x=v?Math.sin(s*2+(i===1||i===2?3.14:0))*.6:0);
     r.kepala.rotation.x=tidur?.5:!v&&Math.sin(s*.3+h.hx)>0?.9+Math.sin(s*2)*.1:0}
-   const a=main?cari():null;aksi=a?.[1]??null;ah.style.display=a?'block':'none';if(a&&ah.textContent!==a[0]+' (H)')ah.textContent=a[0]+' (H)';
+   const a=main?cari():null;aksi=a?.[1]??null;ah.style.display=a?'block':'none';if(a&&ah.textContent!==a[0]+'')ah.textContent=a[0]+'';
    if(panel.style.display==='block'&&(segar-=dt)<0){segar=1;isiPanel()}}}}

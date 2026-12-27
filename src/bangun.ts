@@ -104,7 +104,7 @@ export function pasangBangun(o:{scene:THREE.Scene,fisika:RAPIER.World,cam:THREE.
   muat(){keluar();benda.splice(0).forEach(b=>{b.c.forEach(c=>o.fisika.removeCollider(c,false));b.g.removeFromParent()});o.data().forEach(wujud)},
   tick(dt:number){const t=o.pos();if((debuT-=dt)>0){debu.scale.setScalar(1.8-debuT*1.6);debu.material.opacity=debuT}debu.visible=debuT>0;
    pintu=benda.find(b=>{if(b.p[0]!=='pintu')return false;const[x,z]=tepi(b.p);return Math.hypot(x-t.x,z-t.z)<1.8&&Math.abs(t.y-.9-b.p[2])<1.2});
-   pt.style.display=pintu&&!pilih?'block':'none';if(pintu)pt.textContent=(pintu.p[5]?'Tutup':'Buka')+' Pintu (F)';
+   pt.style.display=pintu&&!pilih?'block':'none';if(pintu)pt.textContent=(pintu.p[5]?'Tutup':'Buka')+' Pintu';
    if(pilih==='bongkar'){ray.setFromCamera(new THREE.Vector2(),o.cam);ray.far=18;const h=ray.intersectObjects(induk.children,true)[0];tandai(h&&benda.find(b=>b.g===h.object.parent));
     const sisa=o.data().filter(a=>a!==incar?.p);status.textContent=!incar?'Arahkan tengah layar ke bangunan':sisa.every(a=>sah(a,sisa))?'Bongkar '+J[incar.p[0]][0]:'Masih menopang bagian lain'}
    else if(pilih){[calon,alasan]=hitung();const k=calon.join()+!!alasan;if(k!==kunci){kunci=k;bayang?.removeFromParent();bayang=bentuk(calon,alasan?merah:hijau);o.scene.add(bayang)}
