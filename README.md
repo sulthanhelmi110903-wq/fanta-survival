@@ -105,3 +105,6 @@ Status: build tsc+vite lolos saat integrasi; uji tampilan HP menunggu pemilik.
 
 ## v3.1.0 Ikon hasil laut
 66 spesies laut + 4 ikan air tawar punya ikon SVG sendiri (src/ikonlaut.ts), tampil di tas, panel bawah, toko, kartu hasil tangkap, dan papan mancing otomatis. Build tsc+vite lolos saat integrasi; uji di HP menunggu pemilik.
+
+## v3.1.1 Ikon aplikasi
+Ikon aplikasi generate Muse (survivor mancing di raft, api unggun, palem, matahari terbenam) terpasang di Android semua ukuran + favicon/manifest web.
