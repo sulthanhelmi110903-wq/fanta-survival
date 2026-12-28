@@ -92,3 +92,6 @@ Perahu dibangun ulang Blender lokal: lambung loft smooth-shaded menyempit haluan
 
 ## v1.8.0 upgrade visual
 NPC Bang Raga/Bu Sari AnimationMixer klip asli Walk/Wave-Clapping/Interact/Idle + jalan waypoint nyata (tidak meluncur kaku); Pak Bahari model Quaternius CC0 Wave/Interact/Idle + topi; musuh malam serigala Quaternius CC0 (poly.pizza/m/P1gU3Qkr9r, Gallop/Attack) + laba-laba raksasa GLB Spider_Walk/Attack; hewan material PBR MeshStandard vertexColors (ayam GLB Quaternius CC0 poly.pizza/m/Z3RCoCYss4 Idle/Idle_Peck/Run); pisau/obor/busur GLB terpasang POV; bangunan tekstur repeat+bump+roughnessMap, gua tekstur batu bump/roughness, daun palem+rumput bergoyang angin shader, api unggun berkedip. Tanpa tes emulasi, vonis HP pemilik.
+
+## v2.0.0 Ultimate Visual Overhaul
+Menu LANJUTKAN/GAME BARU/MUAT GAME/MODE BERTAHAN/CARA BERMAIN/PENGATURAN/KREDIT/KELUAR (Indonesia full), kamera menu sinematik perlahan + survivor terlihat dekat raft, terrain lereng/batu/pasir basah, busa pantai, pohon hutan instanced, daun jatuh, jejak kaki, percikan air, kilat kerusakan, FXAA + kualitas tekstur di Pengaturan, environment lighting per tier, vignette sinematik. Panel bawah manual tanpa angka, landscape, POV dipertahankan.

@@ -17,6 +17,9 @@ import {pasangSurvival} from './survival';
 import {pasangUI,setelan} from './ui';
 import {buatDunia,tinggi} from './world';
 import {pasangKabutTinggi,pasangGumpalan} from './kabut';
+import {pasangUltimate} from './ultimate';
+import {FXAAShader} from 'three/examples/jsm/shaders/FXAAShader.js';
+import {ShaderPass} from 'three/examples/jsm/postprocessing/ShaderPass.js';
 pasangKabutTinggi();
 const $=(id:string)=>document.getElementById(id)!;
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.75;
@@ -42,7 +45,7 @@ const debuG=new THREE.BufferGeometry(),dArr=new Float32Array(900);for(let i=0;i<
 debuG.setAttribute('position',new THREE.BufferAttribute(dArr,3));
 const debu=new THREE.Points(debuG,new THREE.PointsMaterial({color:'#ffe9b8',size:.05,transparent:true,opacity:.7,depthWrite:false}));scene.add(debu);
 const tier=['Rendah','Sedang','Tinggi','Ultra'];let q=1;try{q=+(localStorage.getItem('fs-gfx')??1)}catch{}
-const komposer=new EffectComposer(renderer);komposer.addPass(new RenderPass(scene,cam));const bloom=new UnrealBloomPass(new THREE.Vector2(512,256),.1,.3,2.5);komposer.addPass(bloom);komposer.addPass(new OutputPass());
+const komposer=new EffectComposer(renderer);komposer.addPass(new RenderPass(scene,cam));const bloom=new UnrealBloomPass(new THREE.Vector2(512,256),.1,.3,2.5);komposer.addPass(bloom);const fxaa=new ShaderPass(FXAAShader);komposer.addPass(fxaa);komposer.addPass(new OutputPass());
 function ukuran(){renderer.setSize(innerWidth,innerHeight);komposer.setPixelRatio(renderer.getPixelRatio());komposer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 function grafis(){renderer.setPixelRatio(Math.min(devicePixelRatio,[.7,1,1.5,2][q])*setelan.skala);renderer.shadowMap.enabled=q>0;
   renderer.toneMappingExposure=[.7,.68,.66,.64][q];(scene.fog as THREE.FogExp2).density=[.0048,.0034,.0028,.0024][q];bloom.strength=[0,0,.08,.12][q];(scene.fog as THREE.FogExp2).density/=setelan.jarak;renderer.shadowMap.enabled=q>0&&setelan.bayang>0;
@@ -50,7 +53,7 @@ function grafis(){renderer.setPixelRatio(Math.min(devicePixelRatio,[.7,1,1.5,2][
   surya.shadow.mapSize.setScalar([512,1024,2048,4096][q]*(setelan.bayang===1?.5:1));surya.shadow.map?.dispose();surya.shadow.map=null;
   dunia.rumput.count=Math.min([1500,3500,6500,9000][q],dunia.rumput.instanceMatrix.count);debuG.setDrawRange(0,[60,120,220,300][q]);
   scene.traverse(o=>{const m=(o as THREE.Mesh).material as THREE.Material|undefined;if(m)m.needsUpdate=true});
-  mutuTekstur(q);
+  mutuTekstur(setelan.tekstur??q);fxaa.enabled=setelan.aa!==false;scene.environmentIntensity=[.3,.45,.6,.75][q];surya.shadow.radius=[2,4,6,8][q];
   $('gfx').textContent='Grafis: '+tier[q];try{localStorage.setItem('fs-gfx',''+q)}catch{}ukuran()}
 addEventListener('resize',ukuran);grafis();
 // suara: file CC0 di public/assets/audio, prosedural hanya cadangan
@@ -124,10 +127,10 @@ function gambar(){
   bolehLari=surv.tick(d,main&&!ditahan,diMenu,(lari||!!tombol.ShiftLeft)&&(!!jx||!!jy||!!tombol.KeyW||!!tombol.KeyA||!!tombol.KeyS||!!tombol.KeyD));
   su.rayleigh.value=diMenu?3.2:1.4;su.turbidity.value=diMenu?8:2.5;if(diMenu){surya.color.set('#ff9a52');(scene.fog as THREE.FogExp2).color.set('#d9967a')}
   if(main&&!ditahan){akum+=d;while(akum>=dt){langkah();akum-=dt}}
-  const t=badan.translation();orang.position.set(t.x,t.y,t.z);orang.visible=false;dunia.uT.value=w;gumpalan(w,[0,6,11,16][q]);
+  const t=badan.translation();orang.position.set(t.x,t.y,t.z);orang.visible=diMenu;if(diMenu){orang.position.set(raft.position.x-2.4,tinggi(raft.position.x-2.4,raft.position.z+1)+.95,raft.position.z+1);orang.rotation.y=2.6}dunia.uT.value=w;gumpalan(w,[0,6,11,16][q]);
   const kepala=new THREE.Vector3(t.x,t.y+(surv.tunggang()?1.9:kendara.aktif?1.15:.75)+Math.sin(w*1.7)*.012+Math.abs(Math.sin(fase))*.05,t.z);
   const lihat=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(pitch,yaw,0,'YXZ'));
-  if(diMenu){const r=raft.position;cam.position.set(r.x+6.5+Math.sin(w*.09)*1.2,r.y+2.4+Math.sin(w*.13)*.25,r.z+4+Math.cos(w*.09)*1.2);cam.lookAt(r.x-2,r.y+1.2,r.z+2.2)}else{cam.position.copy(kepala);cam.lookAt(kepala.add(lihat))}
+  if(diMenu){const r=raft.position;cam.position.set(r.x+7.5+Math.sin(w*.05)*2.2,r.y+2.6+Math.sin(w*.07)*.4,r.z+5+Math.cos(w*.05)*2.2);cam.lookAt(r.x-2.2,r.y+1.3,r.z+1.6)}else{cam.position.copy(kepala);cam.lookAt(kepala.add(lihat))}
   lengan.visible=!diMenu;lengan.position.y=-.32+Math.abs(Math.sin(fase))*.025;
   surya.position.set(t.x,t.y,t.z).addScaledVector(arah,70);surya.target.position.set(t.x,t.y,t.z);
   debu.position.set(t.x+Math.sin(w*.2),t.y+1+Math.sin(w*.5)*.4,t.z);debu.rotation.y=w*.02;
@@ -135,7 +138,7 @@ function gambar(){
   if(mixer){const n=t.y<.1?'Swim':!darat&&main?'Jump':Math.hypot(jx,jy)>.1||tombol.KeyW||tombol.KeyA||tombol.KeyS||tombol.KeyD?(lari?'Run':'Walk'):'Idle';if(n!==sekarang&&aksi[n]){aksi[sekarang]?.fadeOut(.2);aksi[n].reset().fadeIn(.2).play();sekarang=n}mixer.update(d)}
   api.children.forEach((c,i)=>{if((c as THREE.Mesh).geometry?.type==='ConeGeometry')c.scale.set(1,.8+Math.sin(w*11+i)*.15+Math.random()*.15,1)});cahayaApi.intensity=7+Math.sin(w*13)*1.5+Math.random();
   if(main)$('info').textContent=`X ${t.x.toFixed(0)}, Z ${t.z.toFixed(0)} · ${t.y<.1?'Berenang':t.y<2.9?'Pantai':t.y<9?'Hutan':'Bukit'}`;
-  if(q>1)komposer.render();else renderer.render(scene,cam)}
+  tickUltimate(w,d,diMenu);if(q>1||setelan.aa)komposer.render();else renderer.render(scene,cam)}
 let total=0,selesai=0;const muat=async(p:string)=>{total++;try{return await new GLTFLoader().loadAsync('/assets/'+p+'.glb')}catch{console.warn('GLB belum ada:',p);return null}finally{selesai++}};
 if((import.meta as any).env.DEV)(window as any).__tp=(x:number,y:number,z:number)=>{badan.setTranslation({x,y,z},true);badan.setNextKinematicTranslation({x,y,z});vy=0};
 const bayang=(o:THREE.Object3D)=>o.traverse(c=>{c.castShadow=c.receiveShadow=true});
@@ -148,6 +151,7 @@ ganti('palem',dunia.palem);ganti('batu',[dunia.batu]);
 renderer.setAnimationLoop(gambar);
 pasangAset('raft',raft,[[0,-.2,0]]);
 
+const tickUltimate=pasangUltimate(scene,cam,tinggi);
 const surv=pasangSurvival({fisika,cam,scene,orang,palem:dunia.palem[0],batu:dunia.batu,raft:raft.position,pos:()=>badan.translation(),pindah:(p:{x:number,y:number,z:number})=>{badan.setTranslation(p,true);badan.setNextKinematicTranslation(p);vy=0},yaw:()=>yaw,tinggi,surya,hujanSuara,arah,langit:su.sunPosition,kabut:(scene.fog as THREE.FogExp2).color,
   tabrakan:(x,z,a)=>fisika.forEachCollider(c=>{const t=c.translation();if(Math.abs(t.x-x)<.05&&Math.abs(t.z-z)<.05)c.setEnabled(a)}),
   jeda:j=>{main=!j;jx=jy=0},hidup:()=>{const p={x:mulaiX,y:tinggi(mulaiX,mulaiZ)+2,z:mulaiZ};badan.setTranslation(p,true);badan.setNextKinematicTranslation(p);vy=0},suara:()=>bunyi('pasir',.25)});

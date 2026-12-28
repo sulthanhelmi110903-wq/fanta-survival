@@ -24,12 +24,12 @@ export function buatDunia(scene:THREE.Scene){
   const geo=new THREE.PlaneGeometry(220,345,160,251).rotateX(-Math.PI/2).translate(0,0,-62.5);
   const p=geo.attributes.position,warna:number[]=[],c=new THREE.Color();
   for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=tinggi(x,z);p.setY(i,y);
-    c.set(y<.2?'#8d7a55':y<1.2?'#d9c08a':y<9?'#587a32':'#777468').offsetHSL(0,0,(noise(x*.3,z*.3)-.5)*.14);warna.push(c.r,c.g,c.b)}
+    const lereng=Math.abs(tinggi(x+1.2,z)-y)+Math.abs(tinggi(x,z+1.2)-y);c.set(y<.15?'#7d6a4c':y<1.1?'#e0c48d':lereng>1.1?'#6f6a5e':y<9?(noise(x*.12,z*.12)>.55?'#4d7030':'#62853a'):'#7a766a').offsetHSL((noise(x*.05,z*.05)-.5)*.03,.05,(noise(x*.3,z*.3)-.5)*.16);warna.push(c.r,c.g,c.b)}
   geo.setAttribute('color',new THREE.Float32BufferAttribute(warna,3));geo.computeVertexNormals();
   const tanah=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,map:tex,normalMap:nor,roughnessMap:tex,roughness:1}));
   tanah.receiveShadow=true;
   (tanah.material as THREE.Material).onBeforeCompile=s=>{s.uniforms.uT=uT;s.vertexShader='varying vec3 vW;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;');
-   s.fragmentShader='uniform float uT;varying vec3 vW;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat k=abs(sin(vW.x*2.+sin(vW.z*1.7+uT))*sin(vW.z*2.+sin(vW.x*1.3-uT)));totalEmissiveRadiance+=vec3(.12,.18,.16)*pow(1.-k,6.)*step(vW.y,0.)*smoothstep(-2.,0.,vW.y);')};scene.add(tanah);
+   s.fragmentShader='uniform float uT;varying vec3 vW;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat k=abs(sin(vW.x*2.+sin(vW.z*1.7+uT))*sin(vW.z*2.+sin(vW.x*1.3-uT)));totalEmissiveRadiance+=vec3(.12,.18,.16)*pow(1.-k,6.)*step(vW.y,0.)*smoothstep(-2.,0.,vW.y)+vec3(.5)*smoothstep(.28,.05,abs(vW.y-.12+sin(uT*1.3+vW.x*.4+vW.z*.3)*.07))*.35;')};scene.add(tanah);
     const airMat=new THREE.MeshStandardMaterial({color:'#127d8c',roughness:.12,metalness:.15,transparent:true,opacity:.78});
   airMat.onBeforeCompile=s=>{s.uniforms.uT=uT;s.vertexShader='uniform float uT;\n'+s.vertexShader
     .replace('#include <beginnormal_vertex>','vec3 objectNormal=normalize(vec3(-cos(position.x*.35+uT)*.09-cos(position.x*1.3+position.z+uT*2.)*.08,1.,sin(position.z*.4+uT*.8)*.09-cos(position.z*1.7+uT*1.6)*.08));')
@@ -73,4 +73,10 @@ export function buatDunia(scene:THREE.Scene){
   angin(mDaun,.035);const rumput=sebar(helai,angin(mRumput,.16),9000,1.4,9,()=>{},false);
   for(const [c,s] of [['#f2d14a',11],['#e86a8a',13],['#f4efe0',17]] as const)sebar(new THREE.IcosahedronGeometry(.07,0).translate(0,.25,0),new THREE.MeshStandardMaterial({color:c}),50+s,1.4,6,()=>{},false);
   sebar(new THREE.IcosahedronGeometry(.45,1).scale(1,.65,1).translate(0,.2,0),new THREE.MeshStandardMaterial({color:'#3d6b2c',flatShading:true,map:tex}),90,1.5,9,()=>{});
+  const tajuk=new THREE.IcosahedronGeometry(1.9,2),tp=tajuk.attributes.position;
+  for(let i=0;i<tp.count;i++){v.fromBufferAttribute(tp,i);v.multiplyScalar(.82+noise(v.x*1.6,v.z*1.6+v.y)*.4);tp.setXYZ(i,v.x,v.y*.82,v.z)}
+  tajuk.computeVertexNormals();tajuk.translate(0,5.6,0);
+  const mTajuk=rim(new THREE.MeshStandardMaterial({map:daunT,normalMap:peta(daunT,1.8),roughness:.9}),'1.,.7,.35',.13);angin(mTajuk,.02);
+  const hutanT=sebar(new THREE.CylinderGeometry(.22,.42,5.4,9).translate(0,2.7,0),mBatang,70,2.2,10,o=>{o.scale.multiplyScalar(1.1)});
+  const hutanD=sebar(tajuk,mTajuk,70,2.2,10,o=>{o.scale.multiplyScalar(1.1)});warnai(hutanD);
   return{geo,uT,palem,rumput,batu:batuIM,tex,nor}}

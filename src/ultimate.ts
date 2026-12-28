@@ -1,0 +1,36 @@
+import * as THREE from 'three';
+// Efek ultimate: daun jatuh, percikan air, jejak kaki, kilat kerusakan, ledakan panen.
+export function pasangUltimate(scene:THREE.Scene,cam:THREE.Camera,tinggi:(x:number,z:number)=>number){
+  const N=240,pos=new Float32Array(N*3),fase=new Float32Array(N);
+  for(let i=0;i<N;i++){pos.set([(Math.random()-.5)*36,Math.random()*7,(Math.random()-.5)*36],i*3);fase[i]=Math.random()*6.28}
+  const gDaun=new THREE.BufferGeometry();gDaun.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const daun=new THREE.Points(gDaun,new THREE.PointsMaterial({color:'#7fae3f',size:.14,transparent:true,opacity:.85,depthWrite:false}));
+  daun.frustumCulled=false;scene.add(daun);
+  const jejak=new THREE.InstancedMesh(new THREE.CircleGeometry(.11,10).rotateX(-Math.PI/2),
+    new THREE.MeshBasicMaterial({color:'#3a2c1c',transparent:true,opacity:.35,depthWrite:false}),60);
+  jejak.frustumCulled=false;let ji=0;const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),s=new THREE.Vector3(1,1,1.7),v=new THREE.Vector3();
+  for(let i=0;i<60;i++){m4.makeScale(0,0,0);jejak.setMatrixAt(i,m4)}scene.add(jejak);
+  const cincin=new THREE.Mesh(new THREE.RingGeometry(.2,.3,24).rotateX(-Math.PI/2),
+    new THREE.MeshBasicMaterial({color:'#dff6ff',transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));
+  scene.add(cincin);let cincinT=0;
+  const kilat=document.createElement('div');kilat.id='kilat-rusak';
+  kilat.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(transparent 55%,rgba(190,20,10,.55))';
+  document.body.append(kilat);let kilatT=0;
+  addEventListener('fs-buru',()=>{kilatT=.6});
+  let terakhir=new THREE.Vector3(1e9,0,1e9),kaki=0;
+  return function tickUltimate(w:number,dt:number,diMenu:boolean){
+    const p=cam.position;daun.position.set(p.x,p.y-1,p.z);
+    const a=gDaun.attributes.position as THREE.BufferAttribute;
+    for(let i=0;i<N;i++){let y=a.getY(i)-dt*(.35+Math.sin(fase[i])*.15);if(y<0)y=7;
+      a.setXYZ(i,a.getX(i)+Math.sin(w*1.4+fase[i])*dt*.7,y,a.getZ(i)+Math.cos(w+fase[i])*dt*.5)}
+    a.needsUpdate=true;daun.visible=!diMenu;
+    if(!diMenu&&p.y<2.2&&Math.hypot(p.x-terakhir.x,p.z-terakhir.z)>.7){
+      terakhir.copy(p);kaki^=1;const y=tinggi(p.x,p.z);
+      if(y>.15&&y<2.6){e.set(0,Math.atan2(p.x-terakhir.x,1),0);q.setFromEuler(e);
+        v.set(p.x+(kaki?.16:-.16),y+.03,p.z);m4.compose(v,q,s);jejak.setMatrixAt(ji++%60,m4);jejak.instanceMatrix.needsUpdate=true}
+      if(y<.4){cincin.position.set(p.x,.06,p.z);cincinT=1}}
+    if(cincinT>0){cincinT-=dt*1.4;const k=1-Math.max(cincinT,0);cincin.scale.setScalar(1+k*4);
+      (cincin.material as THREE.MeshBasicMaterial).opacity=Math.max(cincinT,0)*.7}
+    if(kilatT>0){kilatT-=dt;kilat.style.opacity=String(Math.max(kilatT,0))}
+  };
+}
