@@ -74,7 +74,7 @@ export function pasangJagat(o:any){
  const uji={badai:()=>{siaga=.1},serbu:()=>munculkan(6,o.pos()),musuh};
  return{uji,
   muat(){musuh.slice().forEach(hapusMusuh);meteor.splice(0).forEach(m=>m.removeFromParent());S().jagat={...awalJagat(),...S().jagat};badai=siaga=0;terbang=false;berikut=150;ikanLalu=-1;hariLalu=0;panel.style.display='none';if(air)air.scale.y=1;kilat.style.opacity='0'},
-  tick(dt:number,main:boolean){npc.forEach(n=>n?.mixer.update(Math.min(dt,.05)));musuh.forEach(e=>e.mixer?.update(Math.min(dt,.05)));if(!main)return;t+=dt;const s=S(),q=o.pos(),musim=Math.floor((s.hari-1)/5)%3,malam=s.jam>=19||s.jam<5;
+  tick(dt:number,main:boolean){const qp=o.pos();npc.forEach(n=>{if(n&&Math.hypot(n.x-qp.x,n.z-qp.z)<60)n.mixer.update(Math.min(dt,.05))});musuh.forEach(e=>{if(Math.hypot(e.x-qp.x,e.z-qp.z)<60)e.mixer?.update(Math.min(dt,.05))});if(!main)return;t+=dt;const s=S(),q=o.pos(),musim=Math.floor((s.hari-1)/5)%3,malam=s.jam>=19||s.jam<5;
    if(kreatif()){for(const k of['kayu','batu','serat','tali','kulit'])if((s.isi[k]||0)<50)o.ubah(k,99-(s.isi[k]||0));s.sehat=s.lapar=s.haus=s.stamina=s.napas=100;if(terbang)o.pindah({x:q.x,y:tinggiT,z:q.z})}
    if(s.hari!==hariLalu){hariLalu=s.hari;o.info(`Acara hari ini: ${ACARA[acara()][0]}`)}
    if(!badai&&!siaga&&(berikut-=dt*(musim?2:1))<0)siaga=15,o.info('Peringatan: badai besar datang. Cari api unggun dan turun dari perahu');

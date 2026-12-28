@@ -72,11 +72,14 @@ export function pasangKebun(o:{S:()=>{stamina:number,haus:number},siap:(k:string
  // mancing otomatis: lempar, tunggu, tarik, ulangi
  const BATAS=40;let auto=false,jedaAuto=0;const sesi={n:0,koin:0,lepas:0,akhir:[] as string[]};
  const papan=el('catatmancing');papan.style.cssText='position:fixed;right:200px;top:100px;width:230px;display:none;padding:6px 10px;background:#08202ae6;border:1px solid #c99752;border-radius:10px;font-size:11px;line-height:1.4;white-space:pre-line;pointer-events:none';
- const tulis=()=>{papan.textContent=`Mancing otomatis: ${sesi.n} tangkapan · ${sesi.koin} koin${sesi.lepas?` · ${sesi.lepas} dilepas`:''}\n${sesi.akhir.join('\n')}`};
- const hentiAuto=(sebab:string)=>{if(!auto)return;auto=false;henti();o.info(`Mancing otomatis berhenti: ${sebab}. ${sesi.n} tangkapan, senilai ${sesi.koin} koin`)};
+ const isiPapan=document.createElement('span');papan.append(isiPapan);
+ let papanSampai=0;const tutupPapan=()=>{papanSampai=0;papan.style.display='none'};
+ const tombolTutup=document.createElement('button');tombolTutup.textContent='✕';tombolTutup.title='Tutup';tombolTutup.style.cssText='position:absolute;right:4px;top:4px;width:24px;height:24px;min-height:24px;padding:0;pointer-events:auto;border-radius:6px';tombolTutup.onclick=tutupPapan;papan.append(tombolTutup);
+ const tulis=()=>{isiPapan.textContent=`Mancing otomatis: ${sesi.n} tangkapan · ${sesi.koin} koin${sesi.lepas?` · ${sesi.lepas} dilepas`:''}\n${sesi.akhir.join('\n')}`};
+ const hentiAuto=(sebab:string)=>{if(!auto)return;auto=false;henti();papanSampai=jam+6;o.info(`Mancing otomatis berhenti: ${sebab}. ${sesi.n} tangkapan, senilai ${sesi.koin} koin`)};
  const isiTas=()=>Object.entries(o.isi()).reduce((a,[k,n])=>a+(IKAN[k]||KUNCI_IKAN.has(k)?n:0),0);
  const catatHasil=(teks:string,k:string)=>{if(!auto)return;if(k){sesi.n++;sesi.koin+=BARANG_IKAN.find(x=>x.kunci===k)?.jual??({nila:6,lele:8,mas:14,gurame:20} as Record<string,number>)[k]??0}else sesi.lepas++;sesi.akhir=[teks.split(' · ').slice(0,2).join(' · '),...sesi.akhir].slice(0,3);tulis()};
- const tbAuto=tom('Mancing Otomatis',()=>{if(auto)return hentiAuto('tombol berhenti');if(!o.siap('pancing'))return;if(!titikAir())return o.info('Hadapkan ke air dulu');auto=true;jedaAuto=0;Object.assign(sesi,{n:0,koin:0,lepas:0,akhir:[]});tulis()},jl);
+ const tbAuto=tom('Mancing Otomatis',()=>{if(auto)return hentiAuto('tombol berhenti');if(!o.siap('pancing'))return;if(!titikAir())return o.info('Hadapkan ke air dulu');auto=true;jedaAuto=0;papanSampai=0;Object.assign(sesi,{n:0,koin:0,lepas:0,akhir:[]});tulis()},jl);
  const jalanAuto=(dt:number)=>{const S=o.S();
   if(o.pegang()!=='pancing')return hentiAuto('joran disimpan');if(S.stamina<15)return hentiAuto('stamina habis');if(S.haus<20)return hentiAuto('kamu kehausan');if(isiTas()>=BATAS)return hentiAuto(`tas penuh (${BATAS} hasil tangkapan)`);
   if(pancing){if(pancing.fase===1)pancing.tarik+=65*dt}else if((jedaAuto-=dt)<=0){if(!titikAir())return hentiAuto('tidak ada air di depanmu');jedaAuto=1.2;lempar.click()}};
@@ -103,7 +106,7 @@ export function pasangKebun(o:{S:()=>{stamina:number,haus:number},siap:(k:string
    g.add(buah);o.scene.add(g);return{x,z,siap:0,buah}})}
  const jr=pasangJoran(o.scene,(o as any).cam,pelampung);
  return{uji:{aksi:()=>aksi?.(),label:()=>ak.textContent,benih:(k:string)=>benih=k,buka,data:o.data},
-  muat(){auto=false;papan.style.display='none';henti();masak=null;panel.style.display='none';jenisPanel='';rupa.forEach(v=>v[1].removeFromParent());rupa.clear()},
+  muat(){auto=false;papanSampai=0;papan.style.display='none';henti();masak=null;panel.style.display='none';jenisPanel='';rupa.forEach(v=>v[1].removeFromParent());rupa.clear()},
   tick(dt:number,main:boolean){jam+=dt;if(main&&!pohon)tanamPisang();pohon?.forEach(p=>{if(main)p.siap-=dt;p.buah.visible=p.siap<=0});
    sirip.forEach(f=>f.visible=false);renang(Math.min(dt,.05),o.pos());if(main){
     for(const p of o.data()){const kaca=o.rumahKaca(p[1],p[2]);if(p[4]>0){p[4]-=dt*(kaca?.35:1);if(p[0])p[3]=Math.min(1,p[3]+dt/TANAMAN[p[0]][3]*(kaca?1.6:1))}}
@@ -115,7 +118,7 @@ export function pasangKebun(o:{S:()=>{stamina:number,haus:number},siap:(k:string
         else{const h=tangkap(z,'p');if(h.kunci)o.ubah(h.kunci,1);else dispatchEvent(new Event('fs-lepas'));o.info(h.teks);catatHasil(h.teks,h.kunci)}
         henti();jr.dapat();simpan()}
       else if(f.tarik<=0||f.w<=0){o.info('Ikan lepas');henti()}}}}
-   if(auto&&main)jalanAuto(dt);if(pancing&&o.pegang()!=='pancing')henti();papan.style.display=main&&(auto||sesi.n>0&&o.pegang()==='pancing')?'block':'none';
+   if(auto&&main)jalanAuto(dt);if(pancing&&o.pegang()!=='pancing')henti();papan.style.display=main&&(auto||jam<papanSampai)?'block':'none';
    jl.style.display=main&&(pancing||o.pegang()==='pancing'||isi('pancing'))&&titikAir()?'flex':'none';
    const tl=pancing?'Batal':'Lempar Pancing',tt=pancing?.fase===1?`Tarik ${Math.round(pancing.tarik)}%`:'Tarik';const ta=auto?'Berhenti Otomatis':'Mancing Otomatis';if(tbAuto.textContent!==ta)tbAuto.textContent=ta;if(lempar.textContent!==tl)lempar.textContent=tl;if(tarik.textContent!==tt)tarik.textContent=tt;tarik.disabled=pancing?.fase!==1;
    jr.tick(dt,pancing?pancing.fase:null);cipratan.visible=pancing?.fase===1;if(cipratan.visible){cipratan.position.copy(pelampung.position).setY(.12);cipratan.scale.setScalar(1+(jam*2%1)*2);cipratan.material.opacity=1-jam*2%1}
