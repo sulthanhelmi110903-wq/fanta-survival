@@ -1,3 +1,4 @@
+import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import * as THREE from 'three';
 export const R=90;
 const hash=(x:number,z:number)=>{const s=Math.sin(x*127.1+z*311.7)*43758.5453;return s-Math.floor(s)};
@@ -29,7 +30,7 @@ export function buatDunia(scene:THREE.Scene){
   const tanah=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,map:tex,normalMap:nor,roughnessMap:tex,roughness:1}));
   tanah.receiveShadow=true;
   (tanah.material as THREE.Material).onBeforeCompile=s=>{s.uniforms.uT=uT;s.vertexShader='varying vec3 vW;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;');
-   s.fragmentShader='uniform float uT;varying vec3 vW;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat k=abs(sin(vW.x*2.+sin(vW.z*1.7+uT))*sin(vW.z*2.+sin(vW.x*1.3-uT)));totalEmissiveRadiance+=vec3(.12,.18,.16)*pow(1.-k,6.)*step(vW.y,0.)*smoothstep(-2.,0.,vW.y)+vec3(.5)*smoothstep(.28,.05,abs(vW.y-.12+sin(uT*1.3+vW.x*.4+vW.z*.3)*.07))*.35;')};scene.add(tanah);
+   s.fragmentShader='uniform float uT;varying vec3 vW;float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+1.),f.x),f.y);}\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat dk=1./(1.+length(vViewPosition)*.08);float bc=ns(vW.xz*.7)*.6+ns(vW.xz*3.1)*.4;float bt=ns(vW.xz*14.);diffuseColor.rgb*=1.+(bc-.5)*.35+(bt-.5)*.45*dk;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.5,smoothstep(.72,.85,ns(vW.xz*6.+7.))*dk);').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\nfloat k=abs(sin(vW.x*2.+sin(vW.z*1.7+uT))*sin(vW.z*2.+sin(vW.x*1.3-uT)));totalEmissiveRadiance+=vec3(.12,.18,.16)*pow(1.-k,6.)*step(vW.y,0.)*smoothstep(-2.,0.,vW.y)+vec3(.5)*smoothstep(.28,.05,abs(vW.y-.12+sin(uT*1.3+vW.x*.4+vW.z*.3)*.07))*.35;')};scene.add(tanah);
     const airMat=new THREE.MeshStandardMaterial({color:'#127d8c',roughness:.12,metalness:.15,transparent:true,opacity:.78});
   // peta kedalaman laut dari tinggi terrain: dangkal toska, dalam biru pekat, busa di tepi
   const W=256,H=384,kd=new Uint8Array(W*H*4);
@@ -76,7 +77,7 @@ normal=normalize(normal+mat3(viewMatrix)*vec3(r.x,0.,r.y)*.07*redam);`);
    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
   const kayuT=serat('#8a6743',['#4a341f','#a58258','#6b4c2e'],true),daunT=serat('#4a8a32',['#2f6420','#7bab45','#3d7a28'],false),batuT=serat('#918c81',['#6f6a62','#b4afa2','#7d8268'],false);
   const rim=(m:THREE.MeshStandardMaterial,w:string,k:number)=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(${w})*pow(1.-abs(dot(normal,normalize(vViewPosition))),3.)*${k.toFixed(2)};`)};return m};
-  const mBatang=new THREE.MeshStandardMaterial({map:kayuT,normalMap:peta(kayuT,2),roughnessMap:kayuT,roughness:1}),mDaun=rim(new THREE.MeshStandardMaterial({map:daunT,normalMap:peta(daunT,1.4),side:THREE.DoubleSide,roughness:.8}),'1.,.72,.35',.16);
+  const mBatang=new THREE.MeshStandardMaterial({color:'#8d7458',map:kayuT,normalMap:peta(kayuT,2),roughnessMap:kayuT,roughness:1}),mDaun=rim(new THREE.MeshStandardMaterial({map:daunT,normalMap:peta(daunT,1.4),side:THREE.DoubleSide,roughness:.8}),'1.,.72,.35',.16);
   const pohon=(g:THREE.BufferGeometry,m:THREE.Material)=>sebar(g,m,90,1.4,7,o=>{const s=o.scale.x;o.rotation.x=(hash(o.position.x,1)-.5)*.2;o.rotation.z=(hash(o.position.z,2)-.5)*.2;o.scale.y=s*(.75+hash(s,4)*.55)});
   const palem=[pohon(batang,mBatang),...pelepah.map(g=>pohon(g,mDaun))];
   const batu=new THREE.IcosahedronGeometry(1,3),rp=batu.attributes.position,v=new THREE.Vector3();
@@ -92,10 +93,17 @@ normal=normalize(normal+mat3(viewMatrix)*vec3(r.x,0.,r.y)*.07*redam);`);
   angin(mDaun,.035);const rumput=sebar(helai,angin(mRumput,.16),9000,1.4,9,()=>{},false);
   for(const [c,s] of [['#f2d14a',11],['#e86a8a',13],['#f4efe0',17]] as const)sebar(new THREE.IcosahedronGeometry(.07,0).translate(0,.25,0),new THREE.MeshStandardMaterial({color:c}),50+s,1.4,6,()=>{},false);
   sebar(new THREE.IcosahedronGeometry(.45,1).scale(1,.65,1).translate(0,.2,0),new THREE.MeshStandardMaterial({color:'#3d6b2c',flatShading:true,map:tex}),90,1.5,9,()=>{});
-  const tajuk=new THREE.IcosahedronGeometry(1.9,2),tp=tajuk.attributes.position;
-  for(let i=0;i<tp.count;i++){v.fromBufferAttribute(tp,i);v.multiplyScalar(.82+noise(v.x*1.6,v.z*1.6+v.y)*.4);tp.setXYZ(i,v.x,v.y*.82,v.z)}
-  tajuk.computeVertexNormals();tajuk.translate(0,5.6,0);
-  const mTajuk=rim(new THREE.MeshStandardMaterial({map:daunT,normalMap:peta(daunT,1.8),roughness:.9}),'1.,.7,.35',.13);angin(mTajuk,.02);
+  // tajuk: 130 kartu daun beralpha, normal mengarah keluar agar cahaya lembut
+  const cd=document.createElement('canvas');cd.width=cd.height=128;const gd=cd.getContext('2d')!;
+  for(let i=0;i<46;i++){const x=20+hash(i,41)*88,y=20+hash(i,43)*88,a=hash(i,47)*6.28;gd.fillStyle=['#2f6a24','#43832e','#5c9a37','#79ad45'][i%4];gd.beginPath();gd.ellipse(x,y,15,6,a,0,6.29);gd.fill();
+    gd.strokeStyle='#a9c96a';gd.lineWidth=1;gd.beginPath();gd.moveTo(x-Math.cos(a)*13,y-Math.sin(a)*13);gd.lineTo(x+Math.cos(a)*13,y+Math.sin(a)*13);gd.stroke()}
+  const tDaun=new THREE.CanvasTexture(cd);tDaun.colorSpace=THREE.SRGBColorSpace;
+  const kartu:THREE.BufferGeometry[]=[];
+  for(let i=0;i<130;i++){const a=hash(i,51)*6.28,u=hash(i,53)*2-1,r=1.1+hash(i,57)*1.1,q=Math.sqrt(1-u*u),n=new THREE.Vector3(Math.cos(a)*q,u,Math.sin(a)*q);
+    const k=new THREE.PlaneGeometry(1.15,1.15).rotateX(hash(i,59)*3-1.5).rotateY(hash(i,61)*6.28).translate(n.x*r,n.y*r*.7+5.7,n.z*r),nk=k.attributes.normal;
+    for(let j=0;j<nk.count;j++)nk.setXYZ(j,n.x,n.y*.6+.4,n.z);kartu.push(k)}
+  const tajuk=mergeGeometries(kartu)!;
+  const mTajuk=new THREE.MeshStandardMaterial({map:tDaun,alphaTest:.45,side:THREE.DoubleSide,roughness:.85,emissive:'#16260c'});angin(mTajuk,.02);
   const hutanT=sebar(new THREE.CylinderGeometry(.22,.42,5.4,9).translate(0,2.7,0),mBatang,70,2.2,10,o=>{o.scale.multiplyScalar(1.1)});
   const hutanD=sebar(tajuk,mTajuk,70,2.2,10,o=>{o.scale.multiplyScalar(1.1)});warnai(hutanD);
   // bayangan kontak (AO) di pangkal pohon hutan, mengikuti kemiringan tanah
@@ -106,4 +114,5 @@ normal=normalize(normal+mat3(viewMatrix)*vec3(r.x,0.,r.y)*.07*redam);`);
   for(let i=0;i<hutanT.count;i++){hutanT.getMatrixAt(i,mAO);v.setFromMatrixPosition(mAO);const {x,z}=v;
     d.position.set(x,tinggi(x,z)+.06,z);d.quaternion.setFromUnitVectors(atas,new THREE.Vector3(tinggi(x-.6,z)-tinggi(x+.6,z),1.2,tinggi(x,z-.6)-tinggi(x,z+.6)).normalize());d.scale.setScalar(1);d.updateMatrix();ao.setMatrixAt(i,d.matrix)}
   scene.add(ao);
+  sebar(new THREE.DodecahedronGeometry(.09,0).scale(1,.5,1.3),new THREE.MeshStandardMaterial({color:'#948a78',roughness:.95}),2500,.6,9,()=>{},false);
   return{geo,uT,palem,rumput,batu:batuIM,tex,nor}}

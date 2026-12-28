@@ -1,5 +1,6 @@
 import {sfx} from './sfx';
 import * as THREE from 'three';
+import {mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {clone as klonTulang} from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -75,7 +76,7 @@ export function pasangHewan(o:{S:()=>{air:number},sumur:()=>boolean,siap:(k:stri
    daftar.forEach((m:any)=>m.parent?.remove(m));scene.add(gabung)}
   return scene}
  const muatGLB=new Map<string,Promise<any>>(),pemuatan=new GLTFLoader();
- const ambilGLB=(n:string)=>{if(!muatGLB.has(n))muatGLB.set(n,new Promise(r=>pemuatan.load(`assets/animals/${n}.glb`,g=>{bakeScene(g.scene,g.animations||[]);r(g)},undefined,e=>{console.error('GLB gagal',n,e);r(null)})));return muatGLB.get(n)!};
+ const ambilGLB=(n:string)=>{if(!muatGLB.has(n))muatGLB.set(n,new Promise(r=>pemuatan.load(`assets/animals/${n}.glb`,g=>{g.scene.traverse((o:any)=>{if(!o.isMesh)return;const b=o.geometry.clone();b.deleteAttribute('normal');o.geometry=mergeVertices(b);o.geometry.computeVertexNormals();for(const m of [o.material].flat()){m.roughness=.95;m.metalness=0;m.color.multiplyScalar(.82)}});bakeScene(g.scene,g.animations||[]);r(g)},undefined,e=>{console.error('GLB gagal',n,e);r(null)})));return muatGLB.get(n)!};
  function model(j:string){const[,w,w2,p,r,k,l,tl,ek,ciri]=J[j],m=mats[j]??=kulit(w,ciri==='wol'||ciri==='unggas'?w:w2),g=new THREE.Group(),badan=new THREE.Group(),kepala=new THREE.Group(),kaki:THREE.Group[]=[],unggas=ciri==='unggas';g.add(badan);
   const t=(ke:THREE.Object3D,geo:THREE.BufferGeometry,mt:THREE.Material,x:number,y:number,z:number,sx:number,sy:number,sz:number)=>{const s=new THREE.Mesh(geo,mt);s.position.set(x,y,z);s.scale.set(sx,sy,sz);s.castShadow=true;ke.add(s);return s};
   t(badan,bola,m,0,k+r,0,r,r,p/2);if(ciri==='wol')for(let i=0;i<22;i++)t(badan,bola,m,Math.cos(i*2.4)*r*.75,k+r+Math.sin(i*2.4)*r*.7,(i/22-.5)*p*.8,r*.4,r*.4,r*.4);
