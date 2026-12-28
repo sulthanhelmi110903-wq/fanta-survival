@@ -1,4 +1,5 @@
 import {pasangTani,awalTani,RESEP_TANI} from './tani';
+import {pasangBongkar} from './bongkar';
 import {ahli,kendara,KUNCI} from './ahli';
 import {pasangJagat,awalJagat} from './jagat';
 import {sfx,sfxUlang} from './sfx';
@@ -156,6 +157,7 @@ export function pasangSurvival(o:{fisika:RAPIER.World,cam:THREE.Camera,scene:THR
  if((import.meta as any).env.DEV)(window as any).__jg=jg.uji;
  const tn=pasangTani({...o,S:()=>S,ubah,info});
  if((import.meta as any).env.DEV)(window as any).__tn=tn.uji;
+ pasangBongkar({S:()=>S,unggun,pos:o.pos,ubah:ubahDiam,info});
  const hd=pasangHud((t:string)=>info(t));
  return{
   tunggang:()=>ft.tunggang(),
