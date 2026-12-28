@@ -129,4 +129,13 @@ normal=normalize(normal+mat3(viewMatrix)*vec3(r.x,0.,r.y)*.07*redam);`);
       d.position.set(x,y-.02,z);d.rotation.set(0,h1*6.28,0);d.scale.setScalar((.55+h2*.7)*Math.min(1,(r-j)/4));d.updateMatrix();
       dekat.setColorAt(n,c.setHSL(.2+h1*.08,.3,.62+h2*.3));dekat.setMatrixAt(n++,d.matrix)}
     dekat.count=n;dekat.instanceMatrix.needsUpdate=true;if(dekat.instanceColor)dekat.instanceColor.needsUpdate=true};
-  return{rapat,geo,uT,palem,rumput,batu:batuIM,tex,nor}}
+  // rimba tropis lebat di belakang latar menu (hanya tampil di menu, tidak menambah beban gameplay)
+  const rimbaMenu=new THREE.Group();scene.add(rimbaMenu);let jadi=false;
+  const isiRimba=(rx:number,rz:number)=>{if(jadi)return;jadi=true;
+  const letak:THREE.Vector3[]=[];for(let i=0;i<4000&&letak.length<420;i++){const j=13+hash(i,71)*40,s=(hash(i,73)-.5)*56,x=rx+(j+s)*.707,z=rz+(s-j)*.707,y=tinggi(x,z);if(y>.6&&y<10)letak.push(new THREE.Vector3(x,y,z))}
+  const tanam=(g:THREE.BufferGeometry,m:THREE.Material,list:THREE.Vector3[],atur:(i:number)=>void)=>{const im=new THREE.InstancedMesh(g,m,list.length);list.forEach((p,i)=>{d.position.copy(p);d.rotation.set(0,hash(i,75)*6.28,0);d.scale.setScalar(1);atur(i);d.updateMatrix();im.setMatrixAt(i,d.matrix)});rimbaMenu.add(im)};
+  const pohonM=letak.filter((_,i)=>i%3===0),besar=(i:number)=>d.scale.setScalar(.8+hash(i,77)*.7);
+  tanam(new THREE.CylinderGeometry(.18,.36,5.4,7).translate(0,2.7,0),mBatang,pohonM,besar);
+  tanam(mergeGeometries(kartu.slice(0,70))!,mTajuk,pohonM,besar);
+  tanam(mergeGeometries(kartu.slice(70,100))!,mTajuk,letak,i=>{d.position.y-=1.9;d.scale.set(.6+hash(i,79)*.4,.4+hash(i,81)*.35,.6+hash(i,79)*.4)})};
+  return{isiRimba,rimbaMenu,rapat,geo,uT,palem,rumput,batu:batuIM,tex,nor}}

@@ -98,6 +98,14 @@ const api=new THREE.Group();api.position.set(-3,tinggi(-3,mulaiZ-2),mulaiZ-2);sc
 for(let i=0;i<3;i++){const f=new THREE.Mesh(new THREE.ConeGeometry(.18-i*.04,.6+i*.2,7),new THREE.MeshStandardMaterial({color:'#000',emissive:['#ff4a10','#ff9a20','#ffe27a'][i],emissiveIntensity:2+i}));f.position.y=.35+i*.05;api.add(f);
   const k=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,1,6).rotateZ(Math.PI/2),kayu);k.rotation.y=i*2.1;k.position.y=.08;api.add(k)}
 const cahayaApi=new THREE.PointLight('#ff8a30',8,14);cahayaApi.position.y=.8;api.add(cahayaApi);
+// api unggun: lidah api, bara, dan asap dari sprite lembut (menggantikan kerucut polos)
+const lembut=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d')!,r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(.45,'#fff8');r.addColorStop(1,'#fff0');g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+const sprit=(n:number,warna:string,tambah:boolean)=>Array.from({length:n},(_,i)=>{const p=new THREE.Sprite(new THREE.SpriteMaterial({map:lembut,color:warna,transparent:true,depthWrite:false,blending:tambah?THREE.AdditiveBlending:THREE.NormalBlending}));p.userData.f=i/n;api.add(p);return p});
+const lidah=sprit(14,'#ff7a18',true),inti=sprit(6,'#ffd46a',true),bara=sprit(10,'#ffb040',true),asap=sprit(10,'#77726c',false);
+api.children.forEach(c=>{if((c as THREE.Mesh).geometry?.type==='ConeGeometry')c.visible=false});
+function nyala(w:number){const atur=(l:THREE.Sprite[],laju:number,tinggiN:number,lebar:number,besar:(u:number)=>number,pekat:number)=>l.forEach((p,i)=>{const u=(w*laju+p.userData.f)%1,a=i*2.4;
+  p.position.set(Math.sin(a+w*2)*lebar*(1-u*.5)+u*u*tinggiN*.12,.15+u*tinggiN,Math.cos(a*1.7+w*1.6)*lebar);p.scale.setScalar(besar(u));p.material.opacity=Math.sin(Math.PI*u)*pekat});
+  atur(lidah,1.3,.95,.16,u=>.55*(1-u*.7),.8);atur(inti,1.7,.45,.07,u=>.34*(1-u*.6),.9);atur(bara,.55,2.2,.28,()=>.045,1);atur(asap,.22,3.4,.12,u=>.3+u*1.4,.3)}
 const bp0=dunia.batu.geometry.attributes.position.array as Float32Array,q0=new THREE.Quaternion(),s0=new THREE.Vector3();
 for(let i=0;i<dunia.batu.count;i++){dunia.batu.getMatrixAt(i,m4);m4.decompose(pos,q0,s0);const h=RAPIER.ColliderDesc.convexHull(bp0.map(v=>v*s0.x));if(h)fisika.createCollider(h.setTranslation(pos.x,pos.y,pos.z).setRotation(q0))}
 const badan=fisika.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased().setTranslation(mulaiX,tinggi(mulaiX,mulaiZ)+2,mulaiZ));
@@ -147,7 +155,7 @@ function gambar(){
   if(mixer){const n=t.y<.1?'Swim':!darat&&main?'Jump':Math.hypot(jx,jy)>.1||tombol.KeyW||tombol.KeyA||tombol.KeyS||tombol.KeyD?(lari?'Run':'Walk'):'Idle';if(n!==sekarang&&aksi[n]){aksi[sekarang]?.fadeOut(.2);aksi[n].reset().fadeIn(.2).play();sekarang=n}mixer.update(d)}
   api.children.forEach((c,i)=>{if((c as THREE.Mesh).geometry?.type==='ConeGeometry')c.scale.set(1,.8+Math.sin(w*11+i)*.15+Math.random()*.15,1)});cahayaApi.intensity=7+Math.sin(w*13)*1.5+Math.random();
   if(main)$('info').textContent=`X ${t.x.toFixed(0)}, Z ${t.z.toFixed(0)} · ${t.y<.1?'Berenang':t.y<2.9?'Pantai':t.y<9?'Hutan':'Bukit'}`;
-  tickUltimate(w,d,diMenu);if(q>1||setelan.aa)komposer.render();else renderer.render(scene,cam)}
+  tickUltimate(w,d,diMenu);nyala(w);dunia.rimbaMenu.visible=diMenu;if(diMenu)dunia.isiRimba(raft.position.x,raft.position.z);if(q>1||setelan.aa)komposer.render();else renderer.render(scene,cam)}
 let total=0,selesai=0;const muat=async(p:string)=>{total++;try{return await new GLTFLoader().loadAsync('/assets/'+p+'.glb')}catch{console.warn('GLB belum ada:',p);return null}finally{selesai++}};
 if((import.meta as any).env.DEV)(window as any).__laut={laut,tumpang};
 if((import.meta as any).env.DEV)(window as any).__tp=(x:number,y:number,z:number)=>{badan.setTranslation({x,y,z},true);badan.setNextKinematicTranslation({x,y,z});vy=0};

@@ -28,7 +28,7 @@ jobs:
         run: gradle assembleRelease --stacktrace
       - run: |
           mkdir -p dist-apk
-          cp android/app/build/outputs/apk/release/app-release.apk dist-apk/FANTA-SURVIVAL-v2.4.0.apk
+          cp android/app/build/outputs/apk/release/app-release.apk dist-apk/FANTA-SURVIVAL-v2.5.0.apk
           ls -lh dist-apk
       - uses: actions/upload-artifact@v4
-        with: { name: FANTA-SURVIVAL-v2.4.0, path: dist-apk/FANTA-SURVIVAL-v2.4.0.apk }
+        with: { name: FANTA-SURVIVAL-v2.5.0, path: dist-apk/FANTA-SURVIVAL-v2.5.0.apk }
