@@ -2,7 +2,7 @@ import {pasangAset} from './aset';
 import {mulaiRehat,tickRehat} from './rehat';
 import * as THREE from 'three';
 import RAPIER from '@dimforge/rapier3d-compat';
-import {tumpang} from './tumpang';
+import {tumpang,laut,gelombang} from './tumpang';
 export function pasangPantai(o:any){ // scene,fisika,tinggi,pos,yaw,S,info,raft,toko
  const g=new THREE.Group();o.scene.add(g);
  const c=document.createElement('canvas');c.width=c.height=64;const k=c.getContext('2d')!;k.fillStyle='#8c6239';k.fillRect(0,0,64,64);for(let i=0;i<90;i++){k.fillStyle=i%2?'#0002':'#fff1';k.fillRect(0,Math.random()*64,64,1)}
@@ -40,7 +40,12 @@ export function pasangPantai(o:any){ // scene,fisika,tinggi,pos,yaw,S,info,raft,
  const kotak=document.createElement('div');kotak.id='kapal';document.getElementById('hud')!.append(kotak);
  const tbl=(f:()=>void)=>{const e=document.createElement('button');e.onclick=f;kotak.append(e);return e};
  let jongkok=false;const px=dx+2.8,pz=z0+13;
- const naik=tbl(()=>{if(tumpang.p){o.pindah(tumpang.darat);tumpang.p=tumpang.darat=null}else{tumpang.darat={x:dx,y:dy+1.2,z:pz};jongkok=false;tumpang.p={x:px,y:1.1,z:pz};o.info('Kamu naik ke perahu')}});
+ laut.dermaga=z0;
+ const rumah={x:px,z:pz,h:0,v:0},kp={...rumah};
+ const titikTurun=()=>{if(Math.abs(kp.x-dx)<5&&kp.z>z0-1&&kp.z<z0+18)return{x:dx,y:dy+1.2,z:THREE.MathUtils.clamp(kp.z,z0,z0+15)};
+  for(let r=2;r<=5;r++)for(let i=0;i<16;i++){const x=kp.x+Math.cos(i*.393)*r,z=kp.z+Math.sin(i*.393)*r,y=o.tinggi(x,z);if(y>.2)return{x,y:y+1.2,z}}return null};
+ const naik=tbl(()=>{if(tumpang.p){const t=titikTurun();if(!t)return o.info('Dekati dermaga atau pantai untuk turun');o.pindah(t);tumpang.p=tumpang.darat=null;laut.kapal=null;kp.v=0}
+  else{tumpang.darat={x:dx,y:dy+1.2,z:pz};jongkok=false;kp.v=0;laut.kapal=kp;tumpang.p={x:kp.x,y:1.15,z:kp.z};o.info('Joystick: maju, mundur, belok')}});
  const posisi=tbl(()=>jongkok=!jongkok);
  const api=new THREE.PointLight('#ffac55',2,6);api.position.set(0,1.5,-.8);tenda.add(api);
  let duduk:any=null;const b=document.createElement('button');b.id='duduk';document.getElementById('hud')!.append(b);
@@ -54,9 +59,12 @@ export function pasangPantai(o:any){ // scene,fisika,tinggi,pos,yaw,S,info,raft,
   x.save();x.translate(q.x/1.8+100,(q.z+62)/1.8+100);x.rotate(-o.yaw());x.fillStyle='#fff';x.strokeStyle='#d8461f';x.lineWidth=2.5;x.beginPath();x.moveTo(0,-9);x.lineTo(6,7);x.lineTo(0,3);x.lineTo(-6,7);x.closePath();x.stroke();x.fill();x.restore();
   x.font='700 15px "Barlow Semi Condensed",sans-serif';x.textAlign='center';x.fillStyle='#ffd58a';for(const [h,a,b2] of [['U',100,15],['S',100,195],['B',10,105],['T',190,105]] as const)x.fillText(h,a,b2);x.textAlign='left'}
  return{tenda:{x:tx,z:tz},gambar,
-  tick(dt:number){const q=o.pos(),S=o.S();perahu.position.y=.12+Math.sin(performance.now()/900)*.06;perahu.rotation.z=Math.sin(performance.now()/1300)*.035;
+  tick(dt:number){const q=o.pos(),S=o.S();if(laut.ulang||(!tumpang.p&&laut.kapal)){Object.assign(kp,rumah);laut.kapal=null;laut.ulang=false}
+   const sx=Math.sin(kp.h),cz=Math.cos(kp.h),g0=gelombang(kp.x,kp.z);
+   perahu.position.set(kp.x,g0*.8+.08,kp.z);perahu.rotation.order='YXZ';
+   perahu.rotation.set((gelombang(kp.x-sx*2,kp.z-cz*2)-gelombang(kp.x+sx*2,kp.z+cz*2))*.2,kp.h,(gelombang(kp.x+cz,kp.z-sx)-gelombang(kp.x-cz,kp.z+sx))*.25);
    tickRehat(dt);if(duduk&&Math.hypot(q.x-duduk.x,q.z-duduk.z)>.4)duduk=null;if(duduk)S.stamina=Math.min(100,S.stamina+18*dt);
-   if(tumpang.p)tumpang.p.y=perahu.position.y+(jongkok?.65:1.15);
-   const dekatP=!!tumpang.p||Math.hypot(q.x-px,q.z-pz)<4;naik.style.display=dekatP?'block':'none';posisi.style.display=tumpang.p?'block':'none';
+   if(tumpang.p)tumpang.p.y=perahu.position.y+(jongkok?.7:1.15);
+   const dekatP=!!tumpang.p||Math.hypot(q.x-kp.x,q.z-kp.z)<4.5;naik.style.display=dekatP?'block':'none';posisi.style.display=tumpang.p?'block':'none';
    const t1=tumpang.p?'Turun':'Naik Perahu',t2=jongkok?'Bangun':'Duduk';if(naik.textContent!==t1)naik.textContent=t1;if(posisi.textContent!==t2)posisi.textContent=t2;if(tumpang.p&&jongkok)S.stamina=Math.min(100,S.stamina+12*dt);
    b.style.display=Math.hypot(q.x-tx,q.z-tz)<2.6?'block':'none';if(tumpang.p)b.style.display='none';if(b.textContent!=='Duduk')b.textContent='Duduk';gambar(mini)}}}

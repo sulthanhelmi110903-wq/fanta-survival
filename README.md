@@ -95,3 +95,6 @@ NPC Bang Raga/Bu Sari AnimationMixer klip asli Walk/Wave-Clapping/Interact/Idle 
 
 ## v2.0.0 Ultimate Visual Overhaul
 Menu LANJUTKAN/GAME BARU/MUAT GAME/MODE BERTAHAN/CARA BERMAIN/PENGATURAN/KREDIT/KELUAR (Indonesia full), kamera menu sinematik perlahan + survivor terlihat dekat raft, terrain lereng/batu/pasir basah, busa pantai, pohon hutan instanced, daun jatuh, jejak kaki, percikan air, kilat kerusakan, FXAA + kualitas tekstur di Pengaturan, environment lighting per tier, vignette sinematik. Panel bawah manual tanpa angka, landscape, POV dipertahankan.
+
+## v2.1.0 Ultimate tahap 1 + fix perahu
+Air kedalaman/busa tepi, bayangan kontak pohon, bintang malam, perahu tegak kemudi joystick maju/mundur/belok (tabrakan dangkal/dermaga, turun dekat dermaga/pantai).

@@ -2,7 +2,7 @@ import {ahli,kendara} from './ahli';
 import {hitung,pasangAset} from './aset';
 import {pasangSfx,sfxUlang} from './sfx';
 import {mutuTekstur} from './tekstur';
-import {tumpang} from './tumpang';
+import {tumpang,laut,gelombang} from './tumpang';
 import '@fontsource/barlow-semi-condensed/500.css';
 import '@fontsource/barlow-semi-condensed/700.css';
 import * as THREE from 'three';
@@ -106,6 +106,15 @@ const kc=fisika.createCharacterController(.03);kc.enableAutostep(.4,.2,true);kc.
 let vy=0,fase=0,main=false,darat=false,akum=0;const jam=new THREE.Clock(),dt=1/60;
 function langkah(){
   let x=jx+(tombol.KeyD?1:0)-(tombol.KeyA?1:0),z=jy+(tombol.KeyS?1:0)-(tombol.KeyW?1:0);const n=Math.max(1,Math.hypot(x,z));x/=n;z/=n;
+  const k=laut.kapal;
+  if(tumpang.p&&k){
+    const h=k.h-x*1.1*dt;k.v+=(-z*(z<0?4.5:2)*(1+.2*ahli.layar)-k.v)*Math.min(1,dt*1.5);
+    const nx=THREE.MathUtils.clamp(k.x+Math.sin(h)*k.v*dt,-105,105),nz=THREE.MathUtils.clamp(k.z+Math.cos(h)*k.v*dt,-230,105);
+    // dangkal = titik tertinggi dasar di buritan, tengah, haluan; boleh bergerak bila cukup dalam atau tidak makin dangkal
+    const dangkal=(a:number,b:number,c:number)=>Math.max(...[-2.2,0,2.2].map(s=>tinggi(a+Math.sin(c)*s,b+Math.cos(c)*s)));
+    const d1=dangkal(nx,nz,h),kena=[-2.2,0,2.2].some(s=>Math.abs(nx+Math.sin(h)*s-12)<2.1&&nz+Math.cos(h)*s>laut.dermaga-1&&nz+Math.cos(h)*s<laut.dermaga+16);
+    if((d1<-.35||d1<=dangkal(k.x,k.z,k.h))&&!kena){yaw+=h-k.h;k.h=h;k.x=nx;k.z=nz}else k.v=0;
+    tumpang.p.x=k.x;tumpang.p.z=k.z;}
   if(tumpang.p){badan.setNextKinematicTranslation(tumpang.p);fisika.step();vy=0;lompat=false;return}
   const t=badan.translation(),renang=t.y<.1;
   const v=(renang?2.5*(1+.2*ahli.layar):kendara.aktif?6.5:surv.tunggang()?(bolehLari?12:8):bolehLari?7:3.8),dx=(x*Math.cos(yaw)+z*Math.sin(yaw))*v,dz=(z*Math.cos(yaw)-x*Math.sin(yaw))*v;
@@ -127,7 +136,7 @@ function gambar(){
   bolehLari=surv.tick(d,main&&!ditahan,diMenu,(lari||!!tombol.ShiftLeft)&&(!!jx||!!jy||!!tombol.KeyW||!!tombol.KeyA||!!tombol.KeyS||!!tombol.KeyD));
   su.rayleigh.value=diMenu?3.2:1.4;su.turbidity.value=diMenu?8:2.5;if(diMenu){surya.color.set('#ff9a52');(scene.fog as THREE.FogExp2).color.set('#d9967a')}
   if(main&&!ditahan){akum+=d;while(akum>=dt){langkah();akum-=dt}}
-  const t=badan.translation();orang.position.set(t.x,t.y,t.z);orang.visible=diMenu;if(diMenu){orang.position.set(raft.position.x-2.4,tinggi(raft.position.x-2.4,raft.position.z+1)+.95,raft.position.z+1);orang.rotation.y=2.6}dunia.uT.value=w;gumpalan(w,[0,6,11,16][q]);
+  const t=badan.translation();orang.position.set(t.x,t.y,t.z);orang.visible=diMenu;if(diMenu){orang.position.set(raft.position.x-2.4,tinggi(raft.position.x-2.4,raft.position.z+1)+.95,raft.position.z+1);orang.rotation.y=2.6}dunia.uT.value=w;laut.waktu=w;gumpalan(w,[0,6,11,16][q]);
   const kepala=new THREE.Vector3(t.x,t.y+(surv.tunggang()?1.9:kendara.aktif?1.15:.75)+Math.sin(w*1.7)*.012+Math.abs(Math.sin(fase))*.05,t.z);
   const lihat=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(pitch,yaw,0,'YXZ'));
   if(diMenu){const r=raft.position;cam.position.set(r.x+7.5+Math.sin(w*.05)*2.2,r.y+2.6+Math.sin(w*.07)*.4,r.z+5+Math.cos(w*.05)*2.2);cam.lookAt(r.x-2.2,r.y+1.3,r.z+1.6)}else{cam.position.copy(kepala);cam.lookAt(kepala.add(lihat))}
@@ -140,6 +149,7 @@ function gambar(){
   if(main)$('info').textContent=`X ${t.x.toFixed(0)}, Z ${t.z.toFixed(0)} · ${t.y<.1?'Berenang':t.y<2.9?'Pantai':t.y<9?'Hutan':'Bukit'}`;
   tickUltimate(w,d,diMenu);if(q>1||setelan.aa)komposer.render();else renderer.render(scene,cam)}
 let total=0,selesai=0;const muat=async(p:string)=>{total++;try{return await new GLTFLoader().loadAsync('/assets/'+p+'.glb')}catch{console.warn('GLB belum ada:',p);return null}finally{selesai++}};
+if((import.meta as any).env.DEV)(window as any).__laut={laut,tumpang};
 if((import.meta as any).env.DEV)(window as any).__tp=(x:number,y:number,z:number)=>{badan.setTranslation({x,y,z},true);badan.setNextKinematicTranslation({x,y,z});vy=0};
 const bayang=(o:THREE.Object3D)=>o.traverse(c=>{c.castShadow=c.receiveShadow=true});
 muat('characters/pemain').then(g=>{if(!g)return;orang.children.forEach(c=>c.visible=false);g.scene.position.y=-.9;bayang(g.scene);orang.add(g.scene);mixer=new THREE.AnimationMixer(g.scene);for(const c of g.animations)aksi[c.name]=mixer.clipAction(c)});
@@ -157,7 +167,7 @@ const surv=pasangSurvival({fisika,cam,scene,orang,palem:dunia.palem[0],batu:duni
   jeda:j=>{main=!j;jx=jy=0},hidup:()=>{const p={x:mulaiX,y:tinggi(mulaiX,mulaiZ)+2,z:mulaiZ};badan.setTranslation(p,true);badan.setNextKinematicTranslation(p);vy=0},suara:()=>bunyi('pasir',.25)});
 pasangUI({
   tahan:t=>{ditahan=t;jx=jy=0;idJoy=idLihat=-1;lompat=false;$('knob').style.transform='';if(t)ac?.suspend();else if(main||diMenu)ac?.resume()},kemajuan:()=>(selesai+hitung.selesai)/(total+hitung.total),aset:()=>`${selesai+hitung.selesai}/${total+hitung.total} aset`,
-  mulai:v=>{tumpang.p=tumpang.darat=null;const p=v?.pos.length?v.pos:[mulaiX,tinggi(mulaiX,mulaiZ)+2,mulaiZ];badan.setTranslation({x:p[0],y:p[1],z:p[2]},true);badan.setNextKinematicTranslation({x:p[0],y:p[1],z:p[2]});yaw=v?.yaw??0;vy=0;surv.muat(v?.ekstra);if(v?.pos.length&&p[1]<tinggi(p[0],p[2])+.5){badan.setTranslation({x:p[0],y:tinggi(p[0],p[2])+1.2,z:p[2]},true);badan.setNextKinematicTranslation({x:p[0],y:tinggi(p[0],p[2])+1.2,z:p[2]})}diMenu=false;main=true;$('hud').style.display='block';if(!ac)audio();else ac.resume()},
+  mulai:v=>{tumpang.p=tumpang.darat=null;laut.ulang=true;const p=v?.pos.length?v.pos:[mulaiX,tinggi(mulaiX,mulaiZ)+2,mulaiZ];badan.setTranslation({x:p[0],y:p[1],z:p[2]},true);badan.setNextKinematicTranslation({x:p[0],y:p[1],z:p[2]});yaw=v?.yaw??0;vy=0;surv.muat(v?.ekstra);if(v?.pos.length&&p[1]<tinggi(p[0],p[2])+.5){badan.setTranslation({x:p[0],y:tinggi(p[0],p[2])+1.2,z:p[2]},true);badan.setNextKinematicTranslation({x:p[0],y:tinggi(p[0],p[2])+1.2,z:p[2]})}diMenu=false;main=true;$('hud').style.display='block';if(!ac)audio();else ac.resume()},
   jeda:j=>{main=!j;jx=jy=0;for(const k in tombol)tombol[k]=false;if(j)ac?.suspend();else ac?.resume()},
   menu:()=>{main=false;diMenu=true;$('hud').style.display='none';ac?.suspend()},
   potret:()=>{const t=tumpang.darat??badan.translation();renderer.render(scene,cam);const c=document.createElement('canvas');c.width=160;c.height=90;c.getContext('2d')!.drawImage(renderer.domElement,0,0,160,90);return{ekstra:surv.data(),pos:[t.x,t.y,t.z],yaw,foto:c.toDataURL('image/jpeg',.6)}},
