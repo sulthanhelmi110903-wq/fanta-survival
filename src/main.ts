@@ -1,3 +1,4 @@
+import {ahli,kendara} from './ahli';
 import {hitung,pasangAset} from './aset';
 import {pasangSfx,sfxUlang} from './sfx';
 import {mutuTekstur} from './tekstur';
@@ -104,7 +105,7 @@ function langkah(){
   let x=jx+(tombol.KeyD?1:0)-(tombol.KeyA?1:0),z=jy+(tombol.KeyS?1:0)-(tombol.KeyW?1:0);const n=Math.max(1,Math.hypot(x,z));x/=n;z/=n;
   if(tumpang.p){badan.setNextKinematicTranslation(tumpang.p);fisika.step();vy=0;lompat=false;return}
   const t=badan.translation(),renang=t.y<.1;
-  const v=(renang?2.5:surv.tunggang()?(bolehLari?12:8):bolehLari?7:3.8),dx=(x*Math.cos(yaw)+z*Math.sin(yaw))*v,dz=(z*Math.cos(yaw)-x*Math.sin(yaw))*v;
+  const v=(renang?2.5*(1+.2*ahli.layar):kendara.aktif?6.5:surv.tunggang()?(bolehLari?12:8):bolehLari?7:3.8),dx=(x*Math.cos(yaw)+z*Math.sin(yaw))*v,dz=(z*Math.cos(yaw)-x*Math.sin(yaw))*v;
   if(renang){vy+=((-.1-t.y)*8-vy*4)*dt;if(lompat)vy=3}else{vy-=14*dt;if(darat)vy=lompat?5.5:Math.max(vy,-1)}
   lompat=false;
   if(vy>0)kc.disableSnapToGround();else kc.enableSnapToGround(.3);
@@ -124,7 +125,7 @@ function gambar(){
   su.rayleigh.value=diMenu?3.2:1.4;su.turbidity.value=diMenu?8:2.5;if(diMenu){surya.color.set('#ff9a52');(scene.fog as THREE.FogExp2).color.set('#d9967a')}
   if(main&&!ditahan){akum+=d;while(akum>=dt){langkah();akum-=dt}}
   const t=badan.translation();orang.position.set(t.x,t.y,t.z);orang.visible=false;dunia.uT.value=w;gumpalan(w,[0,6,11,16][q]);
-  const kepala=new THREE.Vector3(t.x,t.y+(surv.tunggang()?1.9:.75)+Math.sin(w*1.7)*.012+Math.abs(Math.sin(fase))*.05,t.z);
+  const kepala=new THREE.Vector3(t.x,t.y+(surv.tunggang()?1.9:kendara.aktif?1.15:.75)+Math.sin(w*1.7)*.012+Math.abs(Math.sin(fase))*.05,t.z);
   const lihat=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(pitch,yaw,0,'YXZ'));
   if(diMenu){const r=raft.position;cam.position.set(r.x+6.5+Math.sin(w*.09)*1.2,r.y+2.4+Math.sin(w*.13)*.25,r.z+4+Math.cos(w*.09)*1.2);cam.lookAt(r.x-2,r.y+1.2,r.z+2.2)}else{cam.position.copy(kepala);cam.lookAt(kepala.add(lihat))}
   lengan.visible=!diMenu;lengan.position.y=-.32+Math.abs(Math.sin(fase))*.025;

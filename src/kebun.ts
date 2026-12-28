@@ -1,12 +1,13 @@
+import {ahli,tambahanKebun} from './ahli';
 import {pasangJoran} from './joran';
 import * as THREE from 'three';
 export type Petak=[j:string,x:number,z:number,tumbuh:number,air:number];
 type Isi=Record<string,number>;
 const bulat='M12 4a8 8 0 100 16 8 8 0 000-16z',ikanI='M3 12q7-9 14 0l4-5v10l-4-5q-7 9-14 0z',biji='M12 3q8 9 0 18-8-9 0-18z',mangkuk='M3 11h18q-1 9-9 9t-9-9zm5-7h2v5H8zm6 0h2v5h-2z';
-export const TANAMAN:Record<string,[string,string,number,number]>={jagung:['Jagung','#f2c230',1.3,120],wortel:['Wortel','#e8772a',.4,80],tomat:['Tomat','#d8362c',.8,100],cabai:['Cabai','#c81e1e',.6,90],kentang:['Kentang','#c9a064',.45,110]};
+export const TANAMAN:Record<string,[string,string,number,number]>={jagung:['Jagung','#f2c230',1.3,120],wortel:['Wortel','#e8772a',.4,80],tomat:['Tomat','#d8362c',.8,100],cabai:['Cabai','#c81e1e',.6,90],kentang:['Kentang','#c9a064',.45,110],terong:['Terong','#6b3d8f',.8,120],bawang:['Bawang','#d9b3c9',.45,75],semangka:['Semangka','#3f8a3a',.35,200],stroberi:['Stroberi','#d8334a',.35,130],labu:['Labu','#e38a1e',.4,170]};
 // nama, warna, peluang, berat min, berat maks, kelangkaan
 const IKAN:Record<string,[string,string,number,number,number,string]>={nila:['Nila','#9fb0b8',30,.2,1,'Umum'],sarden:['Sarden','#7fb2d8',28,.05,.2,'Umum'],lele:['Lele','#6d6258',18,.3,2,'Umum'],mas:['Ikan Mas','#e0a93a',14,.5,3,'Jarang'],gurame:['Gurame','#c58f8a',7,.5,4,'Jarang'],tuna:['Tuna','#3c6ea0',3,5,40,'Langka']};
-const MASAK:Record<string,[string,Isi,number,number]>={ikan_bakar:['Ikan Bakar',{ikan:1},35,8],jagung_bakar:['Jagung Bakar',{jagung:1},28,4],kentang_rebus:['Kentang Rebus',{kentang:2},32,5],sup_sayur:['Sup Sayur',{wortel:1,tomat:1,kentang:1},55,15],sup_ikan:['Sup Ikan',{ikan:1,tomat:1,cabai:1},65,20],daging_bakar:['Daging Bakar',{daging:1},45,12],ikan_asap:['Ikan Asap',{ikan:2},60,10],bubur_jagung:['Bubur Jagung',{jagung:2,susu:1},70,18],telur_goreng:['Telur Goreng',{telur:1},24,6],telur_rebus:['Telur Rebus',{telur:1},22,8],susu_hangat:['Susu Hangat',{susu:1},20,10]};
+const MASAK:Record<string,[string,Isi,number,number]>={ikan_bakar:['Ikan Bakar',{ikan:1},35,8],jagung_bakar:['Jagung Bakar',{jagung:1},28,4],kentang_rebus:['Kentang Rebus',{kentang:2},32,5],sup_sayur:['Sup Sayur',{wortel:1,tomat:1,kentang:1},55,15],sup_ikan:['Sup Ikan',{ikan:1,tomat:1,cabai:1},65,20],daging_bakar:['Daging Bakar',{daging:1},45,12],ikan_asap:['Ikan Asap',{ikan:2},60,10],bubur_jagung:['Bubur Jagung',{jagung:2,susu:1},70,18],telur_goreng:['Telur Goreng',{telur:1},24,6],telur_rebus:['Telur Rebus',{telur:1},22,8],susu_hangat:['Susu Hangat',{susu:1},20,10],tumis_terong:['Tumis Terong',{terong:1,bawang:1},40,10],es_semangka:['Es Semangka',{semangka:1},35,15],jus_stroberi:['Jus Stroberi',{stroberi:2,susu:1},45,22],kolak_labu:['Kolak Labu',{labu:1,kelapa:1},60,16],omelet:['Omelet Bawang',{telur:2,bawang:1},50,14]};
 type Barang={n:string,d:string,b:number,w:string,i:string};
 export const BARANG:Record<string,Barang>={
  cangkul:{n:'Cangkul',d:'Alat: mengolah tanah.',b:2,w:'#cfcbc0',i:'M4 4h10v4H9l9 13-3 1-9-14H4z'},ember:{n:'Ember',d:'Alat: menyiram tanaman.',b:1,w:'#b07a46',i:'M5 9h14l-2 12H7zM7 9q5-9 10 0h-2q-3-5-6 0z'},pancing:{n:'Alat Pancing',d:'Alat: memancing di laut.',b:1,w:'#d8bd78',i:'M3 21L18 3l1 1v12a3 3 0 11-2 0V7L5 22z'}};
@@ -43,7 +44,7 @@ export function pasangKebun(o:{siap:(k:string)=>boolean,pegang:()=>string|undefi
  const henti=()=>{pancing=null;pelampung.visible=cipratan.visible=false};
  let jenisPanel='';
  function isiPanel(){panel.innerHTML='';tom('Tutup',()=>{panel.style.display='none';jenisPanel=''},panel);
-  if(jenisPanel==='kebun'){panel.insertAdjacentHTML('beforeend','<h3>Kebun</h3><p>Pilih bibit untuk ditanam:</p>');
+  if(jenisPanel==='kebun'){tambahanKebun.isi?.(panel,isiPanel);panel.insertAdjacentHTML('beforeend','<h3>Kebun</h3><p>Pilih bibit untuk ditanam:</p>');
    for(const[k,v]of Object.entries(TANAMAN))tom(`${v[0]} (bibit ${isi('bibit_'+k)})${benih===k?' ✓':''}`,()=>{benih=k;isiPanel()},panel).disabled=!isi('bibit_'+k);
    for(const[j,,,t,a]of o.data())panel.insertAdjacentHTML('beforeend',`<p>${j?`${TANAMAN[j][0]}: tahap ${Math.min(3,Math.floor(t*3))}/3, ${a>0?`air cukup ${Math.ceil(a)} dtk`:'perlu disiram'}, ${t>=1?'siap panen':`panen ${Math.ceil((1-t)*TANAMAN[j][3])} dtk lagi (saat basah)`}`:'Petak kosong'}</p>`)}
   else{panel.insertAdjacentHTML('beforeend','<h3>Masak</h3>');
@@ -57,12 +58,12 @@ export function pasangKebun(o:{siap:(k:string)=>boolean,pegang:()=>string|undefi
   if(pancing)return null;
   if(o.dekatApi())return masak?[`Memasak... ${Math.ceil(masak[1])}`,()=>{}]:['Masak',()=>buka('masak')];
   const p=o.data().find(p=>Math.hypot(p[1]-x,p[2]-z)<1);
-  if(p){if(p[3]>=1)return['Panen',()=>{o.ubah(p[0],2);o.ubah('bibit_'+p[0],2);o.info('Dipanen: '+TANAMAN[p[0]][0]+' ×2 dan bibit');p[0]='';p[3]=0;simpan()}];
+  if(p){if(p[3]>=1)return['Panen',()=>{o.ubah(p[0],2+ahli.tani);o.ubah('bibit_'+p[0],2);o.info('Dipanen: '+TANAMAN[p[0]][0]+' ×2 dan bibit');p[0]='';p[3]=0;simpan()}];
    if(!p[0])return benih&&isi('bibit_'+benih)?['Tanam '+TANAMAN[benih][0],()=>{p[0]=benih;o.ubah('bibit_'+benih,-1);simpan()}]:['Pilih Bibit',()=>buka('kebun')];
    return p[4]<30&&isi('ember')?['Siram',()=>{if(o.siap('ember')){p[4]=150;simpan()}}]:null}
   if(isi('cangkul')&&o.tinggi(x,z)>.5)return['Cangkul',()=>{if(!o.siap('cangkul'))return;o.data().push(['',x,z,0,0]);if(Math.random()<.6){o.ubah('cacing',1);o.info('Dapat cacing')}simpan()}];return null}
  const titikAir=()=>{const t=o.pos();for(let d=3;d<14;d++){const x=t.x-Math.sin(o.yaw())*d,z=t.z-Math.cos(o.yaw())*d;if(o.tinggi(x,z)<-.3)return{x,z}}return null};
- const jl=el('jl'),lempar=tom('Lempar Pancing',()=>{if(pancing)return henti();const a=titikAir();if(!a||!o.siap('pancing'))return;const umpan=isi('cacing')>0;if(umpan)o.ubah('cacing',-1);pancing={fase:0,w:umpan?1+Math.random()*2:3+Math.random()*6,tarik:35};pelampung.position.set(a.x,.08,a.z);pelampung.visible=true;o.suara()},jl),
+ const jl=el('jl'),lempar=tom('Lempar Pancing',()=>{if(pancing)return henti();const a=titikAir();if(!a||!o.siap('pancing'))return;const umpan=isi('cacing')>0;if(umpan)o.ubah('cacing',-1);pancing={fase:0,w:umpan?1+Math.random()*2:(3+Math.random()*6)*(1-.2*ahli.layar),tarik:35};pelampung.position.set(a.x,.08,a.z);pelampung.visible=true;o.suara()},jl),
   tarik=tom('Tarik',()=>{if(pancing?.fase===1){pancing.tarik+=14;o.suara()}},jl);
  let jam=0,segar=0;
  const sirip=Array.from({length:8},(_,i)=>{const g=new THREE.Group(),m=mat(i%2?'#5d7f8c':'#c08a3a');tambah(g,daunG,m,0,0,0).scale.set(.07,.11,.25);tambah(g,new THREE.ConeGeometry(.1,.18,4),m,0,0,-.3).rotation.x=1.57;let z=60;while(o.tinggi(i*3-12,z)>-.35&&z<140)z+=.5;g.userData={x:i*3-12,z:z+.5};o.scene.add(g);return g});

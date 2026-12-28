@@ -38,6 +38,10 @@ LUAR.kandangbesar=['Kandang Besar',{kayu:14,tali:3,batu:2},'M2 10l5-5 5 5zM3 11h
  ...[.45,.85].flatMap(y=>[[4,.1,.08,0,y,-2,0,0],[.08,.1,4,-2,y,0,0,0],[.08,.1,4,2,y,0,0,0],[1.25,.1,.08,-1.38,y,2,0,0],[1.25,.1,.08,1.38,y,2,0,0]]),
  ...[[-2,-2],[0,-2],[2,-2],[-2,0],[2,0],[-2,2],[-.75,2],[.75,2],[2,2]].map(([x,z])=>[.14,1.1,.14,x,.55,z,0,0]),
  ...[-1.9,1.9].map(x=>[.12,2,.12,x,1,-.5,0,0]),[4.2,.1,1.8,0,2.08,-1.3,-.14,4],[1.2,.28,.45,-1.2,.14,-1.4,0,0],[1.05,.04,.32,-1.2,.29,-1.4,0,3],[1,.3,.7,1.2,.15,-1.4,0,4]]];
+const tiang=(w:number,t:number)=>[[-w,-w],[w,-w],[-w,w],[w,w]].map(([x,z])=>[.16,t,.16,x,t/2,z,0,0]);
+LUAR.gazebo=['Gazebo',{kayu:12,serat:8},'M2 10l10-7 10 7zM5 11h2v10H5zm12 0h2v10h-2z',[[3.2,.16,3.2,0,.08,0,0,0],...tiang(1.45,2.4),[2,.12,3.5,-.85,2.65,0,.38,1],[2,.12,3.5,.85,2.65,0,-.38,1]]];
+LUAR.jemuran=['Rak Jemur Ikan',{kayu:5,tali:2},'M3 5h18v2H3zM4 7h2v14H4zm14 0h2v14h-2zM8 7h2v6H8zm6 0h2v6h-2z',[...[-.9,.9].map(x=>[.12,1.7,.12,x,.85,0,0,0]),[2,.08,.08,0,1.65,0,0,0],...[-.55,-.18,.18,.55].map(x=>[.14,.42,.05,x,1.38,0,0,3])]];
+LUAR.menara=['Menara Pantau',{kayu:22,tali:5,batu:6},'M6 3h12v6H6zM8 9h2l-2 12H6zm6 0h2l2 12h-2z',[...tiang(.85,3.4),[2.3,.16,2.3,0,3.45,0,0,0],...[-1.1,1.1].flatMap(v=>[[2.3,.1,.1,0,4.2,v,0,0],[.1,.1,2.3,v,4.2,0,0,0]]),...tiang(1.1,.8).map(p=>[p[0],.8,p[2],p[3],3.93,p[5],0,0])]];
 const GANTUNG:[string,Isi,string,number[][]]=['Lentera Gantung',{kayu:2,serat:2},'M11 2h2v5h-2zM7 7h10l-1 3v8l1 2H7l1-2v-8z',[[.02,.6,.02,0,2.1,0],[.22,.28,.22,0,1.66,0]]];
 function tekstur(w:string,batu=false){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d')!;g.fillStyle=w;g.fillRect(0,0,128,128);
  for(let i=0;i<500;i++){g.fillStyle=Math.random()<.5?'#0002':'#fff1';g.fillRect(Math.random()*128,Math.random()*128,batu?6:1,batu?5:14+Math.random()*20)}

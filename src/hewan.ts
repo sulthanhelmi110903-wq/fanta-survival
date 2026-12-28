@@ -142,7 +142,8 @@ export function pasangHewan(o:{S:()=>{air:number},sumur:()=>boolean,siap:(k:stri
   const u=blok();for(const [t,f] of [['Panggil Semua Hewan',()=>panggil(ternak())],['Suruh Diam Semua',()=>diam(ternak())],['Beri Makan Semua',()=>makanSemua(ternak())],['Beri Minum Semua',()=>minumSemua(ternak())],['Isi Ember',isiEmber],['Perah Susu',()=>ambil(ternak(),'susu')],['Ambil Telur',()=>ambil(ternak(),'telur')],['Ambil Wol',()=>ambil(ternak(),'wol')]] as [string,()=>void][])tbl(t,f,u);
   if(!l.length)blok('Dekati hewan sambil membawa jagung, wortel, atau serat untuk menjinakkannya.','kabar');
   for(const h of l){const d=blok(`<span><b>${nm(h)}</b> · Lapar ${h.lapar|0} · Haus ${h.haus|0} · Sehat ${h.sehat|0} · Senang ${h.senang|0} · ${HASIL[h.j]?(h.hasil>=1?'Hasil siap':`Hasil ${h.hasil*100|0}%`):'Teman'} · ${h.ikut?'Mengikuti':'Diam'}</span>`);
-   tbl(h.ikut?'Diam':'Panggil',()=>h.ikut?diam([h]):panggil([h]),d);tbl('Makan',()=>makanSemua([h]),d);tbl('Minum',()=>minumSemua([h]),d);const P=HASIL[h.j];if(P)tbl(P[0]==='wol'?'Ambil Wol':P[1],()=>ambil([h],P[0]),d)}
+   tbl(h.ikut?'Diam':'Panggil',()=>h.ikut?diam([h]):panggil([h]),d);tbl('Makan',()=>makanSemua([h]),d);tbl('Minum',()=>minumSemua([h]),d);if(h.j==='anjing'||h.j==='kucing'){const p=h as any;d.insertAdjacentHTML('beforeend',`<span>Level ${p.lv||1} · Darah ${Math.ceil(h.darah)} · ${p.tempur?'Siaga tempur':h.ikut?'Ikut':'Diam'}</span>`);
+    for(const[n,t,i]of[['Serang',1,1],['Ikut',0,1],['Diam',0,0]] as const)tbl('Perintah '+n,()=>{p.tempur=t;h.ikut=i;p.sibuk='';if(!i){h.hx=h.x;h.hz=h.z}simpan();lapor(`${nm(h)}: ${n}`)},d)}const P=HASIL[h.j];if(P)tbl(P[0]==='wol'?'Ambil Wol':P[1],()=>ambil([h],P[0]),d)}
   panel.scrollTop=gulir}
  buka.onclick=()=>{kabar='';panel.style.display=panel.style.display==='block'?'none':'block';isiPanel()};
  ah.onclick=()=>aksi?.();addEventListener('keydown',e=>{if(e.code==='KeyH'&&hud.style.display!=='none')aksi?.()});
@@ -183,11 +184,14 @@ export function pasangHewan(o:{S:()=>{air:number},sumur:()=>boolean,siap:(k:stri
      if(HASIL[h.j]&&!h.anak&&h.lapar>30&&h.haus>30){const besar=o.bangun().some(p=>p[0]==='kandangbesar'&&Math.hypot(p[1]-h.x,p[3]-h.z)<4),kandang=o.bangun().some(p=>p[0]==='kandang'&&Math.hypot(p[1]-h.x,p[3]-h.z)<4);h.hasil=Math.min(1,h.hasil+dt/HASIL[h.j][2]*(besar?2:kandang?1.5:1))}}
     let v=0,diKandang=false;r.w-=dt;r.aksi-=dt;if((h as any).tgg!=null)r.a=(h as any).arah;
     if(liar&&(d<6||r.aksi>0)){r.a=Math.atan2(h.x-t.x,h.z-t.z);v=r.aksi>0?4.5:3}
-    else if(h.ikut){if(d>2.2){r.a=Math.atan2(t.x-h.x,t.z-h.z);v=Math.min(6,d)}if(h.j==='anjing'&&r.w<0){r.w=12+Math.random()*10;suaraHewan(260)}}
+    else if((h as any).sibuk){r.a=(h as any).arah;v=(h as any).sibuk==='lari'?4:0}
+    else if(h.ikut){if(d>3.4){r.a=Math.atan2(t.x-h.x,t.z-h.z);v=Math.min(6,d)}if(h.j==='anjing'&&r.w<0){r.w=12+Math.random()*10;suaraHewan(260)}}
     else if(h.jinak&&(h as any).tgg==null&&(()=>{const s=tujuanSendiri(h,r!,dt);if(!s)return false;const[sx,sz,guna]=s,ds=Math.hypot(sx-h.x,sz-h.z);
       if(ds>(guna==='jalan'?.15:.7)){r!.a=Math.atan2(sx-h.x,sz-h.z);v=Math.min(1.2,ds/dt)}else if(guna==='minum'){h.haus=Math.min(100,h.haus+25*dt);r!.makan=Math.max(r!.makan,1);if(h.haus>=99){h.hx=h.x;h.hz=h.z}}else if(guna==='tidur'){diKandang=true;h.hx=h.x;h.hz=h.z}return true})()){}
     else if(!tidur){if(r.w<0){r.w=2+Math.random()*5;r.f=Math.random()<.5?1:0;r.a=Math.hypot(h.x-h.hx,h.z-h.hz)>3?Math.atan2(h.hx-h.x,h.hz-h.z):Math.random()*6.28}v=r.f?.5:0}
     if(v){const x=h.x+Math.sin(r.a)*v*dt,z=h.z+Math.cos(r.a)*v*dt;if(o.tinggi(x,z)>.3&&!terhalang(x,z)){h.x=x;h.z=z}else r.a+=2}
+    if(h.ikut&&d<2.8&&d>.01){const x=h.x+(h.x-t.x)/d*2*dt,z=h.z+(h.z-t.z)/d*2*dt;if(o.tinggi(x,z)>.3){h.x=x;h.z=z}}
+    if(h.ikut)for(const g of o.data()){if(g===h||!g.ikut||g.mati)continue;const e=Math.hypot(h.x-g.x,h.z-g.z);if(e>.01&&e<1.5){const x=h.x+(h.x-g.x)/e*dt,z=h.z+(h.z-g.z)/e*dt;if(o.tinggi(x,z)>.3){h.x=x;h.z=z}}}
     if(h.j==='burung'){if(main&&(r.terbangSisa??0)<=0&&((!h.jinak&&d<7)||Math.random()<dt/20))r.terbangSisa=6+Math.random()*6;
      r.terbangSisa=Math.max(0,(r.terbangSisa??0)-dt);const naik=r.terbangSisa>1.5&&!(h.jinak&&d<2.5);const y=THREE.MathUtils.damp(r.tinggi??0,naik?3.5:0,1.6,dt) as number;r.tinggi=y;
      if(y>.15){r.a+=dt*.7;const x=h.x+Math.sin(r.a)*2.4*dt,z=h.z+Math.cos(r.a)*2.4*dt;if(o.tinggi(x,z)>.3){h.x=x;h.z=z}else r.a+=Math.PI;v=0;if(!r.sayap){r.sayap=sayap();r.g.add(r.sayap)}}

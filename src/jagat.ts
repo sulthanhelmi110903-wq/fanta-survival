@@ -1,3 +1,6 @@
+import {pasangAset} from './aset';
+import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
+import {ahli} from './ahli';
 // Tahap 10: musim dan badai, musuh malam, warga, event harian, mode kreatif.
 import * as THREE from 'three';
 import {tumpang} from './tumpang';
@@ -18,9 +21,13 @@ export function pasangJagat(o:any){
  const bahan=(c:string,e='#000')=>new THREE.MeshStandardMaterial({color:c,emissive:e,roughness:.85});
  const bagian=(g:THREE.Group,geo:THREE.BufferGeometry,m:THREE.Material,x:number,y:number,z:number)=>{const q=new THREE.Mesh(geo,m);q.position.set(x,y,z);q.castShadow=true;g.add(q);return q};
  const orang=WARGA.map(w=>{const g=new THREE.Group();bagian(g,new THREE.CapsuleGeometry(.26,.6,4,10),bahan(w.warna),0,.8,0);bagian(g,new THREE.SphereGeometry(.2,12,10),bahan('#c98d63'),0,1.5,0);bagian(g,new THREE.ConeGeometry(.42,.2,12),bahan('#c9a860'),0,1.72,0);o.scene.add(g);return g});
+ const mixerNPC:(THREE.AnimationMixer|null)[]=[null,null];
+ ['bang-raga','bu-sari'].forEach((n,i)=>new GLTFLoader().loadAsync(`/assets/characters/${n}.glb`).then(gl=>{const m=gl.scene,bb=new THREE.Box3().setFromObject(m),sz=bb.getSize(new THREE.Vector3());const k=1.72/(sz.y||1);m.scale.setScalar(k);m.position.y=-bb.min.y*k;m.traverse(c=>{c.castShadow=c.receiveShadow=true});orang[i].children.forEach(c=>c.visible=false);orang[i].add(m);
+  const klip=gl.animations.find(a=>/idle/i.test(a.name)&&!/gun|neutral/i.test(a.name))||gl.animations[0];if(klip){mixerNPC[i]=new THREE.AnimationMixer(m);mixerNPC[i]!.clipAction(klip).play()}}).catch(()=>{}));
  // kapal karam dan mulut gua di daratan utara
  const kayu=bahan('#4d3620'),batu=bahan('#55534d'),karam=new THREE.Group();karam.position.set(62,Math.max(0,o.tinggi(62,-105)),-105);karam.rotation.set(.1,.7,.32);o.scene.add(karam);
  for(let i=0;i<9;i++){const z=i-4,l=2.4-Math.abs(z)*.3;for(const s of[-1,1])bagian(karam,new THREE.BoxGeometry(.18,1.4,1),kayu,s*l,.7,z);bagian(karam,new THREE.BoxGeometry(l*2,.15,.9),kayu,0,.05,z)}bagian(karam,new THREE.CylinderGeometry(.14,.18,5,8),kayu,0,2.4,0);
+ pasangAset('karam',karam,[[0,0,0,Math.PI/2]]);
  const gua=new THREE.Group();gua.position.set(4,o.tinggi(4,-170),-170);o.scene.add(gua);for(let i=0;i<22;i++){const a=Math.PI*(.15+1.7*(i%11)/10)+Math.PI/2,b=bagian(gua,new THREE.DodecahedronGeometry(1.7),batu,Math.sin(a)*4,i<11?1:3.2,Math.cos(a)*4-(i<11?0:.8));b.rotation.set(i,i*2,0)}bagian(gua,new THREE.SphereGeometry(3.6,10,8,0,6.29,0,1.3),batu,0,2.6,-1);
  const harta=[{x:62,z:-103,n:'Peti Kapal Karam',isi:['tali',4]},{x:4,z:-171,n:'Urat Batu Gua',isi:['batu',10]}],diambil:Record<string,number>={};
  let t=0,badai=0,siaga=0,berikut=150,petir=4,terbang=false,tinggiT=0,ikanLalu=-1,hariLalu=0,kabut=0,hantam=0,segar=0;
@@ -32,8 +39,14 @@ export function pasangJagat(o:any){
    o.scene.add(g);musuh.push({g,x,z,hp:laba?90:60,laba,pagar:0})}}
  const hapusMusuh=(e:M)=>{e.g.removeFromParent();musuh.splice(musuh.indexOf(e),1)};
  const terang=(x:number,z:number)=>S().api.some((a:number[])=>Math.hypot(a[0]-x,a[1]-z)<6)||(jarak(x,z)<5&&(o.terpilih()==='obor'||!!S().lentera));
- function serang(e:M){const k=o.terpilih();if(!['tombak','pisau','kapak'].includes(k))return o.info('Pilih tombak, pisau, atau kapak di panel bawah');hantam=.5;e.hp-=k==='tombak'?45:30;sfx('tebang');
-  if(e.hp<=0){const[b,n]=e.laba?['sutra',2]:['kulit',2];o.ubah(b,n);o.ubah('daging',1);S().toko.koin+=15;o.info(`${e.laba?'Laba-laba raksasa':'Serigala malam'} dikalahkan: ${b} ${n}, daging 1, 15 koin`);hapusMusuh(e);simpan()}else o.info(`Musuh terluka, sisa ${e.hp}`)}
+ function serang(e:M){const k=o.terpilih();if(!['tombak','pisau','kapak'].includes(k))return o.info('Pilih tombak, pisau, atau kapak di panel bawah');hantam=.5;e.hp-=(k==='tombak'?45:30)+15*ahli.buru;sfx('tebang');
+  if(e.hp<=0)kalah(e);else o.info(`Musuh terluka, sisa ${e.hp}`)}
+ function kalah(e:M,p?:any){const[b,n]=e.laba?['sutra',2]:['kulit',2];o.ubah(b,n);S().toko.koin+=15;if(p){p.lapar=Math.min(100,p.lapar+30);p.xp=(p.xp||0)+1;if(p.xp>=(p.lv||1)*3){p.xp=0;p.lv=(p.lv||1)+1;o.info('Peliharaan naik ke level '+p.lv)}}else o.ubah('daging',1);
+  o.info(`${e.laba?'Laba-laba raksasa':'Serigala malam'} dikalahkan: ${b} ${n}, 15 koin${p?', dagingnya untuk peliharaan':', daging 1'}`);hapusMusuh(e);simpan()}
+ // anjing dan kucing bertempur
+ function tempur(dt:number){for(const h of S().hewan){h.sibuk='';if(!h.jinak||h.mati||!h.tempur||!['anjing','kucing'].includes(h.j))continue;
+   let e:M|undefined,d=14;for(const m of musuh){const x=Math.hypot(m.x-h.x,m.z-h.z);if(x<d){d=x;e=m}}if(!e)continue;h.ikut=1;h.arah=Math.atan2(e.x-h.x,e.z-h.z);h.sibuk=d>1.3?'lari':'gigit';
+   if(d<=1.6){e.hp-=dt*((h.j==='anjing'?10:6)+4*(h.lv||1));h.darah-=dt*(e.laba?4:3);if(e.hp<=0)kalah(e,h);if(h.darah<=0){h.mati=45;h.hx=h.x;h.hz=h.z;o.info((h.j==='anjing'?'Anjing':'Kucing')+' terluka parah. Ia pulih sebentar lagi')}}}}
  const acara=()=>S().hari%4;
  function buka(){panel.innerHTML='';panel.style.display='block';tombol('Tutup',()=>panel.style.display='none',panel);const h=(x:string)=>panel.insertAdjacentHTML('beforeend',x),a=acara();
   h(`<h3>Hari ${S().hari}: ${ACARA[a][0]}</h3><p>${ACARA[a][1]}<br>Besok: ${ACARA[(a+1)%4][0]}. Lusa: ${ACARA[(a+2)%4][0]}.</p>`);
@@ -52,7 +65,7 @@ export function pasangJagat(o:any){
  const uji={badai:()=>{siaga=.1},serbu:()=>munculkan(6,o.pos()),musuh};
  return{uji,
   muat(){musuh.slice().forEach(hapusMusuh);meteor.splice(0).forEach(m=>m.removeFromParent());S().jagat={...awalJagat(),...S().jagat};badai=siaga=0;terbang=false;berikut=150;ikanLalu=-1;hariLalu=0;panel.style.display='none';if(air)air.scale.y=1;kilat.style.opacity='0'},
-  tick(dt:number,main:boolean){if(!main)return;t+=dt;const s=S(),q=o.pos(),musim=Math.floor((s.hari-1)/5)%3,malam=s.jam>=19||s.jam<5;
+  tick(dt:number,main:boolean){if(!main)return;t+=dt;mixerNPC.forEach(m=>m?.update(dt));const s=S(),q=o.pos(),musim=Math.floor((s.hari-1)/5)%3,malam=s.jam>=19||s.jam<5;
    if(kreatif()){for(const k of['kayu','batu','serat','tali','kulit'])if((s.isi[k]||0)<50)o.ubah(k,99-(s.isi[k]||0));s.sehat=s.lapar=s.haus=s.stamina=s.napas=100;if(terbang)o.pindah({x:q.x,y:tinggiT,z:q.z})}
    if(s.hari!==hariLalu){hariLalu=s.hari;o.info(`Acara hari ini: ${ACARA[acara()][0]}`)}
    if(!badai&&!siaga&&(berikut-=dt*(musim?2:1))<0)siaga=15,o.info('Peringatan: badai besar datang. Cari api unggun dan turun dari perahu');
@@ -66,7 +79,7 @@ export function pasangJagat(o:any){
    else if(musim===0&&!malam&&!kreatif())s.haus=Math.max(0,s.haus-dt*.08);
    if(malam&&!kreatif()){const b=s.bangun[0];if(J().malam!==s.hari){J().malam=s.hari;if(s.hari%3===0&&b){munculkan(6,{x:b[1],z:b[3]});o.info('Serangan! Kawanan menuju basemu')}else if(s.hari>1){munculkan(2,q);o.info('Hewan buas berkeliaran. Dekat api lebih aman')}}}
    else musuh.slice().forEach(hapusMusuh);
-   hantam-=dt;for(const e of musuh.slice()){const dx=q.x-e.x,dz=q.z-e.z,d=Math.hypot(dx,dz)||1,arah=terang(e.x,e.z)?-1:1,v=(e.laba?1.6:2.3)*dt*arah;const nx=e.x+dx/d*v,nz=e.z+dz/d*v;
+   tempur(dt);hantam-=dt;for(const e of musuh.slice()){const dx=q.x-e.x,dz=q.z-e.z,d=Math.hypot(dx,dz)||1,arah=terang(e.x,e.z)?-1:1,v=(e.laba?1.6:2.3)*dt*arah;const nx=e.x+dx/d*v,nz=e.z+dz/d*v;
     const i=s.bangun.findIndex((p:any)=>p[0]==='pagar'&&Math.hypot(p[1]-nx,p[3]-nz)<1.2);if(i>=0){if((e.pagar+=dt)>12){e.pagar=0;o.hancur(i);o.info('Pagar dirusak musuh')}}else if(d>1.3&&o.tinggi(nx,nz)>.3){e.x=nx;e.z=nz}
     if(d<1.5&&arah>0&&!tumpang.p)s.sehat-=dt*(e.laba?5:4);e.g.position.set(e.x,o.tinggi(e.x,e.z),e.z);e.g.rotation.y=Math.atan2(dx*arah,dz*arah)}
    WARGA.forEach((w,i)=>{const d=J().w[i],p=d.tinggal??[w.x,w.z],x=p[0]+Math.sin(t*.25+i*3)*1.2,z=p[1]+Math.cos(t*.2+i)*1.2;orang[i].position.set(x,o.tinggi(x,z),z);orang[i].rotation.y=Math.atan2(q.x-x,q.z-z);

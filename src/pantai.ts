@@ -24,7 +24,7 @@ export function pasangPantai(o:any){ // scene,fisika,tinggi,pos,yaw,S,info,raft,
  m(new THREE.ShapeGeometry(s).rotateX(Math.PI/2),new THREE.MeshStandardMaterial({color:'#5a3b22',side:THREE.DoubleSide}),0,.08,0,perahu);
  for(const z of [-.9,.5])m(B(1.6,.08,.3),kayu,0,.4,z,perahu);
  pasangAset('dermaga',dm,[0,1,2].map(i=>[dx,dy-1,z0-1+i*5.9,Math.PI] as [number,number,number,number]));
- pasangAset('perahu',perahu,[[0,0,0,Math.PI/2]]);
+ pasangAset('perahu',perahu,[[0,-.05,0,0]]);
  const tx=-17,tz=z0-9,ty=o.tinggi(tx,tz),tenda=new THREE.Group();tenda.position.set(tx,ty,tz);g.add(tenda);
  for(const s2 of [-1,1]){m(B(.06,3,3.4),kain,s2*1.05,1.1,0,tenda).rotation.z=s2*.78;m(T(.06,2.4),kayu,0,1.15,s2*1.65,tenda)}
  m(B(1,.12,2.2),new THREE.MeshStandardMaterial({color:'#7d3f2c',roughness:1}),-.6,.08,-.2,tenda);m(B(.6,.14,.4),kain,-.6,.2,-1,tenda);

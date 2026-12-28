@@ -84,3 +84,8 @@ GLB Blender tahap 8 terpasang via pemuat generik src/aset.ts (daftar.json): lapa
 
 ## Tahap 10 v1.6.0
 Pulau utara (hutan/gunung/sungai/danau/gua/kapal karam, peta diperluas), musim + badai petir + gelombang, musuh malam serigala/laba raksasa serangan base, NPC Bang Raga nelayan + Bu Sari petani (quest/reputasi/tim), event pasar/ikan langka/meteor/festival, mode kreatif. SFX petir Freesound CC0 terhubung slot badai.
+
+## Tahap 11-13 v1.7.0
+Bug hewan beli toko tidak terlihat diperbaiki, isi toko/misi/resep diperbanyak (tahap 11); bertani otomatis irigasi/sprinkler/traktor/panen massal, hewan peliharaan tempur anjing/kucing, skill tree Bertani/Berburu/Membangun/Berlayar (tahap 12, src/tani.ts, src/ahli.ts); audit aset docs/audit-aset.md, GLB Blender diperbarui + traktor/sprinkler/kapal karam/pisau/obor/busur (tahap 13).
+NPC Bang Raga "Beach Character" Quaternius CC0 1.0 (poly.pizza/m/DojKLcO34E) + Bu Sari "Woman Casual" Quaternius CC0 1.0 (poly.pizza/m/jpKRgGDxhk), animasi Idle, menggantikan kapsul klasik.
+Perahu dibangun ulang Blender lokal: lambung loft smooth-shaded menyempit haluan/buritan terangkat, bibir kayu, lantai, 3 bangku, dayung, tiang+ lentera menyala. Kekurangan jujur audit: hewan GLB warna polos, ayam berbentuk kubus, pedagang/musuh malam masih sederhana, tanaman/bangunan modular/gua prosedural, pisau/obor/busur GLB belum dipasang POV.
