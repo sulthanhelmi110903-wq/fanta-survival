@@ -115,9 +115,9 @@ export function pasangSurvival(o:{fisika:RAPIER.World,cam:THREE.Camera,scene:THR
  const bt=pasangBuat({resep:R,isi:()=>S.isi,nama:k=>B[k].n,ket:k=>B[k].d,ikon,buat:(k,butuh,n)=>{const g=KUNCI[k];if(g&&ahli[g[0]]<g[1])return info(`Terkunci. Perlu keahlian ${g[2]} tingkat ${g[1]} (menu Karakter)`);for(const [a,v] of Object.entries(butuh))ubah(a,-v*n);ubah(k,(k==='panah'?5:1)*n);info('Dibuat: '+B[k].n);sfx('crafting')||o.suara()}});
  addEventListener('fs-buat',()=>bt.buka());
  gambarTas();
- const kb=pasangKebun({...o,siap,pegang:terpilih,rumahKaca:(x:number,z:number)=>dalamRumahKaca(S.bangun,x,z),data:()=>S.kebun,isi:()=>S.isi,ubah,info:(t:string)=>info(t),dekatApi:()=>{const q=o.pos();return S.bangun.some(b=>b[0]==='dapur'&&Math.hypot(b[1]-q.x,b[3]-q.z)<2.6)||S.api.some(a=>Math.hypot(a[0]-q.x,a[1]-q.z)<2.6)}});
+ const kb=pasangKebun({...o,S:()=>S,siap,pegang:terpilih,rumahKaca:(x:number,z:number)=>dalamRumahKaca(S.bangun,x,z),data:()=>S.kebun,isi:()=>S.isi,ubah,info:(t:string)=>info(t),dekatApi:()=>{const q=o.pos();return S.bangun.some(b=>b[0]==='dapur'&&Math.hypot(b[1]-q.x,b[3]-q.z)<2.6)||S.api.some(a=>Math.hypot(a[0]-q.x,a[1]-q.z)<2.6)}});
  if((import.meta as any).env.DEV)(window as any).__kb={...kb.uji,S:()=>S,ubah,pakai};
- const hw=pasangHewan({...o,siap,S:()=>S,sumur,data:()=>S.hewan,bangun:()=>S.bangun,jam:()=>S.jam,isi:()=>S.isi,ubah,info:(t:string)=>info(t)});
+ const hw=pasangHewan({...o,pusat:()=>[o.raft,{x:12,z:o.raft.z+8},tk],siap,S:()=>S,sumur,data:()=>S.hewan,bangun:()=>S.bangun,jam:()=>S.jam,isi:()=>S.isi,ubah,info:(t:string)=>info(t)});
  if((import.meta as any).env.DEV)(window as any).__hw=hw.uji;
  const bg=pasangBangun({...o,data:()=>S.bangun,isi:()=>S.isi,ubah:(k:string,n:number)=>{if(n<0){sfx('pasang');n+=Math.floor(-n*.1*ahli.bangun)}ubahDiam(k,n)}});
  const tk=pasangToko({...o,ikon:(k:string)=>(B as any)[k]?ikon(k):'',S:()=>S,ubah:ubahDiam,nama:(k:string)=>(B as any)[k]?.n??k,info:(t:string)=>info(t)});

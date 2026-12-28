@@ -1,3 +1,5 @@
+import {tangkap,zonaPancing} from './ikan';
+import {laut} from './tumpang';
 // Pisau, jaring ikan, perangkap hewan, lentera tangan, kompas.
 import * as THREE from 'three';
 import {hadap,bearing,mataAngin,tickPerangkap,Perangkap} from './logika';
@@ -57,7 +59,7 @@ export function pasangAlat(o:{scene:THREE.Scene,cam:THREE.Camera,raft:THREE.Vect
    pisau.visible=false; // GLB pisau POV di survival.tspisau.rotation.x=-.5-Math.max(0,jedaSerat-.8)*2.5;
    const nyala=!!S.lentera&&!!S.isi.lentera_tangan;lentera.visible=nyala;sinar.intensity=nyala?11+Math.sin(performance.now()/90)*.6:0;
    jaring.visible=lempar>0;if(main&&lempar>0){lempar-=dt;const u=1-lempar/2;jaring.scale.setScalar(.2+Math.min(1,u*2.5));jaring.position.y=.14-Math.max(0,u-.55)*.5;
-    if(lempar<=0){const n=1+(Math.random()*3|0);for(let i=0;i<n;i++)o.ubah(Math.random()<.6?'sarden':'nila',1);o.info(`Jaring mendapat ${n} ikan`);dispatchEvent(new Event('fs-jaring'));o.suara();simpan()}}
+    if(lempar<=0){const n=1+(Math.random()*3|0);const hasil:string[]=[];for(let i=0;i<n;i++){const h=tangkap(zonaPancing(q,o.tinggi,laut.dermaga,!!laut.kapal),'j');if(h.kunci)o.ubah(h.kunci,1);else dispatchEvent(new Event('fs-lepas'));hasil.push(h.kunci?h.teks.split(' · ').slice(0,2).join(' '):h.teks.split(' · ')[0]+' (dilepas)')}o.info(`Jaring: ${hasil.join(', ')}`);dispatchEvent(new Event('fs-jaring'));o.suara();simpan()}}
    let dekat:Perangkap|undefined;
    for(const p of S.perangkap){const d=Math.hypot(p.x-q.x,p.z-q.z);if(main&&tickPerangkap(p,dt,d)){o.info('Perangkapmu mendapat sesuatu');simpan()}wujud(p);if(d<2)dekat=p}
    const p=dekat;aksiP=main&&p?()=>{S.perangkap.splice(S.perangkap.indexOf(p),1);rupa.get(p)?.[1].removeFromParent();rupa.delete(p);o.ubah('perangkap',1);
