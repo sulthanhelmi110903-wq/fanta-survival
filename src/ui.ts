@@ -1,7 +1,7 @@
 export type Simpan={nama:string,tokoh:string,sulit:string,waktu:number,main:number,pos:number[],yaw:number,foto:string,ekstra?:any};
 export type Setelan={gfx:number,skala:number,sensi:number,induk:number,ambien:number,efek:number,fp:boolean,auto:boolean,fps:number,bayang:number,jarak:number,tekstur:number,aa:boolean};
 export type Gim={kemajuan:()=>number,aset:()=>string,mulai:(s?:Simpan)=>void,jeda:(j:boolean)=>void,menu:()=>void,tahan:(t:boolean)=>void,potret:()=>{pos:number[],yaw:number,foto:string,ekstra?:any},terapkan:(s:Setelan)=>void};
-export const VERSI='v3.2.1';
+export const VERSI='v3.2.2';
 // --- Penyimpanan: IndexedDB utama, localStorage cadangan. Kegagalan tidak pernah mengunci menu/game. ---
 let dbP:Promise<IDBDatabase>|null=null;
 function bukaDB():Promise<IDBDatabase>{

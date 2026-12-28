@@ -9,4 +9,4 @@ export function pasangGumpalan(scene:THREE.Scene,tinggi:(x:number,z:number)=>num
  const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d')!,r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#ffffffaa');r.addColorStop(1,'#ffffff00');g.fillStyle=r;g.fillRect(0,0,64,64);
  const mat=new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),color:'#d8e6ea',transparent:true,opacity:.12,depthWrite:false});
  const l=Array.from({length:16},(_,i)=>{const s=new THREE.Sprite(mat),a=i*2.4,j=18+(i%5)*11;s.userData={x:Math.cos(a)*j,z:Math.sin(a)*j};s.scale.set(16+(i%4)*4,3.5,1);scene.add(s);return s});
- return(t:number,jumlah:number)=>l.forEach((s,i)=>{s.visible=i<jumlah;if(!s.visible)return;const x=s.userData.x+Math.sin(t*.03+i)*6,z=s.userData.z+Math.cos(t*.025+i*2)*6;s.position.set(x,Math.max(0,tinggi(x,z))+1.1,z)})}
+ let lalu=-1,jml=-1;return(t:number,jumlah:number)=>{if(t-lalu<.1&&jumlah===jml)return;lalu=t;jml=jumlah;l.forEach((s,i)=>{s.visible=i<jumlah;if(!s.visible)return;const x=s.userData.x+Math.sin(t*.03+i)*6,z=s.userData.z+Math.cos(t*.025+i*2)*6;s.position.set(x,Math.max(0,tinggi(x,z))+1.1,z)})}}

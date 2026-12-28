@@ -186,6 +186,7 @@ export function pasangHewan(o:{pusat:()=>P[],S:()=>{air:number},sumur:()=>boolea
      const gb=GLB[h.j];if(gb)ambilGLB(gb[0]).then(g=>{if(!g||rupa.get(h)!==r)return;const dalam=klonTulang(g.scene);dalam.traverse((m:any)=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;if(h.j==='babihutan'){m.material=matBake.clone();m.material.color=new THREE.Color('#7a5638')}}});
       const kotak=new THREE.Box3().setFromObject(dalam),ukuran=kotak.getSize(new THREE.Vector3());dalam.scale.setScalar(gb[1]/Math.max(ukuran.y,.001));
       const k2=new THREE.Box3().setFromObject(dalam);dalam.position.set(-(k2.min.x+k2.max.x)/2,-k2.min.y,-(k2.min.z+k2.max.z)/2);
+      dalam.updateMatrixWorld(true);dalam.traverse((m:any)=>{if(!m.isMesh)return;if(m.isSkinnedMesh){m.computeBoundingSphere();m.boundingSphere.radius*=2}m.frustumCulled=true});
       r!.badan.visible=false;r!.g.add(dalam);r!.mixer=new THREE.AnimationMixer(dalam);r!.klip=g.animations;r!.anim=''}).catch(e=>console.error('pasang GLB gagal',h.j,e))}
     if(main&&h.mati){h.mati=Math.max(0,h.mati-dt);if(!h.mati){h.darah=h.j==='rusa'||h.j==='babihutan'?100:40;h.x=h.hx;h.z=h.hz}}
     r.g.visible=!h.mati&&Math.hypot(h.x-t.x,h.z-t.z)<60;if(!main||h.mati)continue;
@@ -222,7 +223,7 @@ export function pasangHewan(o:{pusat:()=>P[],S:()=>{air:number},sumur:()=>boolea
     if(r.mixer&&r.klip){const gb=GLB[h.j],keadaan=h.j==='labalaba'&&d<1.6?'serang':r.makan>0?'makan':lelap?'tidur':((h as any).tgg??v)>1.6?'lari':((h as any).tgg??v)>0?'jalan':'diam',nama=gb[2][keadaan]||gb[2].diam;
      if(r.anim!==nama){const klip=r.klip.find(c=>c.name===nama||c.name.endsWith('|'+nama));if(klip){const baru=r.mixer.clipAction(klip);baru.reset().setLoop(THREE.LoopRepeat,Infinity).fadeIn(.25).play();if(r.aksiAnim&&r.aksiAnim!==baru)r.aksiAnim.fadeOut(.25);r.aksiAnim=baru;r.anim=nama}}
      r.g.visible=d<75;if(d<40)r.mixer.update(Math.min(dt,.05))}
-    const s=performance.now()*.004*(2+v);r.kaki.forEach((q,i)=>q.rotation.x=v?Math.sin(s*2+(i===1||i===2?3.14:0))*.6:0);
+    if(r.mixer)continue;const s=performance.now()*.004*(2+v);r.kaki.forEach((q,i)=>q.rotation.x=v?Math.sin(s*2+(i===1||i===2?3.14:0))*.6:0);
     r.kepala.rotation.x=lelap?.5:!v&&Math.sin(s*.3+h.hx)>0?.9+Math.sin(s*2)*.1:0}
    if(main&&(kawinCek-=dt)<0){kawinCek=5;const s=cariPasangan(o.data());if(s){const[a,b]=s;a.kawin=b.kawin=420;const x=(a.x+b.x)/2,z=(a.z+b.z)/2;
      o.data().push({j:a.j,x,z,jinak:1,ikut:0,hx:x,hz:z,lapar:80,haus:80,sehat:100,senang:70,hasil:0,darah:40,mati:0,anak:180,beli:1});o.info(`${J[a.j][0]} beranak`);suaraHewan(suaraJenis[a.j]*1.5);dispatchEvent(new Event('fs-anak'));simpan()}}
