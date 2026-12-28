@@ -1,4 +1,5 @@
 // Ikon barang yang menyerupai benda aslinya (SVG 24×24).
+import {IKON_LAUT} from './ikonlaut';
 const p=(d:string,f:string,s='#0006')=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width=".7"/>`,g=(d:string,w:string,t=1)=>`<path d="${d}" fill="none" stroke="${w}" stroke-width="${t}" stroke-linecap="round"/>`;
 const batang=g('M5 20L16 8','#9a6a38',2.6);
 export const ASLI:Record<string,string>={
@@ -23,3 +24,5 @@ export const ASLI:Record<string,string>={
  pakan:p('M6 8h12l2 13H4z','#c9a25c')+g('M8 8q4-7 8 0M9 14l2 3 4-5','#6e553d',1.4),
  obat:p('M9 3h6v4l3 4v10H6V11l3-4z','#7fb26a')+g('M12 12v6M9 15h6','#fff',1.8),
  perban:'<rect x="3" y="7" width="18" height="11" rx="4" fill="#efe8da" stroke="#0006"/>'+g('M12 10v5M9.500 12.5h5','#c0392b',2)};
+// ikan dan hasil laut: satu gambar per spesies, dipakai semua ukuran
+for(const[k,v]of Object.entries(IKON_LAUT))for(const u of['','_k','_b','_r'])ASLI[k+u]=v;

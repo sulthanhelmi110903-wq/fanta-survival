@@ -2,6 +2,7 @@ import {BARANG_IKAN,KUNCI_IKAN,tangkap,zonaPancing,pasangIkanRenang} from './ika
 import {laut} from './tumpang';
 import {ahli,tambahanKebun} from './ahli';
 import {pasangJoran} from './joran';
+import {IKON_LAUT} from './ikonlaut';
 import * as THREE from 'three';
 export type Petak=[j:string,x:number,z:number,tumbuh:number,air:number];
 type Isi=Record<string,number>;
@@ -41,7 +42,7 @@ export function pasangKebun(o:{S:()=>{stamina:number,haus:number},siap:(k:string
  const panel=el('kp'),ak=el('ak','button') as HTMLButtonElement;
  const tom=(t:string,f:()=>void,ke:Element)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;ke.append(b);return b};
  const renang=pasangIkanRenang(o.scene,o.tinggi);
- let benih='',masak:[string,number]|null=null,aksi:(()=>void)|null=null,pancing:{fase:number,w:number,tarik:number}|null=null;
+ let benih='',masak:[string,number]|null=null,aksi:(()=>void)|null=null,pancing:{fase:number,w:number,tarik:number,h?:ReturnType<typeof tangkap>}|null=null;
  const pelampung=new THREE.Mesh(new THREE.SphereGeometry(.14,10,8),mat('#e8452e')),cipratan=new THREE.Mesh(new THREE.RingGeometry(.2,.28,20).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#e8fbff',transparent:true,depthWrite:false}));
  pelampung.visible=cipratan.visible=false;o.scene.add(pelampung,cipratan);
  const asap=new THREE.Mesh(new THREE.SphereGeometry(.2,8,6),new THREE.MeshBasicMaterial({color:'#ddd',transparent:true,opacity:.35,depthWrite:false}));asap.visible=false;o.scene.add(asap);
@@ -75,10 +76,10 @@ export function pasangKebun(o:{S:()=>{stamina:number,haus:number},siap:(k:string
  const isiPapan=document.createElement('span');papan.append(isiPapan);
  let papanSampai=0;const tutupPapan=()=>{papanSampai=0;papan.style.display='none'};
  const tombolTutup=document.createElement('button');tombolTutup.textContent='✕';tombolTutup.title='Tutup';tombolTutup.style.cssText='position:absolute;right:4px;top:4px;width:24px;height:24px;min-height:24px;padding:0;pointer-events:auto;border-radius:6px';tombolTutup.onclick=tutupPapan;papan.append(tombolTutup);
- const tulis=()=>{isiPapan.textContent=`Mancing otomatis: ${sesi.n} tangkapan · ${sesi.koin} koin${sesi.lepas?` · ${sesi.lepas} dilepas`:''}\n${sesi.akhir.join('\n')}`};
+ const tulis=()=>{isiPapan.innerHTML=`Mancing otomatis: ${sesi.n} tangkapan · ${sesi.koin} koin${sesi.lepas?` · ${sesi.lepas} dilepas`:''}\n${sesi.akhir.join('\n')}`};
  const hentiAuto=(sebab:string)=>{if(!auto)return;auto=false;henti();papanSampai=jam+6;o.info(`Mancing otomatis berhenti: ${sebab}. ${sesi.n} tangkapan, senilai ${sesi.koin} koin`)};
  const isiTas=()=>Object.entries(o.isi()).reduce((a,[k,n])=>a+(IKAN[k]||KUNCI_IKAN.has(k)?n:0),0);
- const catatHasil=(teks:string,k:string)=>{if(!auto)return;if(k){sesi.n++;sesi.koin+=BARANG_IKAN.find(x=>x.kunci===k)?.jual??({nila:6,lele:8,mas:14,gurame:20} as Record<string,number>)[k]??0}else sesi.lepas++;sesi.akhir=[teks.split(' · ').slice(0,2).join(' · '),...sesi.akhir].slice(0,3);tulis()};
+ const catatHasil=(teks:string,k:string,ik:string)=>{if(!auto)return;if(k){sesi.n++;sesi.koin+=BARANG_IKAN.find(x=>x.kunci===k)?.jual??({nila:6,lele:8,mas:14,gurame:20} as Record<string,number>)[k]??0}else sesi.lepas++;sesi.akhir=[`<svg viewBox="0 0 24 24" style="width:22px;height:22px;vertical-align:middle">${IKON_LAUT[ik]??''}</svg> ${teks.split(' · ').slice(0,2).join(' · ')}`,...sesi.akhir].slice(0,3);tulis()};
  const tbAuto=tom('Mancing Otomatis',()=>{if(auto)return hentiAuto('tombol berhenti');if(!o.siap('pancing'))return;if(!titikAir())return o.info('Hadapkan ke air dulu');auto=true;jedaAuto=0;papanSampai=0;Object.assign(sesi,{n:0,koin:0,lepas:0,akhir:[]});tulis()},jl);
  const jalanAuto=(dt:number)=>{const S=o.S();
   if(o.pegang()!=='pancing')return hentiAuto('joran disimpan');if(S.stamina<15)return hentiAuto('stamina habis');if(S.haus<20)return hentiAuto('kamu kehausan');if(isiTas()>=BATAS)return hentiAuto(`tas penuh (${BATAS} hasil tangkapan)`);
@@ -106,22 +107,22 @@ export function pasangKebun(o:{S:()=>{stamina:number,haus:number},siap:(k:string
    g.add(buah);o.scene.add(g);return{x,z,siap:0,buah}})}
  const jr=pasangJoran(o.scene,(o as any).cam,pelampung);
  return{uji:{aksi:()=>aksi?.(),label:()=>ak.textContent,benih:(k:string)=>benih=k,buka,data:o.data},
-  muat(){auto=false;papanSampai=0;papan.style.display='none';henti();masak=null;panel.style.display='none';jenisPanel='';rupa.forEach(v=>v[1].removeFromParent());rupa.clear()},
+  muat(){jr.batal();auto=false;papanSampai=0;papan.style.display='none';henti();masak=null;panel.style.display='none';jenisPanel='';rupa.forEach(v=>v[1].removeFromParent());rupa.clear()},
   tick(dt:number,main:boolean){jam+=dt;if(main&&!pohon)tanamPisang();pohon?.forEach(p=>{if(main)p.siap-=dt;p.buah.visible=p.siap<=0});
    sirip.forEach(f=>f.visible=false);renang(Math.min(dt,.05),o.pos());if(main){
     for(const p of o.data()){const kaca=o.rumahKaca(p[1],p[2]);if(p[4]>0){p[4]-=dt*(kaca?.35:1);if(p[0])p[3]=Math.min(1,p[3]+dt/TANAMAN[p[0]][3]*(kaca?1.6:1))}}
     if(masak&&(masak[1]-=dt)<=0){o.ubah(masak[0],1);o.info('Matang: '+BARANG[masak[0]].n);masak=null;simpan()}
     const f=pancing;if(f){f.w-=dt;pelampung.position.y=.08+Math.sin(jam*3)*.03-(f.fase?.12+Math.sin(jam*18)*.08:0);
-     if(f.fase===0&&f.w<=0){f.fase=1;f.w=6;o.info('Ikan menyambar! Ketuk TARIK');o.suara()}
+     if(f.fase===0&&f.w<=0){f.fase=1;f.w=6;const q=o.pos();if(q.z>=-60)f.h=tangkap(zonaPancing(q,o.tinggi,laut.dermaga,!!laut.kapal),'p');o.info('Ikan menyambar! Ketuk TARIK');o.suara()}
      else if(f.fase===1){f.tarik-=dt*22;if(f.tarik>=100){const q=o.pos(),z=q.z<-60?'T':zonaPancing(q,o.tinggi,laut.dermaga,!!laut.kapal);
-        if(z==='T'){let r=Math.random()*71;const[k,v]=['nila','lele','mas','gurame'].map(k=>[k,IKAN[k]] as const).find(([,v])=>(r-=v[2])<0)??['nila',IKAN.nila];const berat=v[3]+Math.random()*(v[4]-v[3]);o.ubah(k,1);const teks=`${v[0]} · ${Math.round(20+Math.cbrt(berat)*22)} cm · ${berat.toFixed(1)} kg`;o.info(teks);catatHasil(teks,k)}
-        else{const h=tangkap(z,'p');if(h.kunci)o.ubah(h.kunci,1);else dispatchEvent(new Event('fs-lepas'));o.info(h.teks);catatHasil(h.teks,h.kunci)}
-        henti();jr.dapat();simpan()}
+        let hasil;if(z==='T'){let r=Math.random()*71;const[k,v]=['nila','lele','mas','gurame'].map(k=>[k,IKAN[k]] as const).find(([,v])=>(r-=v[2])<0)??['nila',IKAN.nila];const berat=v[3]+Math.random()*(v[4]-v[3]);o.ubah(k,1);const cm=Math.round(20+Math.cbrt(berat)*22),teks=`${v[0]} · ${cm} cm · ${berat.toFixed(1)} kg`;o.info(teks);catatHasil(teks,k,k);hasil={bentuk:'ikan',warna:v[1],nama:v[0],ikon:k,cm,kg:berat,legendaris:false}}
+        else{const h=f.h??tangkap(z,'p');if(h.kunci)o.ubah(h.kunci,1);else dispatchEvent(new Event('fs-lepas'));o.info(h.teks);catatHasil(h.teks,h.kunci,h.data.ikon);hasil=h.data}
+        henti();if(hasil)jedaAuto=jr.dapat(hasil)+.3;simpan()}
       else if(f.tarik<=0||f.w<=0){o.info('Ikan lepas');henti()}}}}
    if(auto&&main)jalanAuto(dt);if(pancing&&o.pegang()!=='pancing')henti();papan.style.display=main&&(auto||jam<papanSampai)?'block':'none';
    jl.style.display=main&&(pancing||o.pegang()==='pancing'||isi('pancing'))&&titikAir()?'flex':'none';
    const tl=pancing?'Batal':'Lempar Pancing',tt=pancing?.fase===1?`Tarik ${Math.round(pancing.tarik)}%`:'Tarik';const ta=auto?'Berhenti Otomatis':'Mancing Otomatis';if(tbAuto.textContent!==ta)tbAuto.textContent=ta;if(lempar.textContent!==tl)lempar.textContent=tl;if(tarik.textContent!==tt)tarik.textContent=tt;tarik.disabled=pancing?.fase!==1;
-   jr.tick(dt,pancing?pancing.fase:null);cipratan.visible=pancing?.fase===1;if(cipratan.visible){cipratan.position.copy(pelampung.position).setY(.12);cipratan.scale.setScalar(1+(jam*2%1)*2);cipratan.material.opacity=1-jam*2%1}
+   jr.tick(dt,pancing?pancing.fase:null,pancing?.tarik,pancing?.h?.data);cipratan.visible=pancing?.fase===1;if(cipratan.visible){cipratan.position.copy(pelampung.position).setY(.12);cipratan.scale.setScalar(1+(jam*2%1)*2);cipratan.material.opacity=1-jam*2%1}
    asap.visible=!!masak;if(masak){const t=o.pos();asap.position.set(t.x-Math.sin(o.yaw()),t.y+(jam%1),t.z-Math.cos(o.yaw()));asap.scale.setScalar(.5+jam%1)}
    o.data().forEach(bentuk);const a=main?cari():null;aksi=a?.[1]??null;ak.style.display=a?'block':'none';if(a&&ak.textContent!==a[0]+'')ak.textContent=a[0]+'';
    if(jenisPanel==='kebun'&&(segar-=dt)<0){segar=1;isiPanel()}}}}

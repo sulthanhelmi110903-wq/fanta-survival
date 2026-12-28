@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {legendaris} from './gerak';
 // Zona: P pantai, D dermaga, L laut dalam, B dari perahu. Alat: p pancing, j jaring.
 // kunci,nama,zona,alat,peluang,cmMin,cmMax,kgMax,harga jual ukuran sedang,warna,bentuk
 type S=[string,string,string,string,number,number,number,number,number,string,string];
@@ -68,17 +69,20 @@ export function tangkap(zona:string,alat:'p'|'j'){
   const ada=SPESIES.filter(s=>s[2].includes(zona)&&s[3].includes(alat));let r=Math.random()*ada.reduce((a,s)=>a+s[4],0);
   const s=ada.find(x=>(r-=x[4])<0)??ada[0],t=Math.random()**2.4,i=t<.2?0:t<.55?1:t<.85?2:3,cm=Math.round(s[5]+(s[6]-s[5])*t),kg=s[7]*(cm/s[6])**3;
   const langka=s[4]<=3||i===3?'Langka':s[4]<=8||i===2?'Jarang':'Umum',[akhir,u,f]=UKURAN[i];
-  if(!s[8])return{kunci:'',teks:`${s[1]} · ${cm} cm · satwa dilindungi, dilepas kembali ke laut`};
-  return{kunci:s[0]+akhir,teks:`${s[1]} ${u} · ${cm} cm · ${kg<1?Math.round(kg*1000)+' g':kg.toFixed(1).replace('.',',')+' kg'} · ${langka} · jual ${Math.max(1,Math.round(s[8]*f))} koin`};
+  const data={ikon:s[0],bentuk:s[10],warna:s[9],nama:`${s[1]} ${u}`,cm,kg,legendaris:!!s[8]&&legendaris(i,s[4],kg),dilepas:!s[8]};
+  if(!s[8])return{data,kunci:'',teks:`${s[1]} · ${cm} cm · satwa dilindungi, dilepas kembali ke laut`};
+  return{data,kunci:s[0]+akhir,teks:`${s[1]} ${u} · ${cm} cm · ${kg<1?Math.round(kg*1000)+' g':kg.toFixed(1).replace('.',',')+' kg'} · ${langka} · jual ${Math.max(1,Math.round(s[8]*f))} koin`};
 }
 export function zonaPancing(q:{x:number,z:number},tinggi:(x:number,z:number)=>number,dermaga:number,perahu:boolean){
   if(perahu)return'B';if(Math.abs(q.x-12)<4&&q.z>dermaga-2&&q.z<dermaga+18)return'D';return tinggi(q.x,q.z)<-1.6?'L':'P';
 }
 
 // Ikan yang terlihat berenang di sekitar pemain.
+const bola=new THREE.SphereGeometry(.5,10,8),kerucut=new THREE.ConeGeometry(.5,1,6);
+const bahan=new Map<string,THREE.MeshStandardMaterial>();
+function cat(w:string,redup=1){const k=w+redup;let m=bahan.get(k);if(!m){m=new THREE.MeshStandardMaterial({color:w,roughness:.45,metalness:.15,transparent:true,opacity:.7,depthWrite:false});m.color.multiplyScalar(redup);bahan.set(k,m)}return m}
 function bentuk(j:string,w:string){
-  const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:w,roughness:.45,metalness:.15,transparent:true,opacity:.7,depthWrite:false}),gelap=m.clone();gelap.color.multiplyScalar(.6);
-  const bola=new THREE.SphereGeometry(.5,10,8),kerucut=new THREE.ConeGeometry(.5,1,6);
+  const g=new THREE.Group(),m=cat(w),gelap=cat(w,.6);
   const t=(geo:THREE.BufferGeometry,sx:number,sy:number,sz:number,x=0,y=0,z=0,mt=m)=>{const s=new THREE.Mesh(geo,mt);s.scale.set(sx,sy,sz);s.position.set(x,y,z);g.add(s);return s};
   // panjang badan 1 satuan, kepala ke +z
   if(j==='pari'){t(bola,1.1,.08,.7);t(kerucut,.03,.8,.03,0,0,-.7).rotation.x=-Math.PI/2}
@@ -87,7 +91,7 @@ function bentuk(j:string,w:string){
   else if(j==='bulubabi'){t(bola,.5,.4,.5);for(let i=0;i<14;i++){const a=i*.9,e=(i%4)*.4-.3,d=new THREE.Vector3(Math.sin(a)*Math.cos(e),Math.abs(Math.sin(e))+.15,Math.cos(a)*Math.cos(e)).normalize();t(kerucut,.04,.6,.04,d.x*.4,d.y*.4,d.z*.4,gelap).quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d)}}
   else if(j==='teripang'){t(bola,.35,.25,1);for(let i=0;i<8;i++)t(bola,.07,.07,.07,(i%2?.1:-.1),.1,i*.1-.35,gelap)}
   else if(j==='ubur'){t(bola,.8,.45,.8);for(let i=0;i<6;i++)t(kerucut,.05,.7,.05,Math.sin(i)*.22,-.42,Math.cos(i)*.22,gelap).rotation.x=Math.PI}
-  else if(j==='ular'){for(let i=0;i<12;i++)t(bola,.09,.09,.13,Math.sin(i*.9)*.09,0,.5-i*.09,i%2?gelap:new THREE.MeshStandardMaterial({color:'#e8e4d4',transparent:true,opacity:.7,depthWrite:false}))}
+  else if(j==='ular'){for(let i=0;i<12;i++)t(bola,.09,.09,.13,Math.sin(i*.9)*.09,0,.5-i*.09,i%2?gelap:cat('#e8e4d4'))}
   else if(j==='kudalaut'){for(let i=0;i<9;i++){const r=.16-i*.013;t(bola,r,r*1.3,r,0,.35-i*.09,i>5?(i-5)*.07:0)}t(kerucut,.07,.25,.07,0,.38,.16,gelap).rotation.x=Math.PI/2}
   else if(j==='penyu'){t(bola,.75,.3,.85);t(bola,.24,.18,.3,0,0,.5,gelap);for(const x of[-1,1])for(const z of[.22,-.3])t(bola,.45,.05,.18,x*.42,-.04,z,gelap).rotation.y=x*(z>0?-.5:.6)}
   else if(j==='sotong'){t(bola,.5,.22,.75,0,0,.05);t(bola,.68,.03,.7,0,0,.05,gelap);for(const x of[-.12,-.04,.04,.12])t(kerucut,.05,.35,.05,x,0,-.45,gelap).rotation.x=-Math.PI/2}
@@ -96,7 +100,7 @@ function bentuk(j:string,w:string){
   else if(j==='cumi'){t(kerucut,.3,.7,.22,0,0,.1).rotation.x=Math.PI/2;for(const x of[-.07,0,.07])t(kerucut,.04,.45,.04,x,0,-.45,gelap).rotation.x=-Math.PI/2}
   else{const tb=j==='panjang'||j==='marlin'?.16:j==='gemuk'?.42:j==='lobster'||j==='udang'?.18:.28;
     t(bola,tb*.6,tb,.8);const ekor=t(kerucut,.04,.22,tb*1.3,0,0,-.46,gelap);ekor.rotation.x=Math.PI/2;g.userData.ekor=ekor;
-    for(const x of[-1,1])t(bola,.035,.035,.035,x*tb*.24,tb*.15,.28,new THREE.MeshStandardMaterial({color:'#111'}));
+    for(const x of[-1,1])t(bola,.035,.035,.035,x*tb*.24,tb*.15,.28,cat('#111111'));
     if(j==='hiu'||j==='marlin'||j==='tuna')t(kerucut,.04,j==='tuna'?.16:.26,.2,0,tb*.6,0,gelap);
     if(j==='marlin')t(kerucut,.04,.45,.04,0,0,.6,gelap).rotation.x=Math.PI/2;
     if(j==='lobster')for(const x of[-1,1])t(bola,.12,.08,.25,x*.14,0,.45)}

@@ -98,3 +98,10 @@ Menu LANJUTKAN/GAME BARU/MUAT GAME/MODE BERTAHAN/CARA BERMAIN/PENGATURAN/KREDIT/
 
 ## v2.1.0 Ultimate tahap 1 + fix perahu
 Air kedalaman/busa tepi, bayangan kontak pohon, bintang malam, perahu tegak kemudi joystick maju/mundur/belok (tabrakan dangkal/dermaga, turun dekat dermaga/pantai).
+
+## v3.0.0 Animasi hasil tangkap
+Gerak per jenis (src/gerak.ts, src/pamer.ts): ikan menggelepar, hiu/marlin lebih kuat, pari mengepak, udang/lobster melengkung, kepiting mencapit, cumi/sotong/gurita bertentakel, ular meliuk. Percikan dan gelombang mengikuti berat, kartu nama + ukuran + berat. Legendaris (Raksasa langka atau berat): perlawanan bergelombang, lompatan lambat, cahaya emas, banner LEGENDARIS. Joran melengkung dan benang bergetar. Geometry/material ikan berenang kini dipakai ulang (sebelumnya menumpuk).
+Status: build tsc+vite lolos saat integrasi; uji tampilan HP menunggu pemilik.
+
+## v3.1.0 Ikon hasil laut
+66 spesies laut + 4 ikan air tawar punya ikon SVG sendiri (src/ikonlaut.ts), tampil di tas, panel bawah, toko, kartu hasil tangkap, dan papan mancing otomatis. Build tsc+vite lolos saat integrasi; uji di HP menunggu pemilik.
