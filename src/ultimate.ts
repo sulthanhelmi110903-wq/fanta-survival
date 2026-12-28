@@ -19,13 +19,17 @@ export function pasangUltimate(scene:THREE.Scene,cam:THREE.Camera,tinggi:(x:numb
   const bintang=new THREE.Points(gB,new THREE.PointsMaterial({color:'#e8efff',size:1.6,sizeAttenuation:false,transparent:true,opacity:0,depthWrite:false,fog:false}));
   bintang.frustumCulled=false;scene.add(bintang);
   const surya=scene.children.find(o=>(o as THREE.DirectionalLight).isDirectionalLight) as THREE.DirectionalLight|undefined;
+  // kunang-kunang malam di sekitar pemain
+  const kk=new Float32Array(60*3);for(let i=0;i<60;i++)kk.set([(Math.random()-.5)*26,.3+Math.random()*2.2,(Math.random()-.5)*26],i*3);
+  const gK=new THREE.BufferGeometry();gK.setAttribute('position',new THREE.BufferAttribute(kk,3));
+  const kunang=new THREE.Points(gK,new THREE.PointsMaterial({color:'#e6ff7a',size:.09,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));kunang.frustumCulled=false;kunang.visible=false;scene.add(kunang);
   const kilat=document.createElement('div');kilat.id='kilat-rusak';
   kilat.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;background:radial-gradient(transparent 55%,rgba(190,20,10,.55))';
   document.body.append(kilat);let kilatT=0;
   addEventListener('fs-buru',()=>{kilatT=.6});
   let terakhir=new THREE.Vector3(1e9,0,1e9),kaki=0;
   return function tickUltimate(w:number,dt:number,diMenu:boolean){
-    if(surya){const malam=surya.intensity<=.5&&surya.color.b>surya.color.r&&!diMenu,m=bintang.material as THREE.PointsMaterial;m.opacity+=((malam?.9:0)-m.opacity)*Math.min(1,dt*2);bintang.visible=m.opacity>.02;bintang.position.copy(cam.position)}
+    if(surya){const malam=surya.intensity<=.5&&surya.color.b>surya.color.r&&!diMenu,m=bintang.material as THREE.PointsMaterial;m.opacity+=((malam?.9:0)-m.opacity)*Math.min(1,dt*2);bintang.visible=m.opacity>.02;bintang.position.copy(cam.position);kunang.visible=malam;if(malam){kunang.position.set(cam.position.x+Math.sin(w*.3),cam.position.y-1.7+Math.sin(w*.9)*.15,cam.position.z+Math.cos(w*.23));(kunang.material as THREE.PointsMaterial).opacity=.55+Math.sin(w*3)*.4}}
     const p=cam.position;daun.position.set(p.x,p.y-1,p.z);
     const a=gDaun.attributes.position as THREE.BufferAttribute;
     for(let i=0;i<N;i++){let y=a.getY(i)-dt*(.35+Math.sin(fase[i])*.15);if(y<0)y=7;

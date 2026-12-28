@@ -80,7 +80,7 @@ normal=normalize(normal+mat3(viewMatrix)*vec3(r.x,0.,r.y)*.07*redam);`);
   const mBatang=new THREE.MeshStandardMaterial({color:'#8d7458',map:kayuT,normalMap:peta(kayuT,2),roughnessMap:kayuT,roughness:1}),mDaun=rim(new THREE.MeshStandardMaterial({map:daunT,normalMap:peta(daunT,1.4),side:THREE.DoubleSide,roughness:.8}),'1.,.72,.35',.16);
   const pohon=(g:THREE.BufferGeometry,m:THREE.Material)=>sebar(g,m,90,1.4,7,o=>{const s=o.scale.x;o.rotation.x=(hash(o.position.x,1)-.5)*.2;o.rotation.z=(hash(o.position.z,2)-.5)*.2;o.scale.y=s*(.75+hash(s,4)*.55)});
   const palem=[pohon(batang,mBatang),...pelepah.map(g=>pohon(g,mDaun))];
-  const batu=new THREE.IcosahedronGeometry(1,3),rp=batu.attributes.position,v=new THREE.Vector3();
+  const batu=new THREE.IcosahedronGeometry(1,2),rp=batu.attributes.position,v=new THREE.Vector3();
   for(let i=0;i<rp.count;i++){v.fromBufferAttribute(rp,i);v.multiplyScalar(.7+noise(v.x*2+v.y,v.z*2)*.55);rp.setXYZ(i,v.x,v.y*.65,v.z)}
   batu.computeVertexNormals();
   const warnai=(im:THREE.InstancedMesh)=>{const w=new THREE.Color();for(let i=0;i<im.count;i++)im.setColorAt(i,w.setHSL(.09+hash(i,31)*.14,.25,.72+hash(i,17)*.24))};
@@ -118,7 +118,12 @@ normal=normalize(normal+mat3(viewMatrix)*vec3(r.x,0.,r.y)*.07*redam);`);
   // rumput rapat hanya di sekitar pemain (LOD): dibangun ulang tiap pindah 3 m, mengecil di tepi
   const dekat=new THREE.InstancedMesh(rumput.geometry,rumput.material,6000);dekat.frustumCulled=false;dekat.receiveShadow=true;dekat.count=0;scene.add(dekat);
   let kx=1e9,kz=1e9,kr=-1;
-  const rapat=(px:number,pz:number,r:number)=>{if(Math.hypot(px-kx,pz-kz)<3&&r===kr)return;kx=px;kz=pz;kr=r;let n=0;const s=.42,m=Math.ceil(r/s),ix=Math.round(px/s),iz=Math.round(pz/s);
+  const jauh=new THREE.InstancedMesh(mergeGeometries(kartu.slice(0,55))!,mTajuk,hutanD.count);jauh.count=0;jauh.receiveShadow=true;scene.add(jauh);
+  const semua=Array.from({length:hutanD.count},(_,i)=>{const mx=new THREE.Matrix4(),w=new THREE.Color();hutanD.getMatrixAt(i,mx);hutanD.getColorAt(i,w);return{mx,w,p:new THREE.Vector3().setFromMatrixPosition(mx)}});
+  hutanD.frustumCulled=jauh.frustumCulled=false;
+  const lod=(px:number,pz:number)=>{let a=0,b=0;for(const t of semua){const m=Math.hypot(t.p.x-px,t.p.z-pz)<42?hutanD:jauh,i=m===hutanD?a++:b++;m.setMatrixAt(i,t.mx);m.setColorAt(i,t.w)}
+    for(const [m,n] of [[hutanD,a],[jauh,b]] as const){m.count=n;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}};
+  const rapat=(px:number,pz:number,r:number)=>{if(Math.hypot(px-kx,pz-kz)<3&&r===kr)return;kx=px;kz=pz;kr=r;lod(px,pz);let n=0;const s=.42,m=Math.ceil(r/s),ix=Math.round(px/s),iz=Math.round(pz/s);
     for(let a=ix-m;a<=ix+m;a++)for(let b=iz-m;b<=iz+m;b++){if(n>=6000)break;const h1=hash(a,b),h2=hash(b+31,a),x=(a+h1-.5)*s,z=(b+h2-.5)*s,j=Math.hypot(x-px,z-pz);if(j>r)continue;
       const y=tinggi(x,z);if(y<1.4||y>9||Math.abs(tinggi(x+.6,z)-y)>.5)continue;
       d.position.set(x,y-.02,z);d.rotation.set(0,h1*6.28,0);d.scale.setScalar((.55+h2*.7)*Math.min(1,(r-j)/4));d.updateMatrix();

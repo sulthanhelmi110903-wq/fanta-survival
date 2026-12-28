@@ -139,8 +139,8 @@ function gambar(){
   const t=badan.translation();orang.position.set(t.x,t.y,t.z);orang.visible=diMenu;if(diMenu){orang.position.set(raft.position.x-2.4,tinggi(raft.position.x-2.4,raft.position.z+1)+.95,raft.position.z+1);orang.rotation.y=2.6}dunia.uT.value=w;if(!diMenu)dunia.rapat(cam.position.x,cam.position.z,[0,9,13,16][q]);laut.waktu=w;gumpalan(w,[0,6,11,16][q]);
   const kepala=new THREE.Vector3(t.x,t.y+(surv.tunggang()?1.9:kendara.aktif?1.15:.75)+Math.sin(w*1.7)*.012+Math.abs(Math.sin(fase))*.05,t.z);
   const lihat=new THREE.Vector3(0,0,-1).applyEuler(new THREE.Euler(pitch,yaw,0,'YXZ'));
-  if(diMenu){const r=raft.position;cam.position.set(r.x+7.5+Math.sin(w*.05)*2.2,r.y+2.6+Math.sin(w*.07)*.4,r.z+5+Math.cos(w*.05)*2.2);cam.lookAt(r.x-2.2,r.y+1.3,r.z+1.6)}else{cam.position.copy(kepala);cam.lookAt(kepala.add(lihat))}
-  lengan.visible=!diMenu;lengan.position.y=-.32+Math.abs(Math.sin(fase))*.025;
+  if(diMenu){const r=raft.position;cam.position.set(r.x-10+Math.sin(w*.04)*1.5,r.y+2.5+Math.sin(w*.06)*.25,r.z+7+Math.cos(w*.033)*1.5);cam.lookAt(r.x+1+Math.sin(w*.025),r.y+1.9,r.z-4)}else{cam.position.copy(kepala);cam.lookAt(kepala.add(lihat))}
+  lengan.visible=!diMenu;document.body.classList.toggle('di-menu',diMenu);lengan.position.y=-.32+Math.abs(Math.sin(fase))*.025;
   surya.position.set(t.x,t.y,t.z).addScaledVector(arah,70);surya.target.position.set(t.x,t.y,t.z);
   debu.position.set(t.x+Math.sin(w*.2),t.y+1+Math.sin(w*.5)*.4,t.z);debu.rotation.y=w*.02;
   if(buf.burung&&(waktuBurung-=d)<0){putar(buf.burung,.3,4);waktuBurung=5+Math.random()*8}

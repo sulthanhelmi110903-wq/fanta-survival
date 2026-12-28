@@ -202,7 +202,7 @@ export function pasangHewan(o:{S:()=>{air:number},sumur:()=>boolean,siap:(k:stri
     r.makan-=dt;
     if(r.mixer&&r.klip){const gb=GLB[h.j],keadaan=h.j==='labalaba'&&d<1.6?'serang':r.makan>0?'makan':lelap?'tidur':((h as any).tgg??v)>1.6?'lari':((h as any).tgg??v)>0?'jalan':'diam',nama=gb[2][keadaan]||gb[2].diam;
      if(r.anim!==nama){const klip=r.klip.find(c=>c.name===nama||c.name.endsWith('|'+nama));if(klip){const baru=r.mixer.clipAction(klip);baru.reset().setLoop(THREE.LoopRepeat,Infinity).fadeIn(.25).play();if(r.aksiAnim&&r.aksiAnim!==baru)r.aksiAnim.fadeOut(.25);r.aksiAnim=baru;r.anim=nama}}
-     if(d<40)r.mixer.update(Math.min(dt,.05))}
+     r.g.visible=d<75;if(d<40)r.mixer.update(Math.min(dt,.05))}
     const s=performance.now()*.004*(2+v);r.kaki.forEach((q,i)=>q.rotation.x=v?Math.sin(s*2+(i===1||i===2?3.14:0))*.6:0);
     r.kepala.rotation.x=lelap?.5:!v&&Math.sin(s*.3+h.hx)>0?.9+Math.sin(s*2)*.1:0}
    if(main&&(kawinCek-=dt)<0){kawinCek=5;const s=cariPasangan(o.data());if(s){const[a,b]=s;a.kawin=b.kawin=420;const x=(a.x+b.x)/2,z=(a.z+b.z)/2;
