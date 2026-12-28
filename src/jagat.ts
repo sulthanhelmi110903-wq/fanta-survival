@@ -2,6 +2,7 @@ import {pasangAset} from './aset';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {clone as klonTulang} from 'three/examples/jsm/utils/SkeletonUtils.js';
 import {ahli} from './ahli';
+import {pasangRumahWarga} from './rumahwarga';
 // Tahap 10: musim dan badai, musuh malam, warga, event harian, mode kreatif.
 import * as THREE from 'three';
 import {tumpang} from './tumpang';
@@ -15,6 +16,7 @@ export function pasangJagat(o:any){
  const hud=document.getElementById('hud')!,el=(t:string,id:string)=>{const e=document.createElement(t);e.id=id;hud.append(e);return e};
  const css=document.createElement('style');css.textContent=`#jg{position:fixed;right:10px;top:120px;width:104px;min-height:34px;pointer-events:auto;z-index:3}#jc{position:fixed;left:50%;transform:translateX(-50%);top:84px;font-size:11px;background:#06141ac0;padding:3px 10px;border-radius:8px;white-space:nowrap}
 #jp{position:fixed;inset:54px 14% 60px;display:none;overflow:auto;z-index:7;pointer-events:auto;background:#081a22f5;border:1px solid #c99752;border-radius:14px;padding:12px;font-size:13px}#jp button,#ja button{min-height:36px;margin:3px}#ja{position:fixed;left:176px;bottom:64px;display:flex;pointer-events:auto}#kilat{position:fixed;inset:0;background:#dfe9ff;opacity:0;pointer-events:none}`;document.head.append(css);
+ const rumah=pasangRumahWarga(o);
  const tb=el('button','jg'),chip=el('div','jc'),aksiB=el('div','ja'),panel=el('div','jp'),kilat=el('div','kilat');tb.textContent='Desa';
  const tombol=(t:string,f:()=>void,ke:Element)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;ke.append(b);return b};
  const simpan=()=>dispatchEvent(new Event('fs-simpan')),S=()=>o.S(),J=()=>S().jagat,kreatif=()=>document.body.dataset.kreatif==='1';
@@ -50,16 +52,20 @@ export function pasangJagat(o:any){
  const air=o.scene.children.find((c:any)=>c.geometry?.parameters?.width===900) as THREE.Mesh|undefined;
  type M={g:THREE.Group,x:number,z:number,hp:number,laba:boolean,pagar:number,mixer?:THREE.AnimationMixer,klip?:THREE.AnimationClip[],anim?:string,aksiAnim?:THREE.AnimationAction};
  const glbMusuh=new Map<string,Promise<any>>();const ambilMusuh=(n:string)=>{if(!glbMusuh.has(n))glbMusuh.set(n,new GLTFLoader().loadAsync(`/assets/animals/${n}.glb`).catch(()=>null));return glbMusuh.get(n)!};const musuh:M[]=[],meteor:THREE.Mesh[]=[];
+ // penanda & pendar merah agar musuh terlihat di malam gelap
+ const pendar=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d')!,r=x.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#fff');r.addColorStop(.25,'#ff5a3a');r.addColorStop(1,'rgba(255,40,20,0)');x.fillStyle=r;x.fillRect(0,0,64,64);return new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,fog:false})})();
+ function tandai(g:THREE.Group){const s=new THREE.Sprite(pendar);s.name='penanda';s.position.y=1.55;s.scale.setScalar(.6);g.add(s)}
+ function terangi(akar:THREE.Object3D){akar.traverse((c:any)=>{if(!c.isMesh)return;const satu=(a:any)=>{const b=a.clone();if(b.emissive&&b.emissive.getHex()===0){b.emissive.set('#7a2a1c');b.emissiveIntensity=1}return b};c.material=Array.isArray(c.material)?c.material.map(satu):satu(c.material)})}
  function munculkan(n:number,pusat:{x:number,z:number}){let jadi=0;for(let i=0;i<n;i++){const laba=i%2===1;let x=pusat.x,z=pusat.z,ok=false;
    // coba banyak sudut/jarak: ring tetap 16m di pantai/rakit dulu sering semua jatuh ke air lalu spawn batal diam-diam
    for(let coba=0;coba<48&&!ok;coba++){const a=Math.random()*6.28,r=11+Math.random()*9+(coba>30?9:0);x=pusat.x+Math.cos(a)*r;z=pusat.z+Math.sin(a)*r;ok=o.tinggi(x,z)>.5}
    if(!ok)continue;jadi++;const g=new THREE.Group(),m=bahan(laba?'#2a2030':'#3b3b44'),mata=bahan('#000','#ff3a1a');
    bagian(g,new THREE.SphereGeometry(.45,12,9),m,0,.55,0).scale.set(1,.8,laba?1:1.6);bagian(g,new THREE.SphereGeometry(.26,10,8),m,0,.75,.65);for(const s of[-1,1])bagian(g,new THREE.SphereGeometry(.05,6,5),mata,s*.11,.82,.88);
    for(let k=0;k<(laba?8:4);k++){const s=k%2?1:-1,p=(k>>1)*(laba?.28:.8)-.4;bagian(g,new THREE.CylinderGeometry(.05,.04,laba?.9:.6,6),m,s*(laba?.6:.28),.3,p).rotation.z=laba?s*.9:0}
-   g.position.set(x,o.tinggi(x,z),z);o.scene.add(g);const e:M={g,x,z,hp:laba?90:60,laba,pagar:0};musuh.push(e);
+   g.position.set(x,o.tinggi(x,z),z);terangi(g);tandai(g);o.scene.add(g);const e:M={g,x,z,hp:laba?90:60,laba,pagar:0};musuh.push(e);
    ambilMusuh(laba?'laba-laba':'serigala').then(gl=>{if(!gl||!musuh.includes(e))return;const m=klonTulang(gl.scene);m.traverse((c:any)=>{if(c.isMesh){c.castShadow=c.receiveShadow=true;c.frustumCulled=false;if(!laba&&c.material?.color){c.material=c.material.clone();c.material.color.multiply(new THREE.Color('#8a8f9a'))}}});
-    const bb=new THREE.Box3().setFromObject(m),sz=bb.getSize(new THREE.Vector3()),target=laba?1.15:1.05,k=target/Math.max(sz.y,.001);m.scale.setScalar(k);const b2=new THREE.Box3().setFromObject(m);m.position.set(-(b2.min.x+b2.max.x)/2,-b2.min.y,-(b2.min.z+b2.max.z)/2);
-    g.children.forEach(c=>c.visible=false);g.add(m);e.mixer=new THREE.AnimationMixer(m);e.klip=gl.animations;e.anim=''})}return jadi}
+    m.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(m,true),sz=bb.getSize(new THREE.Vector3()),target=laba?1.15:1.05,k=target/Math.max(sz.y,.001);if(!(sz.y>.001&&Number.isFinite(k)))return;m.scale.multiplyScalar(k);m.updateMatrixWorld(true);const b2=new THREE.Box3().setFromObject(m,true);m.position.set(-(b2.min.x+b2.max.x)/2,-b2.min.y,-(b2.min.z+b2.max.z)/2);
+    terangi(m);g.children.forEach(c=>{if(c.name!=='penanda')c.visible=false});g.add(m);e.mixer=new THREE.AnimationMixer(m);e.klip=gl.animations;e.anim=''})}return jadi}
  const hapusMusuh=(e:M)=>{e.g.removeFromParent();musuh.splice(musuh.indexOf(e),1)};
  const terang=(x:number,z:number)=>S().api.some((a:number[])=>Math.hypot(a[0]-x,a[1]-z)<6)||(jarak(x,z)<5&&(o.terpilih()==='obor'||!!S().lentera));
  function serang(e:M){const k=o.terpilih();if(!['tombak','pisau','kapak'].includes(k))return o.info('Pilih tombak, pisau, atau kapak di panel bawah');hantam=.5;e.hp-=(k==='tombak'?45:30)+15*ahli.buru;sfx('tebang');
@@ -87,7 +93,7 @@ export function pasangJagat(o:any){
   const k=d.map(x=>x[0]).join();if(k!==kunci){kunci=k;aksiB.innerHTML='';for(const[n,f]of d)tombol(n,f,aksiB)}else d.forEach(([,f],i)=>(aksiB.children[i] as HTMLButtonElement).onclick=f)}
  const uji={badai:()=>{siaga=.1},serbu:()=>munculkan(6,o.pos()),musuh};
  return{uji,
-  muat(){musuh.slice().forEach(hapusMusuh);meteor.splice(0).forEach(m=>m.removeFromParent());S().jagat={...awalJagat(),...S().jagat};badai=siaga=0;terbang=false;berikut=150;ikanLalu=-1;hariLalu=0;panel.style.display='none';if(air)air.scale.y=1;kilat.style.opacity='0';
+  muat(){musuh.slice().forEach(hapusMusuh);rumah.muat();meteor.splice(0).forEach(m=>m.removeFromParent());S().jagat={...awalJagat(),...S().jagat};badai=siaga=0;terbang=false;berikut=150;ikanLalu=-1;hariLalu=0;panel.style.display='none';if(air)air.scale.y=1;kilat.style.opacity='0';
    // muat di tengah badai dulu meninggalkan kabut 2,6x selamanya; pulihkan ke dasar & izinkan gelombang malam sesi ini
    const fog=o.scene.fog as THREE.FogExp2;if(kabut)fog.density=kabut;kabut=0;kuatBadai=0;kabutTerapan=0;hujan.visible=false;jedaSpawn=0;sapaMalam=false},
   tick(dt:number,main:boolean){const qp=o.pos();orang.forEach(g=>{const l=g.getObjectByName('label-nama');if(l)l.visible=main&&Math.hypot(g.position.x-qp.x,g.position.z-qp.z)<38});npc.forEach(n=>{if(n&&Math.hypot(n.x-qp.x,n.z-qp.z)<60)n.mixer.update(Math.min(dt,.05))});musuh.forEach(e=>{if(Math.hypot(e.x-qp.x,e.z-qp.z)<60)e.mixer?.update(Math.min(dt,.05))});if(!main)return;t+=dt;const s=S(),q=o.pos(),musim=Math.floor((s.hari-1)/5)%3,malam=s.jam>=19||s.jam<5;
@@ -120,11 +126,11 @@ export function pasangJagat(o:any){
      if(n>0){if(!sapaMalam)o.info(serbu?'Serangan! Kawanan menuju basemu':'Hewan buas berkeliaran. Dekat api lebih aman');sapaMalam=true;J().malam=s.hari;jedaSpawn=50}
      else jedaSpawn=5}}
    else if(!malam){if(musuh.length)musuh.slice().forEach(hapusMusuh);jedaSpawn=0;sapaMalam=false}
-   tempur(dt);hantam-=dt;for(const e of musuh.slice()){const dx=q.x-e.x,dz=q.z-e.z,d=Math.hypot(dx,dz)||1,arah=terang(e.x,e.z)?-1:1,v=(e.laba?1.6:2.3)*dt*arah;const nx=e.x+dx/d*v,nz=e.z+dz/d*v;
+   rumah.tick(dt);tempur(dt);hantam-=dt;for(const e of musuh.slice()){const dx=q.x-e.x,dz=q.z-e.z,d=Math.hypot(dx,dz)||1,arah=terang(e.x,e.z)?-1:1,v=(e.laba?1.6:2.3)*dt*arah;const nx=e.x+dx/d*v,nz=e.z+dz/d*v;
     const i=s.bangun.findIndex((p:any)=>p[0]==='pagar'&&Math.hypot(p[1]-nx,p[3]-nz)<1.2);if(i>=0){if((e.pagar+=dt)>12){e.pagar=0;o.hancur(i);o.info('Pagar dirusak musuh')}}else if(d>1.3&&o.tinggi(nx,nz)>.3){e.x=nx;e.z=nz}
     if(d<1.5&&arah>0&&!tumpang.p&&!kreatif())s.sehat-=dt*(e.laba?5:4);e.g.position.set(e.x,o.tinggi(e.x,e.z),e.z);e.g.rotation.y=Math.atan2(dx*arah,dz*arah);
     if(e.mixer&&e.klip){const nama=e.laba?(d<2?'Spider_Attack':'Spider_Walk'):(d<2?'Attack':'Gallop');if(e.anim!==nama){const c=e.klip.find(a=>a.name===nama||a.name.endsWith('|'+nama));if(c){const baru=e.mixer.clipAction(c);baru.reset().fadeIn(.18).play();if(e.aksiAnim&&e.aksiAnim!==baru)e.aksiAnim.fadeOut(.18);e.aksiAnim=baru;e.anim=nama}}}}
-   WARGA.forEach((w,i)=>{const d=J().w[i],p=d.tinggal??[w.x,w.z],n=npc[i];let x=p[0],z=p[1],jalan=false;
+   WARGA.forEach((w,i)=>{const d=J().w[i],p=d.tinggal??(d as any).depan??[w.x,w.z],n=npc[i];let x=p[0],z=p[1],jalan=false;
     if(n){const dp=Math.hypot(n.x-q.x,n.z-q.z);n.sapa-=dt;
      if(dp<4.5){mainKlip(i,n.sapa>0?(i?'Female_Clapping':'Wave'):(i?'Female_Idle':'Idle'));if(n.sapa<-6)n.sapa=3;orang[i].rotation.y=Math.atan2(q.x-n.x,q.z-n.z)}
      else{n.jeda-=dt;const dtj=Math.hypot(n.tx-n.x,n.tz-n.z);

@@ -12,8 +12,12 @@ export function tinggiLama(x:number,z:number){const d=Math.hypot(x,z)/R+(noise(x
   let h=-5+darat*(6.5+noise(x*.1,z*.1)*2+bukit+gunung);
   if(z<-85){const danau=1-THREE.MathUtils.smoothstep(Math.hypot(x+32,z+128),8,16),sungai=x>-32?1-THREE.MathUtils.smoothstep(Math.abs(z+128-Math.sin(x*.09)*9),1.5,5):0;h+=(-1.6-h)*Math.max(danau,sungai)*(h>-1.6?1:0)}
   return h}
-export function tinggi(x:number,z:number){const h=tinggiLama(x,z);
+function tinggiHalus(x:number,z:number){const h=tinggiLama(x,z);
  const rata=THREE.MathUtils.smoothstep(30-Math.hypot((x+2)*.8,z-64),0,10)*THREE.MathUtils.smoothstep(h,-.2,.9);return h+(.95-h)*rata}
+const SIMPUL=new Map<number,number>();
+export function tinggi(x:number,z:number):number{const u=(x+110)/(220/160),v=(z+235)/(345/251);if(u<0||v<0||u>=160||v>=251)return tinggiHalus(x,z);
+ const i=Math.floor(u),k=Math.floor(v),f=u-i,g=v-k,s=(a:number,b:number)=>{const n=b*161+a;let h=SIMPUL.get(n);if(h===undefined){h=tinggiHalus(-110+a*(220/160),-235+b*(345/251));SIMPUL.set(n,h)}return h};
+ const tr=s(i+1,k),bl=s(i,k+1);if(f+g<=1){const tl=s(i,k);return tl+f*(tr-tl)+g*(bl-tl)}const br=s(i+1,k+1);return br+(1-f)*(bl-br)+(1-g)*(tr-br)}
 function butiran(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d')!;
   for(let y=0;y<256;y+=2)for(let x=0;x<256;x+=2){const v=175+Math.random()*80|0;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(x,y,2,2)}
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(45,45);return t}

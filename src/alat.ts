@@ -58,7 +58,7 @@ export function pasangAlat(o:{scene:THREE.Scene,cam:THREE.Camera,raft:THREE.Vect
   muat(){induk.clear();rupa.clear();jaring.visible=false;lempar=0;jedaJaring=jedaSerat=0},
   tick(dt:number,main:boolean){const S=o.S(),q=o.pos();if(main){jedaSerat-=dt;jedaJaring-=dt}
    pisau.visible=false; // GLB pisau POV di survival.tspisau.rotation.x=-.5-Math.max(0,jedaSerat-.8)*2.5;
-   const nyala=main&&!!S.lentera&&!!S.isi.lentera_tangan;lentera.visible=nyala;sinar.intensity=nyala?11+Math.sin(performance.now()/90)*.6:0;
+   const nyala=main&&!!S.lentera&&!!S.isi.lentera_tangan;lentera.visible=nyala;lentera.rotation.z=Math.sin(performance.now()/420)*.14;sinar.intensity=nyala?11+Math.sin(performance.now()/90)*.6:0;
    jaring.visible=lempar>0;if(main&&lempar>0){lempar-=dt;const u=1-lempar/2;jaring.scale.setScalar(.2+Math.min(1,u*2.5));jaring.position.y=.14-Math.max(0,u-.55)*.5;
     if(lempar<=0){const n=1+(Math.random()*3|0);const hasil:string[]=[];let utama:ReturnType<typeof tangkap>['data']|null=null;for(let i=0;i<n;i++){const h=tangkap(zonaPancing(q,o.tinggi,laut.dermaga,!!laut.kapal),'j');if(h.kunci)o.ubah(h.kunci,1);else dispatchEvent(new Event('fs-lepas'));if(!utama||h.data.kg>utama.kg)utama=h.data;hasil.push(h.kunci?h.teks.split(' · ').slice(0,2).join(' '):h.teks.split(' · ')[0]+' (dilepas)')}o.info(`Jaring: ${hasil.join(', ')}`);dispatchEvent(new CustomEvent('fs-tangkapan',{detail:utama}));dispatchEvent(new Event('fs-jaring'));o.suara();simpan()}}
    let dekat:Perangkap|undefined;

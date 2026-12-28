@@ -24,14 +24,14 @@ export function pasangFitur(o:any){ // o: scene,cam,pos,yaw,tinggi,surya,raft,S,
    a[i*6+1]=y;a[i*6+3]=a[i*6]+miring;a[i*6+4]=y+(deras?.75:.5);a[i*6+5]=a[i*6+2]}
   geoTetes.attributes.position.needsUpdate=true;tetes.position.set(q.x,q.y-2.2,q.z)}
  const kotak=(w:number,h:number,d:number,c:string,y:number,ke:THREE.Object3D,x=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,roughness:.9}));m.position.set(x,y,0);m.castShadow=m.receiveShadow=true;ke.add(m)};
- function taruh(jenis:'kasur'|'peti',x:number,z:number){const q=new THREE.Group();q.position.set(x,o.tinggi(x,z),z);
+ function taruh(jenis:'kasur'|'peti',x:number,z:number){const q=new THREE.Group();q.position.set(x,o.tinggi(x,z),z);q.name=jenis;
   if(jenis==='kasur'){kotak(2,.25,1,'#7a5232',.15,q);kotak(1.8,.15,.9,'#c9b184',.35,q);kotak(.4,.15,.7,'#eee3c4',.48,q,-.65)}else{kotak(.9,.55,.6,'#8a6038',.28,q);kotak(.96,.14,.66,'#5c3d22',.62,q)}g.add(q);pasangAset(jenis,q)}
  function pasang(k:'kasur'|'peti'){const q=o.pos(),x=q.x-Math.sin(o.yaw())*2,z=q.z-Math.cos(o.yaw())*2;if(o.tinggi(x,z)<.5)return o.info('Tidak bisa dipasang di air');
   o.S()[k].push(k==='peti'?{x,z,isi:{}}:{x,z});taruh(k,x,z);sfx('pasang');o.ubah(k,-1)}
  const dekat=(x:number,z:number,r=2.5)=>{const q=o.pos();return Math.hypot(q.x-x,q.z-z)<r};
  function tidur(){const S=o.S();if(S.jam>=19)S.hari++;S.jam=6;S.sehat=Math.min(100,S.sehat+30);S.stamina=100;S.lapar=Math.max(5,S.lapar-10);S.haus=Math.max(5,S.haus-12);hujan=0;cuaca='cerah';o.info('Pagi tiba');dispatchEvent(new Event('fs-simpan'))}
- function peti(p:any){buka('Peti Penyimpanan');const baris=(judul:string,isi:any,f:(k:string)=>void)=>{panel.insertAdjacentHTML('beforeend',`<b>${judul}</b>`);for(const k in isi)btn(`${o.nama(k)} ×${isi[k]}`,()=>{f(k);peti(p)},panel)};
-  baris('Tas (ketuk untuk simpan)',o.S().isi,k=>{p.isi[k]=(p.isi[k]||0)+1;o.ubah(k,-1)});baris('Peti (ketuk untuk ambil)',p.isi,k=>{if(!--p.isi[k])delete p.isi[k];o.ubah(k,1)})}
+ function peti(p:any){const gulir=panel.scrollTop;buka('Peti Penyimpanan');const baris=(judul:string,isi:any,f:(k:string)=>void)=>{panel.insertAdjacentHTML('beforeend',`<b>${judul}</b>`);for(const k in isi)btn(`${o.nama(k)} ×${isi[k]}`,()=>{f(k);peti(p)},panel)};
+  baris('Tas (ketuk untuk simpan)',o.S().isi,k=>{p.isi[k]=(p.isi[k]||0)+1;o.ubah(k,-1)});baris('Peti (ketuk untuk ambil)',p.isi,k=>{if(!--p.isi[k])delete p.isi[k];o.ubah(k,1)});panel.scrollTop=gulir}
  function naik(){if(kuda){delete kuda.tgg;kuda=null;return}const h=o.S().hewan.find((h:any)=>h.j==='kuda'&&h.jinak&&dekat(h.x,h.z,3));if(h)kuda=h}
  let pc:HTMLCanvasElement|null=null,zoomPeta=1;
  function peta(){buka('Peta Pulau');zoomPeta=1;
@@ -48,13 +48,14 @@ export function pasangFitur(o:any){ // o: scene,cam,pos,yaw,tinggi,surya,raft,S,
    .map(([w,n])=>`<span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${w};border:1px solid #08151b;margin-right:4px"></i>${n}</span>`).join('');
   samping.append(legenda)}
  const pantai=pasangPantai(o);
+ addEventListener('fs-cabut',(e:any)=>{const{jenis,x,z}=e.detail;g.children.find(c=>c.name===jenis&&c.position.x===x&&c.position.z===z)?.removeFromParent()});
  return{
   pakai(k:string){const S=o.S();if(k==='kasur'||k==='peti')pasang(k);
    else if(k==='botol'){if(cuaca!=='hujan'&&cuaca!=='badai'&&!S.api.some((a:number[])=>dekat(a[0],a[1])))return o.info('Isi saat hujan atau di dekat api unggun');o.ubah(k,-1);o.ubah('botol_isi',1)}
    else if(k==='botol_isi'){S.haus=Math.min(100,S.haus+40);o.ubah(k,-1);o.ubah('botol',1)}},
   tunggang:()=>!!kuda,
   muat(){g.clear();kuda=null;hujan=0;cuaca='cerah';tetes.visible=false;panel.style.display='none';for(const k of ['kasur','peti'] as const)o.S()[k].forEach((p:any)=>taruh(k,p.x,p.z))},
-  tick(dt:number,main:boolean,pilih:string){pantai.tick(dt);if(pc?.isConnected)pantai.gambar(pc,zoomPeta);const S=o.S(),q=o.pos();obor.visible=pilih==='obor';cahaya.intensity=obor.visible?9+Math.random()*2:0;
+  tick(dt:number,main:boolean,pilih:string){pantai.tick(dt);if(pc?.isConnected)pantai.gambar(pc,zoomPeta);const S=o.S(),q=o.pos();obor.visible=pilih==='obor';cahaya.intensity=obor.visible?9+Math.random()*2:0;nyala.scale.y=1.6+Math.sin(performance.now()/60)*.25+Math.random()*.15;
    const chip=document.getElementById('jc')?.textContent??'',badai=chip.includes('BADAI'),siaga=chip.includes('Badai dalam');
    if(main){if(badai){hujan=0;berikut=Math.max(berikut,75)}else if(hujan>0)hujan-=dt;else if((berikut-=dt)<0){hujan=45;berikut=150+Math.random()*120;o.info('Hujan turun')}}
    cuaca=badai?'badai':hujan>0?'hujan':siaga?'mendung':'cerah';

@@ -118,7 +118,7 @@ function langkah(){
   const k=laut.kapal;
   if(tumpang.p&&k){
     const h=k.h-x*1.1*dt;k.v+=(-z*(z<0?4.5:2)*(1+.2*ahli.layar)-k.v)*Math.min(1,dt*1.5);
-    const nx=THREE.MathUtils.clamp(k.x+Math.sin(h)*k.v*dt,-105,105),nz=THREE.MathUtils.clamp(k.z+Math.cos(h)*k.v*dt,-230,105);
+    const nx=THREE.MathUtils.clamp(k.x+Math.sin(h)*k.v*dt,-400,400),nz=THREE.MathUtils.clamp(k.z+Math.cos(h)*k.v*dt,-400,400);
     // dangkal = titik tertinggi dasar di buritan, tengah, haluan; boleh bergerak bila cukup dalam atau tidak makin dangkal
     const dangkal=(a:number,b:number,c:number)=>Math.max(...[-2.2,0,2.2].map(s=>tinggi(a+Math.sin(c)*s,b+Math.cos(c)*s)));
     const d1=dangkal(nx,nz,h),kena=[-2.2,0,2.2].some(s=>Math.abs(nx+Math.sin(h)*s-12)<2.1&&nz+Math.cos(h)*s>laut.dermaga-1&&nz+Math.cos(h)*s<laut.dermaga+16);
@@ -131,7 +131,7 @@ function langkah(){
   lompat=false;
   if(vy>0)kc.disableSnapToGround();else kc.enableSnapToGround(.3);
   kc.computeColliderMovement(kapsul,{x:dx*dt,y:vy*dt,z:dz*dt});const m=kc.computedMovement();darat=kc.computedGrounded();
-  const lim=(a:number)=>THREE.MathUtils.clamp(a,-105,105);
+  const lim=(a:number)=>THREE.MathUtils.clamp(a,-400,400);
   badan.setNextKinematicTranslation({x:lim(t.x+m.x),y:t.y+m.y,z:lim(t.z+m.z)});fisika.step();
   const gerak=Math.hypot(dx,dz);
   if(gerak>.2){const sebelum=Math.sin(fase);fase+=gerak*dt*2.2;const a=Math.atan2(dx,dz)-orang.rotation.y;orang.rotation.y+=Math.atan2(Math.sin(a),Math.cos(a))*.2;

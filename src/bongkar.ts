@@ -1,4 +1,4 @@
-// Tahap 1: bongkar benda di lahan (petak, api unggun, sprinkler, traktor) + scroll semua panel.
+// Tahap 1: bongkar benda di lahan (petak, api unggun, tempat tidur, peti, sprinkler, traktor) + scroll semua panel.
 // Bangunan tetap lewat menu Bangun > Bongkar. Perangkap lewat "Angkat Perangkap".
 import * as THREE from 'three';
 import {kendara} from './ahli';
@@ -27,6 +27,9 @@ ${PANEL},${PANEL} :is(button,p,div,label,b,i,small,svg,path,h2,h3,header,nav,img
    const i=S.api.indexOf(a);if(i<0)return;S.api.splice(i,1);o.unggun.splice(i,1)[0]?.removeFromParent();o.ubah('api',1)});
   for(const s of t.spr)calon(s,'Sprinkler',s[0],s[1],2,()=>{
    const i=t.spr.indexOf(s);if(i<0)return;t.spr.splice(i,1);o.ubah('sprinkler',1)});
+  for(const[jenis,nama]of[['kasur','Tempat Tidur'],['peti','Peti']])for(const b of S[jenis])calon(b,nama,b.x,b.z,2,()=>{
+   const i=S[jenis].indexOf(b);if(i<0)return;S[jenis].splice(i,1);dispatchEvent(new CustomEvent('fs-cabut',{detail:{jenis,x:b.x,z:b.z}}));
+   for(const[k,n]of Object.entries(b.isi??{}))o.ubah(k,n as number);o.ubah(jenis,1)});
   if(t.traktor&&!kendara.aktif)calon('traktor','Traktor',t.traktor[0],t.traktor[1],3,()=>{t.traktor=null;o.ubah('traktor',1)});
   return hasil as typeof target;
  }

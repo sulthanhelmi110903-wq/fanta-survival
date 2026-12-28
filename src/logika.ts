@@ -22,4 +22,4 @@ export function tepiAir(x:number,z:number,tinggi:(x:number,z:number)=>number,mak
 /** Posisi lokal terhadap bangunan berputar r kali 90 derajat. */
 export function lokal(x:number,z:number,px:number,pz:number,r:number):[number,number]{const a=r*Math.PI/2,dx=x-px,dz=z-pz;return[dx*Math.cos(a)-dz*Math.sin(a),dx*Math.sin(a)+dz*Math.cos(a)]}
 export function dindingKandang(lx:number,lz:number){const m=Math.max(Math.abs(lx),Math.abs(lz));return m>1.8&&m<2.2&&!(lz>1.8&&Math.abs(lx)<.75)}
-export const dalamRumahKaca=(b:readonly (readonly any[])[],x:number,z:number)=>b.some(p=>{if(p[0]!=='greenhouse')return false;const[lx,lz]=lokal(x,z,p[1],p[3],p[4]);return Math.abs(lx)<2&&Math.abs(lz)<1.8});
+export const dalamRumahKaca=(b:readonly (readonly any[])[],x:number,z:number)=>b.some(p=>{if(p[0]!=='greenhouse')return false;const[lx,lz]=lokal(x,z,p[1],p[3],p[4]);return Math.abs(lx)<2&&Math.abs(lz)<3});

@@ -43,6 +43,12 @@ const tiang=(w:number,t:number)=>[[-w,-w],[w,-w],[-w,w],[w,w]].map(([x,z])=>[.16
 LUAR.gazebo=['Gazebo',{kayu:12,serat:8},'M2 10l10-7 10 7zM5 11h2v10H5zm12 0h2v10h-2z',[[3.2,.16,3.2,0,.08,0,0,0],...tiang(1.45,2.4),[2,.12,3.5,-.85,2.65,0,.38,1],[2,.12,3.5,.85,2.65,0,-.38,1]]];
 LUAR.jemuran=['Rak Jemur Ikan',{kayu:5,tali:2},'M3 5h18v2H3zM4 7h2v14H4zm14 0h2v14h-2zM8 7h2v6H8zm6 0h2v6h-2z',[...[-.9,.9].map(x=>[.12,1.7,.12,x,.85,0,0,0]),[2,.08,.08,0,1.65,0,0,0],...[-.55,-.18,.18,.55].map(x=>[.14,.42,.05,x,1.38,0,0,3])]];
 LUAR.menara=['Menara Pantau',{kayu:22,tali:5,batu:6},'M6 3h12v6H6zM8 9h2l-2 12H6zm6 0h2l2 12h-2z',[...tiang(.85,3.4),[2.3,.16,2.3,0,3.45,0,0,0],...[-1.1,1.1].flatMap(v=>[[2.3,.1,.1,0,4.2,v,0,0],[.1,.1,2.3,v,4.2,0,0,0]]),...tiang(1.1,.8).map(p=>[p[0],.8,p[2],p[3],3.93,p[5],0,0])]];
+const skala=(j:string,fx:number,fz:number)=>{LUAR[j][3]=LUAR[j][3].map(([w,h,d,x,y,z,...r])=>[w>1?w*fx:w,h,d>1?d*fz:d,x*fx,y,z*fz,...r])};
+skala('greenhouse',1,6/3.6);skala('gazebo',1.25,1.25);skala('menara',.83,.83);skala('jembatan',1.25,1);
+LUAR.greenhouse[3]=LUAR.greenhouse[3].map(b=>b[6]?[...b.slice(0,6),Math.sign(b[6])*.22,b[7]]:b);
+const UK:Record<string,number[]>={greenhouse:[2,3],kandangbesar:[2,2],gazebo:[2,2]};
+const ukuran=(j:string,r:number)=>{const[w,d]=UK[j]??[1,1];return r%2?[d,w]:[w,d]};
+const petak=(x:number,z:number,nx:number,nz:number)=>Array.from({length:nx*nz},(_,i)=>[x+(i%nx-(nx-1)/2)*2,z+(Math.floor(i/nx)-(nz-1)/2)*2]);
 const GANTUNG:[string,Isi,string,number[][]]=['Lentera Gantung',{kayu:2,serat:2},'M11 2h2v5h-2zM7 7h10l-1 3v8l1 2H7l1-2v-8z',[[.02,.6,.02,0,2.1,0],[.22,.28,.22,0,1.66,0]]];
 function tekstur(w:string,batu=false){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d')!;g.fillStyle=w;g.fillRect(0,0,128,128);
  for(let i=0;i<500;i++){g.fillStyle=Math.random()<.5?'#0002':'#fff1';g.fillRect(Math.random()*128,Math.random()*128,batu?6:1,batu?5:14+Math.random()*20)}
@@ -74,12 +80,13 @@ export function pasangBangun(o:{scene:THREE.Scene,fisika:RAPIER.World,cam:THREE.
    // daun pintu + palang + gagang dua sisi; terbuka = lubang 1 m bebas dilewati
    return b?[...rangka,[.1,2.15,1.04,-.44,1.075,.48],[.06,.15,.98,-.37,.35,.48],[.06,.15,.98,-.37,1.75,.48],[.07,.36,.07,-.3,1.05,.08],[.16,.07,.07,-.37,1.2,.08],[.16,.07,.07,-.37,.9,.08]]
     :[...rangka,[1.04,2.15,.1,0,1.075,1],[.98,.15,.06,0,.35,1.07],[.98,.15,.06,0,1.75,1.07],[.07,.36,.07,.38,1.05,1.16],[.07,.07,.16,.38,1.2,1.08],[.07,.07,.16,.38,.9,1.08],[.07,.36,.07,.38,1.05,.84],[.07,.07,.16,.38,1.2,.92],[.07,.07,.16,.38,.9,.92]]}
-  return[[1.3,.16,4.06,0,1.19,-.55,-Math.atan(H/3.2)]]}
+  return[[1.3,.16,4.72,0,1.19,-1,-Math.atan(H/4)]]}
  function bentuk(p:Bagian,m?:THREE.Material){const g=new THREE.Group();g.position.set(p[1],p[2],p[3]);g.rotation.y=p[4]*P;
   const tambah=(geo:THREE.BufferGeometry,mt:THREE.Material,x:number,y:number,z:number)=>{const b=new THREE.Mesh(geo,m??mt);b.position.set(x,y,z);b.castShadow=b.receiveShadow=!m;g.add(b);return b};
-  if(p[0]==='tangga')for(let i=0;i<10;i++)tambah(new THREE.BoxGeometry(1.3,.12,.34),kayu,0,(i+1)*H/10-.06,-2.04+i*.32);
+  if(p[0]==='tangga')for(let i=0;i<10;i++)tambah(new THREE.BoxGeometry(1.3,.12,.42),kayu,0,(i+1)*H/10-.06,-2.8+i*.4);
   else if(BESAR.includes(p[0]))for(const[w,h,d,x,y,z,miring,bahan]of kotak(p))tambah(new RoundedBoxGeometry(w,h,d,2,Math.min(w,h,d)*.22),[kayu,kaca,batu,air,atap][bahan],x,y,z).rotation.x=miring;
   else for(const[w,h,d,x,y,z]of kotak(p))tambah(new RoundedBoxGeometry(w,h,d,2,Math.min(.035,Math.min(w,h,d)*.22)),p[0]==='fondasi'?batu:p[0]==='atap'?atap:/dapur|sumur|pagarbatu/.test(p[0])?batu:p[0]==='lentera'?nyala:kayu,x,y,z);
+  if(LUAR[p[0]]&&UK[p[0]]){const[w,d]=ukuran(p[0],0),[nx,nz]=ukuran(p[0],p[4]),t=Math.max(...petak(p[1],p[3],nx,nz).flatMap(([cx,cz])=>[-1,1].flatMap(i=>[-1,1].map(k=>p[2]-o.tinggi(cx+i,cz+k)))));if(t>.06)tambah(new THREE.BoxGeometry(w*2-.04,t+.1,d*2-.04),batu,0,-(t+.1)/2-.01,0)}
   if(p[0]==='lentera'&&!m){const l=new THREE.PointLight('#ffb050',4,7);l.position.y=1.6;g.add(l)}
   if(p[0]==='atap'){tambah(new THREE.ConeGeometry(1.78,.88,4).rotateY(P/2),atap,0,.5,0);tambah(new THREE.SphereGeometry(.11,10,8),kayu,0,.98,0)}
   return g}
@@ -100,14 +107,20 @@ export function pasangBangun(o:{scene:THREE.Scene,fisika:RAPIER.World,cam:THREE.
  const efek=(p:Bagian)=>{debu.position.set(p[1],p[2]+.3,p[3]);debuT=.7;o.suara();dispatchEvent(new Event('fs-simpan'))};
  function hitung():[Bagian,string]{const t=o.pos(),jauh=BESAR.includes(pilih)?4.2:(pilih==='atap'||pilih==='lantai')?3.8:2.6,x=t.x-Math.sin(o.yaw())*jauh,z=t.z-Math.cos(o.yaw())*jauh,kaki=t.y-.9,l=o.data();
   let p:Bagian=[pilih,x,kaki,z,rot,0],salah='';
-  if(LUAR[pilih]){p[1]=2*Math.round(x/2);p[3]=2*Math.round(z/2);const y=o.tinggi(p[1],p[3]);p[2]=pilih==='jembatan'?Math.max(.9,y+.1):y;if(y<.5&&pilih!=='jembatan')salah='Terlalu dekat air';
-   if(BESAR.includes(pilih)){const s=[[-2,-2],[2,-2],[-2,2],[2,2],[0,0]].map(([i,k])=>o.tinggi(p[1]+i,p[3]+k));if(Math.min(...s)<.5)salah='Terlalu dekat air';else if(Math.max(...s)-Math.min(...s)>.6)salah='Tanah terlalu miring';
-    else if(l.some(a=>Math.hypot(a[1]-p[1],a[3]-p[3])<(BESAR.includes(a[0])?4.5:3.2)))salah='Terlalu dekat bangunan lain';
-    else if(o.fisika.intersectionWithShape({x:p[1],y:p[2]+1.4,z:p[3]},{x:0,y:0,z:0,w:1},new RAPIER.Cuboid(1.9,.6,1.7)))salah='Terhalang benda'}}
+  if(LUAR[pilih]){const[nx,nz]=ukuran(pilih,rot),g=nx%2?0:1,h=nz%2?0:1,alasnya=l.filter(a=>a[0]==='fondasi'||a[0]==='lantai');
+   const dkt=[...alasnya].sort((a,b)=>Math.hypot(a[1]-x,a[3]-z)-Math.hypot(b[1]-x,b[3]-z))[0],j=dkt&&Math.hypot(dkt[1]-x,dkt[3]-z)<8?dkt:undefined,ax=j?j[1]:0,az=j?j[3]:0;
+   p[1]=ax+g+2*Math.round((x-ax-g)/2);p[3]=az+h+2*Math.round((z-az-h)/2);
+   const sel=petak(p[1],p[3],nx,nz),ada=sel.map(([cx,cz])=>alasnya.filter(a=>Math.hypot(a[1]-cx,a[3]-cz)<.1).sort((a,b)=>Math.abs(a[2]-kaki)-Math.abs(b[2]-kaki))[0]).filter(Boolean);
+   const s=sel.flatMap(([cx,cz])=>[-1,0,1].flatMap(i=>[-1,0,1].map(k=>o.tinggi(cx+i,cz+k)))),atas=Math.max(...s),bawah=Math.min(...s);
+   if(ada.length){p[2]=Math.max(...ada.map(a=>a[2]));if(ada.length<sel.length)salah=`Butuh ${sel.length} kotak pondasi (baru ${ada.length})`;else if(p[2]-Math.min(...ada.map(a=>a[2]))>.05)salah='Pondasi harus sama tinggi'}
+   else{p[2]=atas;if(bawah<.5)salah='Terlalu dekat air';else if(nx*nz>1&&atas-bawah>.6)salah='Tanah terlalu miring'}
+   if(pilih==='jembatan'){if(!ada.length)p[2]=Math.max(.9,atas+.1);salah=''}
+   if(!salah&&l.some(a=>{if(!(LUAR[a[0]]||a[0]==='kandang')||Math.abs(a[2]-p[2])>1)return false;const[mx,mz]=ukuran(a[0],a[4]);return Math.abs(a[1]-p[1])<nx+mx-.1&&Math.abs(a[3]-p[3])<nz+mz-.1}))salah='Tempat sudah terisi';
+   if(!salah&&BESAR.includes(pilih)&&o.fisika.intersectionWithShape({x:p[1],y:p[2]+1.4,z:p[3]},{x:0,y:0,z:0,w:1},new RAPIER.Cuboid(nx-.15,.6,nz-.15)))salah='Terhalang benda'}
   else if(pilih==='pagar'||pilih==='kandang'){p[1]=2*Math.round(x/2);p[3]=2*Math.round(z/2);const[ex,ez]=pilih==='pagar'?tepi(p):[p[1],p[3]];p[2]=o.tinggi(ex,ez);if(p[2]<.5)salah='Terlalu dekat air'}
-  else if(pilih==='fondasi'){const a=l.filter(a=>a[0]==='fondasi'||a[0]==='raft').find(a=>Math.hypot(a[1]-x,a[3]-z)<3.2);
+  else if(pilih==='fondasi'){const a=l.filter(a=>(a[0]==='fondasi'||a[0]==='raft')&&Math.hypot(a[1]-x,a[3]-z)<3.2).sort((a,b)=>Math.hypot(a[1]-x,a[3]-z)-Math.hypot(b[1]-x,b[3]-z))[0];
    p[1]=a?a[1]+2*Math.round((x-a[1])/2):2*Math.round(x/2);p[3]=a?a[3]+2*Math.round((z-a[3])/2):2*Math.round(z/2);
-   const s=[[0,0],[-1,-1],[1,-1],[-1,1],[1,1]].map(([i,k])=>o.tinggi(p[1]+i,p[3]+k)),atas=Math.max(...s);p[2]=a?Math.max(a[2],Math.min(atas+.1,a[2]+.45)):atas+.1;
+   const s=[[0,0],[-1,-1],[1,-1],[-1,1],[1,1]].map(([i,k])=>o.tinggi(p[1]+i,p[3]+k)),atas=Math.max(...s);p[2]=a?(atas<=a[2]+.05?a[2]:Math.min(atas+.05,a[2]+.45)):atas+.05;
    if(Math.min(...s)<.2)salah='Terlalu dekat air';else if(atas>p[2]+.05||p[2]-Math.min(...s)>2.2)salah='Tanah terlalu miring';else if(dekatRakit(p[1],p[3])<2.5)salah='Menimpa rakit'}
   else if(pilih==='raft'){const a=l.filter(a=>a[0]==='raft').sort((a,b)=>Math.hypot(a[1]-x,a[3]-z)-Math.hypot(b[1]-x,b[3]-z))[0];
    const s=(d:number)=>Math.abs(d)<1.6?(d<0?-.6:.6):Math.sign(d)*(2.6+2*Math.round(Math.max(0,Math.abs(d)-2.6)/2));

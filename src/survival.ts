@@ -1,4 +1,5 @@
 import {pasangTani,awalTani,RESEP_TANI} from './tani';
+import {pasangAnimAlat} from './animalat';
 import {pasangBongkar} from './bongkar';
 import {ahli,kendara,KUNCI} from './ahli';
 import {pasangJagat,awalJagat} from './jagat';
@@ -159,6 +160,7 @@ export function pasangSurvival(o:{fisika:RAPIER.World,cam:THREE.Camera,scene:THR
  if((import.meta as any).env.DEV)(window as any).__tn=tn.uji;
  pasangBongkar({S:()=>S,unggun,pos:o.pos,ubah:ubahDiam,info});
  const hd=pasangHud((t:string)=>info(t));
+ const anim=pasangAnimAlat(o.cam,tangan);
  return{
   tunggang:()=>ft.tunggang(),
   data:()=>{let salin:any;try{salin=structuredClone(S)}catch{salin=JSON.parse(JSON.stringify(S))}rapikanIsi(salin);salin.sehat=salin.sehat>0?salin.sehat:50;return salin},
@@ -180,7 +182,7 @@ export function pasangSurvival(o:{fisika:RAPIER.World,cam:THREE.Camera,scene:THR
    if(S.sehat<=0){tumpang.p=tumpang.darat=null;matiLayar()}
    if((segarBar-=dt)<=0){segarBar=.1;bar.innerHTML=([['Kesehatan',S.sehat,'#c0392b'],['Haus',S.haus,'#2e86c1'],['Stamina',S.stamina,'#3e9b4f'],['Lapar',S.lapar,'#d98a1f']] as const).map(([n,v,w])=>`<div><i style="width:${v}%;background:${w}"></i><b>${v<20?'! ':''}${n} ${Math.ceil(v)}</b></div>`).join('')+`<div id="bahan" style="background:#0008;border-radius:3px;padding:2px 4px">Kayu ×${S.isi.kayu||0} · Batu ×${S.isi.batu||0} · Serat ×${S.isi.serat||0} · Tali ×${S.isi.tali||0}</div>`+(S.napas<99?`<div><i style="width:${S.napas}%;background:#2bb8c4"></i><b><svg viewBox="0 0 24 24" width="11" height="11" fill="#fff"><circle cx="9" cy="15" r="6"/><circle cx="17" cy="7" r="4"/></svg> Oksigen ${Math.ceil(S.napas)}</b></div>`:'')+`Hari ${S.hari}, ${String(S.jam|0).padStart(2,'0')}.${String(S.jam%1*60|0).padStart(2,'0')} · ${cuaca} · Arah ${['U','BL','B','BD','S','TG','T','TL'][((Math.round(o.yaw()/.7854)%8)+8)%8]}`;}
    const s=dekat();const label=sumur()?'Minum':s?`Ambil: ${s.pohon?'Kayu':'Batu'}`:'Gunakan';if(ambil.textContent!==label)ambil.textContent=label;
-   for(const[n,g]of Object.entries(tangan)){g.visible=terpilih()===n;g.rotation.x=Math.sin(Math.max(0,ayun)/.35*Math.PI)*1.8}ayun=Math.max(0,ayun-dt);if((tp-=dt)<0)pesan.textContent='';
+   anim(dt,terpilih(),q);ayun=Math.max(0,ayun-dt);if((tp-=dt)<0)pesan.textContent='';
    if(segarBar===.1){const g=peta.getContext('2d')!,titik=(x:number,z:number,w:string,r=3)=>{g.fillStyle=w;g.beginPath();g.arc(45+x*.4,45+z*.4,r,0,7);g.fill()};
    g.fillStyle='#14596a';g.fillRect(0,0,90,90);titik(0,0,'#cdb37c',36);titik(0,0,'#4f7a32',30);titik(o.raft.x,o.raft.z,'#f29a2e');titik(tk.x,tk.z,'#ffd23f',4);titik(q.x,q.z,'#fff')}
    return lari&&S.stamina>1}}}
