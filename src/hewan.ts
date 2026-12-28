@@ -50,7 +50,7 @@ export function pasangHewan(o:{S:()=>{air:number},sumur:()=>boolean,siap:(k:stri
   labalaba:['laba-laba',.55,{diam:'Spider_Idle',jalan:'Spider_Walk',lari:'Spider_Walk',makan:'Spider_Idle',tidur:'Spider_Idle',serang:'Spider_Attack'}]};
 
  // Bake ala Simulator Pemburu Hantu: warna material -> vertex color, 1 mesh per skeleton
- const matBake=new THREE.MeshLambertMaterial({vertexColors:true});
+ const matBake=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.82,metalness:0}); // PBR: warna asli GLB, tidak plastik
  function bakeGeo(mesh:any){const geo=mesh.geometry,mats=Array.isArray(mesh.material)?mesh.material:[mesh.material],grup=geo.groups?.length?geo.groups:[{start:0,count:Infinity,materialIndex:0}],bagian:any[]=[];
   for(const g of grup){const mat=mats[g.materialIndex||0]||mats[0],part=geo.clone();
    if(part.index&&g.count!==Infinity)part.setIndex(Array.from(part.index.array.slice(g.start,g.start+g.count)));

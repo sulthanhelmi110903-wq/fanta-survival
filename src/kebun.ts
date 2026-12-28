@@ -20,12 +20,12 @@ export const bisaDipakai=(k:string)=>k in TANAMAN||k in IKAN||k in MASAK||k==='d
 export function makan(k:string,S:{lapar:number,sehat:number}){const m=MASAK[k];S.lapar=Math.min(100,S.lapar+(m?m[2]:12));S.sehat=Math.min(100,S.sehat+(m?m[3]:0));
  if((k in IKAN||k==='daging')&&Math.random()<.5){S.sehat=Math.max(1,S.sehat-20);return'Keracunan! Makanan mentah membuatmu sakit'}return'Kamu memakan '+(BARANG[k]?.n??'Daging Mentah')}
 export function pasangKebun(o:{siap:(k:string)=>boolean,pegang:()=>string|undefined,scene:THREE.Scene,pos:()=>{x:number,y:number,z:number},yaw:()=>number,tinggi:(x:number,z:number)=>number,data:()=>Petak[],isi:()=>Isi,ubah:(k:string,n:number)=>void,info:(t:string)=>void,suara:()=>void,dekatApi:()=>boolean,rumahKaca:(x:number,z:number)=>boolean}){
- const mat=(c:string)=>new THREE.MeshStandardMaterial({color:c,roughness:.9}),M:Record<string,THREE.Material>={tanah:mat('#6b4526'),basah:mat('#3b2514'),daun:mat('#4f8a2c')};
+ const mat=(c:string)=>new THREE.MeshStandardMaterial({color:c,roughness:.72}),M:Record<string,THREE.Material>={tanah:mat('#6b4526'),basah:mat('#3b2514'),daun:mat('#4f8a2c')};
  for(const[k,v]of Object.entries(TANAMAN))M[k]=mat(v[1]);
  const induk=new THREE.Group();o.scene.add(induk);const rupa=new Map<Petak,[string,THREE.Group]>();
  const isi=(k:string)=>o.isi()[k]||0,simpan=()=>{o.suara();dispatchEvent(new Event('fs-simpan'))};
  const tambah=(g:THREE.Group,geo:THREE.BufferGeometry,m:THREE.Material,x:number,y:number,z:number)=>{const b=new THREE.Mesh(geo,m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;g.add(b);return b};
- const daunG=new THREE.SphereGeometry(1,7,5),buahG=new THREE.SphereGeometry(.07,8,6),batangG=new THREE.CylinderGeometry(.025,.04,1,6),gundukG=new THREE.BoxGeometry(1,.14,.22);
+ const daunG=new THREE.SphereGeometry(1,14,10),buahG=new THREE.SphereGeometry(.07,8,6),batangG=new THREE.CylinderGeometry(.025,.04,1,6),gundukG=new THREE.BoxGeometry(1,.14,.22);
  function bentuk(p:Petak){const[j,x,z,t,a]=p,tahap=Math.min(3,Math.floor(t*3)),kunci=j+tahap+(a>0),lama=rupa.get(p);if(lama?.[0]===kunci)return;lama?.[1].removeFromParent();
   const g=new THREE.Group();g.position.set(x,o.tinggi(x,z),z);for(let i=-1;i<2;i++)tambah(g,gundukG,a>0?M.basah:M.tanah,0,.06,i*.32);
   if(j){const h=TANAMAN[j][2]*(.25+tahap*.25);for(const dx of[-.28,.28]){tambah(g,batangG,M.daun,dx,.1+h/2,0).scale.y=h;

@@ -54,7 +54,7 @@ export function pasangAlat(o:{scene:THREE.Scene,cam:THREE.Camera,raft:THREE.Vect
  return{pakai,
   muat(){induk.clear();rupa.clear();jaring.visible=false;lempar=0;jedaJaring=jedaSerat=0},
   tick(dt:number,main:boolean){const S=o.S(),q=o.pos();if(main){jedaSerat-=dt;jedaJaring-=dt}
-   pisau.visible=o.terpilih()==='pisau';pisau.rotation.x=-.5-Math.max(0,jedaSerat-.8)*2.5;
+   pisau.visible=false; // GLB pisau POV di survival.tspisau.rotation.x=-.5-Math.max(0,jedaSerat-.8)*2.5;
    const nyala=!!S.lentera&&!!S.isi.lentera_tangan;lentera.visible=nyala;sinar.intensity=nyala?11+Math.sin(performance.now()/90)*.6:0;
    jaring.visible=lempar>0;if(main&&lempar>0){lempar-=dt;const u=1-lempar/2;jaring.scale.setScalar(.2+Math.min(1,u*2.5));jaring.position.y=.14-Math.max(0,u-.55)*.5;
     if(lempar<=0){const n=1+(Math.random()*3|0);for(let i=0;i<n;i++)o.ubah(Math.random()<.6?'sarden':'nila',1);o.info(`Jaring mendapat ${n} ikan`);dispatchEvent(new Event('fs-jaring'));o.suara();simpan()}}

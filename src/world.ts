@@ -68,7 +68,9 @@ export function buatDunia(scene:THREE.Scene){
   const batuIM=sebar(batu,rim(new THREE.MeshStandardMaterial({map:batuT,normalMap:peta(batuT,3),roughnessMap:batuT,roughness:1}),'.7,.82,1.',.14),110,-.6,15,()=>{});warnai(batuIM);
   const hp:number[]=[];for(let i=0;i<7;i++){const a=i*2.4,x=Math.cos(a)*.14,z=Math.sin(a)*.14;hp.push(x-.03,0,z, x+.03,0,z, x*2.6,.3+(i%3)*.12,z*2.6)}
   const helai=new THREE.BufferGeometry();helai.setAttribute('position',new THREE.Float32BufferAttribute(hp,3));helai.setAttribute('normal',new THREE.Float32BufferAttribute(hp.map((_,i)=>i%3===1?1:0),3));
-  const rumput=sebar(helai,new THREE.MeshStandardMaterial({color:'#86a844',side:THREE.DoubleSide,roughness:.9}),9000,1.4,9,()=>{},false);
+  const mRumput=new THREE.MeshStandardMaterial({color:'#86a844',side:THREE.DoubleSide,roughness:.9});
+  const angin=(m:THREE.MeshStandardMaterial,k:number)=>{m.onBeforeCompile=s=>{s.uniforms.uT=uT;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat ph=instanceMatrix[3][0]*.7+instanceMatrix[3][2]*.9;transformed.x+=sin(uT*1.7+ph)*${k}*max(position.y,0.);transformed.z+=cos(uT*1.3+ph)*${k*.6}*max(position.y,0.);\n#endif`)};return m};
+  angin(mDaun,.035);const rumput=sebar(helai,angin(mRumput,.16),9000,1.4,9,()=>{},false);
   for(const [c,s] of [['#f2d14a',11],['#e86a8a',13],['#f4efe0',17]] as const)sebar(new THREE.IcosahedronGeometry(.07,0).translate(0,.25,0),new THREE.MeshStandardMaterial({color:c}),50+s,1.4,6,()=>{},false);
   sebar(new THREE.IcosahedronGeometry(.45,1).scale(1,.65,1).translate(0,.2,0),new THREE.MeshStandardMaterial({color:'#3d6b2c',flatShading:true,map:tex}),90,1.5,9,()=>{});
   return{geo,uT,palem,rumput,batu:batuIM,tex,nor}}

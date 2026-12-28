@@ -13,8 +13,8 @@ export function pasangFitur(o:any){ // o: scene,cam,pos,yaw,tinggi,surya,raft,S,
  let aksi:(()=>void)|null=null,kuda:any=null,hujan=0,berikut=90;
  const obor=new THREE.Group();obor.position.set(-.35,-.25,-.6);o.cam.add(obor);
  const tongkat=new THREE.Mesh(new THREE.CylinderGeometry(.02,.03,.35),new THREE.MeshStandardMaterial({color:'#6b4a2a'}));
- const nyala=new THREE.Mesh(new THREE.ConeGeometry(.05,.14,7),new THREE.MeshBasicMaterial({color:'#ffa030'}));nyala.position.y=.23;
- const cahaya=new THREE.PointLight('#ff9a40',0,14);cahaya.position.y=.3;obor.add(tongkat,nyala,cahaya);
+ const nyala=new THREE.Mesh(new THREE.ConeGeometry(.05,.14,7),new THREE.MeshBasicMaterial({color:'#ffa030'}));nyala.position.y=.32;nyala.scale.set(1.4,1.6,1.4);
+ const cahaya=new THREE.PointLight('#ff9a40',0,14);cahaya.position.y=.3;tongkat.visible=false;obor.add(tongkat,nyala,cahaya);
  const n=700,a=new Float32Array(n*6);for(let i=0;i<n;i++){const x=Math.random()*24-12,y=Math.random()*10,z=Math.random()*24-12;a.set([x,y,z,x+.05,y+.45,z],i*6)}
  const tetes=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(a,3)),new THREE.LineBasicMaterial({color:'#bcd4e0',transparent:true,opacity:.85}));o.scene.add(tetes);
  const kotak=(w:number,h:number,d:number,c:string,y:number,ke:THREE.Object3D,x=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,roughness:.9}));m.position.set(x,y,0);m.castShadow=m.receiveShadow=true;ke.add(m)};

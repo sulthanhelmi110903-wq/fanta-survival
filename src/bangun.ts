@@ -46,7 +46,7 @@ const GANTUNG:[string,Isi,string,number[][]]=['Lentera Gantung',{kayu:2,serat:2}
 function tekstur(w:string,batu=false){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d')!;g.fillStyle=w;g.fillRect(0,0,128,128);
  for(let i=0;i<500;i++){g.fillStyle=Math.random()<.5?'#0002':'#fff1';g.fillRect(Math.random()*128,Math.random()*128,batu?6:1,batu?5:14+Math.random()*20)}
  g.fillStyle='#0007';for(let i=0;i<128;i+=32){g.fillRect(batu?0:i,batu?i:0,batu?128:2,batu?2:128);if(!batu){g.fillRect(i+14,8,3,3);g.fillRect(i+14,116,3,3)}}
- const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:1.5,roughness:.92})}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);return new THREE.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:2.2,roughnessMap:t,roughness:1})}
 export function pasangBangun(o:{scene:THREE.Scene,fisika:RAPIER.World,cam:THREE.Camera,raft:THREE.Vector3,pos:()=>{x:number,y:number,z:number},yaw:()=>number,tinggi:(x:number,z:number)=>number,
  data:()=>Bagian[],isi:()=>Isi,ubah:(k:string,n:number)=>void,suara:()=>void}){
  const nyala=new THREE.MeshStandardMaterial({color:'#ffd27a',emissive:'#ff9a2a',emissiveIntensity:1.2});

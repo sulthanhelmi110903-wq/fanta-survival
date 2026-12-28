@@ -46,9 +46,13 @@ export function pasangToko(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:num
  for(const[x,y,z]of[[1.9,.3,.4],[2,.85,.4],[-2,.3,-.2]]){kotak(.6,.55,.6,'#9a6f3f',x,y,z);kotak(.64,.08,.64,'#4a3019',x,y,z)}
  for(const[i,c]of['#f2c230','#e8772a','#d8362c','#7fb2d8'].entries()){const m=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),new THREE.MeshStandardMaterial({color:c,roughness:.6}));m.position.set(-.75+i*.5,1.14,.8);m.castShadow=true;lapak.add(m)}
  const lentera=kotak(.22,.3,.22,'#ffcf73',1.5,2,1.12);Object.assign(lentera.material,{emissive:new THREE.Color('#ff9d2e'),emissiveIntensity:1.6});const lampu=new THREE.PointLight('#ffb45a',6,9);lampu.position.copy(lentera.position);lapak.add(lampu);
- let mixer:THREE.AnimationMixer|undefined;
- new GLTFLoader().load('/assets/characters/pemain.glb',g=>{g.scene.traverse((m:any)=>{if(m.isMesh){m.castShadow=true;m.material=m.material.clone();m.material.color.multiply(new THREE.Color('#c99be0'))}});lapak.add(g.scene);
-  const a=g.animations.find(a=>/idle|diam/i.test(a.name))??g.animations[0];if(a){mixer=new THREE.AnimationMixer(g.scene);mixer.clipAction(a).play()}});
+ // Pak Bahari: model Quaternius CC0 beranimasi Wave/Interact/Idle nyata
+ let mixer:THREE.AnimationMixer|undefined,klipBahari:THREE.AnimationClip[]=[],aksiBahari:THREE.AnimationAction|undefined,namaBahari='',sapaBahari=0;
+ const mainBahari=(nama:string)=>{if(!mixer||namaBahari===nama)return;const c=klipBahari.find(a=>a.name===nama||a.name.endsWith('|'+nama));if(!c)return;const baru=mixer.clipAction(c);baru.reset().fadeIn(.22).play();if(aksiBahari&&aksiBahari!==baru)aksiBahari.fadeOut(.22);aksiBahari=baru;namaBahari=nama};
+ new GLTFLoader().load('/assets/characters/bang-raga.glb',g=>{const m=g.scene,bb=new THREE.Box3().setFromObject(m),sz=bb.getSize(new THREE.Vector3()),k=1.68/Math.max(sz.y,.001);m.scale.setScalar(k);m.position.set(-.9,-bb.min.y*k+.12,-.35);m.rotation.y=.25;
+  m.traverse((c:any)=>{if(c.isMesh){c.castShadow=c.receiveShadow=true;if(c.material?.color){c.material=c.material.clone();c.material.color.multiply(new THREE.Color('#b98ac9'));c.material.roughness=.85}}});lapak.add(m);
+  const topi=new THREE.Mesh(new THREE.ConeGeometry(.34,.2,14),new THREE.MeshStandardMaterial({color:'#8a6a35',roughness:.95}));topi.position.set(-.9,1.82,-.35);topi.castShadow=true;lapak.add(topi);
+  mixer=new THREE.AnimationMixer(m);klipBahari=g.animations;mainBahari('Idle')});
  // antarmuka
  const hud=document.getElementById('hud')!,css=document.createElement('style');
  css.textContent=`#tp{position:fixed;inset:54px 6% 8px;display:none;overflow:auto;padding:10px;z-index:3;pointer-events:auto;background:#08202af2;border:1px solid #f29a2e;border-radius:10px;font-size:13px}#tp button{min-height:40px;margin:2px}#tp .brs{display:flex;align-items:center;gap:6px;border-bottom:1px solid #ffffff22}#tp .brs span{flex:1}
@@ -83,7 +87,7 @@ export function pasangToko(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:num
  bc.onclick=()=>{jual=false;buka('toko')};
  let hausLalu=100;
  return{x:px,z:pz,catat,muat(){tutup();hausLalu=o.S().haus},
-  tick(dt:number,main:boolean){mixer?.update(dt);const q=o.pos(),d=Math.hypot(q.x-px,q.z-pz);if(d<8)lapak.rotation.y=0;bc.style.display=main&&d<3.5&&!tampil?'block':'none';if(d>6&&tampil==='toko')tutup();if(!main)return;
+  tick(dt:number,main:boolean){mixer?.update(Math.min(dt,.05));const q=o.pos(),d=Math.hypot(q.x-px,q.z-pz);sapaBahari-=dt;mainBahari(d<5?(sapaBahari>0?'Wave':sapaBahari>-7?'Interact':'Idle'):'Idle');if(sapaBahari<-12)sapaBahari=3.5;if(d<8)lapak.rotation.y=0;bc.style.display=main&&d<3.5&&!tampil?'block':'none';if(d>6&&tampil==='toko')tutup();if(!main)return;
    const S=o.S(),t=T(),h=harian();if(S.haus>hausLalu+5)kejadian('minum');hausLalu=S.haus;
    const m=M[t.q];if(m){const c=m[0];if((c==='kapak'&&S.isi.kapak)||(c==='api'&&S.api.length)||(c==='kompas'&&S.isi.kompas)||((c==='greenhouse'||c==='kandangbesar')&&S.bangun.some((b:any)=>b[0]===c))||(c==='ayam'&&S.hewan.some((a:any)=>a.j==='ayam'&&a.jinak&&!a.beli))||(c==='bangun'&&S.bangun.some((b:any)=>b[0]==='fondasi')&&S.bangun.some((b:any)=>b[0]==='dinding'||b[0]==='jendela')))t.n=1;
     if(t.n>=m[2]){t.q++;t.n=0;hadiah(m[1],m[3],m[4])}}
