@@ -41,10 +41,13 @@ export function pasangToko(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:num
  let px=o.raft.x-11,pz=o.raft.z-3,best=1e9;
  for(let dx=-16;dx<=4;dx+=2)for(let dz=-18;dz<=8;dz+=2){const x=o.raft.x+dx,z=o.raft.z+dz,h=[o.tinggi(x-2.3,z-1.6),o.tinggi(x+2.3,z-1.6),o.tinggi(x-2.3,z+1.6),o.tinggi(x+2.3,z+1.6),o.tinggi(x,z)];if(Math.min(...h)<.55)continue;const skor=(Math.max(...h)-Math.min(...h))*3+Math.hypot(dx+11,dz+3)*.04;if(skor<best){best=skor;px=x;pz=z}}
  const lapak=new THREE.Group();const sudut=[o.tinggi(px-2.3,pz-1.6),o.tinggi(px+2.3,pz-1.6),o.tinggi(px-2.3,pz+1.6),o.tinggi(px+2.3,pz+1.6)];const yTanah=Math.max(...sudut,o.tinggi(px,pz))+.12;lapak.position.set(px,yTanah,pz);o.scene.add(lapak);
- pasangAset('lapak',lapak,[[0,0,0]],c=>(c as any).geometry?.type==='BoxGeometry');
- const pasir=new THREE.Mesh(new THREE.CylinderGeometry(3.6,4.1,.5,24),new THREE.MeshStandardMaterial({color:'#e3cf9e',roughness:1}));pasir.position.y=-.28;pasir.receiveShadow=true;lapak.add(pasir);
- const kotak=(w:number,h:number,d:number,c:string,x:number,y:number,z:number)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,roughness:.9}));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;lapak.add(m);return m};
+ pasangAset('lapak',lapak,[[0,0,0]],c=>(c as any).geometry?.type==='BoxGeometry'&&!c.userData.tetap);
+ const dasar=Math.min(...sudut,o.tinggi(px,pz))-yTanah-.3;const pasir=new THREE.Mesh(new THREE.CylinderGeometry(3.6,4.1,-.03-dasar,24),new THREE.MeshStandardMaterial({color:'#e3cf9e',roughness:1}));pasir.position.y=(dasar-.03)/2;pasir.receiveShadow=true;lapak.add(pasir);
+ const geoKotak=new THREE.BoxGeometry(1,1,1),bahan:Record<string,THREE.MeshStandardMaterial>={};
+ const kotak=(w:number,h:number,d:number,c:string,x:number,y:number,z:number)=>{const m=new THREE.Mesh(geoKotak,bahan[c]??=new THREE.MeshStandardMaterial({color:c,roughness:.9}));m.scale.set(w,h,d);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;lapak.add(m);return m};
  kotak(4.6,.18,3.2,'#8a6b48',0,.02,0);for(const x of[-1.5,1.5])for(const z of[-1,1])kotak(.12,2.6,.12,'#5d3d22',x,1.3,z);
+ for(const z of[-1,1]){const y=z<0?2.6:2.34;kotak(3.44,.14,.16,'#5d3d22',0,y,z).userData.tetap=1;for(const x of[-1.6,1.6]){const t=kotak(.17,y+.35,.17,'#5d3d22',x,(y-.35)/2,z);t.userData.tetap=1}}
+ for(const x of[-1.6,1.6]){const b=kotak(.14,.14,2.2,'#5d3d22',x,2.47,0);b.rotation.x=.13;b.userData.tetap=1}
  for(let i=0;i<8;i++)kotak(.45,.08,2.6,i%2?'#e9ddc0':'#c4552f',-1.57+i*.45,2.65,0).rotation.x=.12;
  kotak(2.4,.12,.7,'#8a5f38',0,.95,.8);for(const x of[-1,1])kotak(.14,.9,.6,'#5d3d22',x,.45,.8);
  for(const[x,y,z]of[[1.9,.3,.4],[2,.85,.4],[-2,.3,-.2]]){kotak(.6,.55,.6,'#9a6f3f',x,y,z);kotak(.64,.08,.64,'#4a3019',x,y,z)}
@@ -124,14 +127,15 @@ export function pasangToko(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:num
  const buka=(x:string)=>{tampil=tampil===x?'':x;panel.style.display=tampil?'flex':'none';gambar()};
  for(const[n,k]of[['Misi','misi'],['Karakter','karakter']])tom(n,()=>buka(k),document.getElementById('atas')!);
  bc.onclick=()=>{jual=false;yakin=false;buka('toko')};
- let hausLalu=100;
+ let hausLalu=100,cekLagi=0;
  return{x:px,z:pz,catat,muat(){tutup();hausLalu=o.S().haus},
-  tick(dt:number,main:boolean){mixer?.update(Math.min(dt,.05));const q=o.pos(),d=Math.hypot(q.x-px,q.z-pz);
+  tick(dt:number,main:boolean){const q=o.pos(),d=Math.hypot(q.x-px,q.z-pz);if(d<30)mixer?.update(Math.min(dt,.05));
    penanda.visible=d>6;kerucut.position.y=4.3+Math.sin(performance.now()/350)*.22;kerucut.rotation.y+=dt*1.6;
    (pilar.material as THREE.MeshBasicMaterial).opacity=.17+.08*Math.sin(performance.now()/420);
    const tampilArah=main&&d>4.5&&tampil!=='toko';arahToko.style.display=tampilArah?'flex':'none';
    if(tampilArah){const dx=px-q.x,dz=pz-q.z,yw=o.yaw(),rel=Math.atan2(dx*Math.cos(yw)-dz*Math.sin(yw),-dx*Math.sin(yw)-dz*Math.cos(yw)),derajat=Math.round(rel*180/Math.PI/5)*5,kunci=Math.round(d)+':'+derajat;
     if(kunci!==kunciArah){kunciArah=kunci;arahToko.innerHTML=`<i style="transform:rotate(${derajat}deg)">↑</i><span>Pak Bahari ${Math.round(d)} m</span>`}}sapaBahari-=dt;mainBahari(d<5?(sapaBahari>0?'Wave':sapaBahari>-7?'Interact':'Idle'):'Idle');if(sapaBahari<-12)sapaBahari=3.5;if(d<8)lapak.rotation.y=0;bc.style.display=main&&d<3.5&&!tampil?'block':'none';if(d>6&&tampil==='toko')tutup();if(!main)return;
+   const kini=performance.now();if(kini<cekLagi)return;cekLagi=kini+250;
    const S=o.S(),t=T(),h=harian();if(S.haus>hausLalu+5)kejadian('minum');hausLalu=S.haus;
    const m=M[t.q];if(m){const c=m[0];if((c==='kapak'&&S.isi.kapak)||(c==='api'&&S.api.length)||(c==='kompas'&&S.isi.kompas)||((c==='greenhouse'||c==='kandangbesar')&&S.bangun.some((b:any)=>b[0]===c))||(c==='ayam'&&S.hewan.some((a:any)=>a.j==='ayam'&&a.jinak&&!a.beli))||(c==='bangun'&&S.bangun.some((b:any)=>b[0]==='fondasi')&&S.bangun.some((b:any)=>b[0]==='dinding'||b[0]==='jendela')))t.n=1;
     if(t.n>=m[2]){t.q++;t.n=0;hadiah(m[1],m[3],m[4])}}

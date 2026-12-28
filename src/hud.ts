@@ -12,7 +12,9 @@ export function pasangHud(info:(t:string)=>void){
 #toast p{margin:0;background:#08202ae8;border-left:3px solid #39c2d7;border-radius:8px;padding:6px 9px;font-size:11px}
 #toast p.emas{border-color:#f2c230}#toast b{display:block}
 #tab{display:flex;gap:3px;flex-wrap:wrap;margin:6px 0}#tab button{padding:4px 8px;font-size:11px}#tab button.on{background:#e8772a;color:#fff}
-#atas{top:58px!important;max-width:46vw!important}#atas button{padding:4px 6px!important;font-size:10px!important}`;document.head.append(css);
+#atas{top:58px!important;max-width:46vw!important}#atas button{padding:4px 6px!important;font-size:10px!important}
+#kiri{position:fixed;left:max(10px,env(safe-area-inset-left));top:8px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;z-index:3;pointer-events:none}
+#kiri>#bar{order:1}#kiri>#kn{order:2}#kiri>#profil{order:3}#kiri>#bar,#kiri>#kn,#kiri>#profil{position:static!important;margin:0!important;transform:none!important}`;document.head.append(css);
  for(const b of Array.from(document.querySelectorAll<HTMLButtonElement>('#atas button')))if(/^(Bangun|Tas|Jeda|Hewan|Misi|Peta)/.test(b.textContent!.trim()))b.style.display='none';
  const nav=buat('nav'),profil=buat('profil'),toast=buat('toast');let mode='tas',kat='Semua';
  const bukaTas=(m:string)=>{const t=$('tas')!;if(t.style.display==='block'&&mode===m){t.style.display='none';return}mode=m;kat='Semua';t.style.display='none';$('tasb')!.click()};
@@ -33,5 +35,6 @@ export function pasangHud(info:(t:string)=>void){
  const notif=(j:string,t:string,w='')=>{const e=document.createElement('p');e.className=w;e.innerHTML=`<b>${j}</b>`;e.append(t);toast.append(e);while(toast.children.length>3)toast.firstChild!.remove();setTimeout(()=>e.remove(),3500)};
  new MutationObserver(()=>{const t=$('pesan')!.textContent;if(t)notif(t.startsWith('Misi')?'Misi diperbarui':t.startsWith('Didapat')?'Item ditambahkan':'Info',t)}).observe($('pesan')!,{childList:true});
  const CAPAI:[string,(S:any)=>boolean][]=[['Penyintas Pemula',S=>S.hari>=2],['Perajin',S=>!!S.isi.kapak],['Tukang Bangunan',S=>S.bangun.length>=5],['Sahabat Hewan',S=>S.hewan.some((h:any)=>h.jinak)],['Pemancing',S=>S.toko.ikan>=1]];
- let lama='';return(S:any)=>{for(const [n,f] of CAPAI)if(!S.capai.includes(n)&&f(S)){S.capai.push(n);notif('Pencapaian terbuka',n,'emas')}
+ let lama='',cekLagi=0;const kiri=buat('kiri');return(S:any)=>{const kini=performance.now();if(kini<cekLagi)return;cekLagi=kini+250;
+ for(const id of['bar','kn','profil']){const e=$(id);if(e&&e.parentElement!==kiri)kiri.append(e)}for(const [n,f] of CAPAI)if(!S.capai.includes(n)&&f(S)){S.capai.push(n);notif('Pencapaian terbuka',n,'emas')}
   const t=S.toko,h=`<i>${sv('M12 4a4 4 0 100 8 4 4 0 000-8zM4 21q8-12 16 0')}</i><div><b>Lv. ${t.level}</b> XP ${t.xp}/${t.level*60}<progress max="${t.level*60}" value="${t.xp}"></progress></div>`;if(h!==lama)profil.innerHTML=lama=h}}
