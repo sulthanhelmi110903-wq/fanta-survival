@@ -54,7 +54,7 @@ normal=normalize(normal+mat3(viewMatrix)*vec3(r.x,0.,r.y)*.07*redam);`);
     s.vertexShader='uniform float uT;varying vec3 vL;\n'+s.vertexShader
     .replace('#include <beginnormal_vertex>','vec3 objectNormal=normalize(vec3(-cos(position.x*.35+uT)*.09-cos(position.x*1.3+position.z+uT*2.)*.08,1.,sin(position.z*.4+uT*.8)*.09-cos(position.z*1.7+uT*1.6)*.08));')
     .replace('#include <begin_vertex>','vL=position;vec3 transformed=position+vec3(0.,sin(position.x*.35+uT)*.12+cos(position.z*.4+uT*.8)*.1,0.);')};
-  const air=new THREE.Mesh(new THREE.PlaneGeometry(900,900,300,300).rotateX(-Math.PI/2),airMat);scene.add(air);
+  for(let i=0;i<4;i++)for(let j=0;j<4;j++)scene.add(new THREE.Mesh(new THREE.PlaneGeometry(225,225,75,75).rotateX(-Math.PI/2).translate(-337.5+i*225,0,-337.5+j*225),airMat));
   // pulau jauh: kedalaman
   for(const [x,z,s] of [[-260,-120,40],[210,-240,55],[280,160,30]]){const m=new THREE.Mesh(new THREE.ConeGeometry(s,s*.5,9),new THREE.MeshStandardMaterial({color:'#355a4a',flatShading:true}));m.position.set(x,s*.2,z);scene.add(m)}
   const d=new THREE.Object3D();
@@ -114,10 +114,14 @@ normal=normalize(normal+mat3(viewMatrix)*vec3(r.x,0.,r.y)*.07*redam);`);
   for(let i=0;i<hutanT.count;i++){hutanT.getMatrixAt(i,mAO);v.setFromMatrixPosition(mAO);const {x,z}=v;
     d.position.set(x,tinggi(x,z)+.06,z);d.quaternion.setFromUnitVectors(atas,new THREE.Vector3(tinggi(x-.6,z)-tinggi(x+.6,z),1.2,tinggi(x,z-.6)-tinggi(x,z+.6)).normalize());d.scale.setScalar(1);d.updateMatrix();ao.setMatrixAt(i,d.matrix)}
   scene.add(ao);
-  sebar(new THREE.DodecahedronGeometry(.09,0).scale(1,.5,1.3),new THREE.MeshStandardMaterial({color:'#948a78',roughness:.95}),2500,.6,9,()=>{},false);
+  const kerikil=sebar(new THREE.DodecahedronGeometry(.09,0).scale(1,.5,1.3),new THREE.MeshStandardMaterial({color:'#948a78',roughness:.95}),2500,.6,9,()=>{},false);
+  {const petak=new Map<string,number[]>(),mk=new THREE.Matrix4(),wk=new THREE.Color();
+   for(let i=0;i<kerikil.count;i++){kerikil.getMatrixAt(i,mk);const k=Math.floor(mk.elements[12]/70)+':'+Math.floor(mk.elements[14]/70);let l=petak.get(k);if(!l)petak.set(k,l=[]);l.push(i)}
+   for(const l of Array.from(petak.values())){const im=new THREE.InstancedMesh(kerikil.geometry,kerikil.material,l.length);l.forEach((i,n)=>{kerikil.getMatrixAt(i,mk);im.setMatrixAt(n,mk);kerikil.getColorAt(i,wk);im.setColorAt(n,wk)});im.receiveShadow=true;scene.add(im)}
+   scene.remove(kerikil)}
   // rumput rapat hanya di sekitar pemain (LOD): dibangun ulang tiap pindah 3 m, mengecil di tepi
   const dekat=new THREE.InstancedMesh(rumput.geometry,rumput.material,6000);dekat.frustumCulled=false;dekat.receiveShadow=true;dekat.count=0;scene.add(dekat);
-  let kx=1e9,kz=1e9,kr=-1;
+  let kx=1e9,kz=1e9,kr=-1;const tanahRapat=new Map<number,number>();
   const jauh=new THREE.InstancedMesh(mergeGeometries(kartu.slice(0,55))!,mTajuk,hutanD.count);jauh.count=0;jauh.receiveShadow=true;scene.add(jauh);
   const semua=Array.from({length:hutanD.count},(_,i)=>{const mx=new THREE.Matrix4(),w=new THREE.Color();hutanD.getMatrixAt(i,mx);hutanD.getColorAt(i,w);return{mx,w,p:new THREE.Vector3().setFromMatrixPosition(mx)}});
   hutanD.frustumCulled=jauh.frustumCulled=false;
@@ -125,7 +129,7 @@ normal=normalize(normal+mat3(viewMatrix)*vec3(r.x,0.,r.y)*.07*redam);`);
     for(const [m,n] of [[hutanD,a],[jauh,b]] as const){m.count=n;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}};
   const rapat=(px:number,pz:number,r:number)=>{if(Math.hypot(px-kx,pz-kz)<3&&r===kr)return;kx=px;kz=pz;kr=r;lod(px,pz);let n=0;const s=.42,m=Math.ceil(r/s),ix=Math.round(px/s),iz=Math.round(pz/s);
     for(let a=ix-m;a<=ix+m;a++)for(let b=iz-m;b<=iz+m;b++){if(n>=6000)break;const h1=hash(a,b),h2=hash(b+31,a),x=(a+h1-.5)*s,z=(b+h2-.5)*s,j=Math.hypot(x-px,z-pz);if(j>r)continue;
-      const y=tinggi(x,z);if(y<1.4||y>9||Math.abs(tinggi(x+.6,z)-y)>.5)continue;
+      const kunci=a*100000+b;let y=tanahRapat.get(kunci);if(y===undefined){y=tinggi(x,z);if(y<1.4||y>9||Math.abs(tinggi(x+.6,z)-y)>.5)y=NaN;tanahRapat.set(kunci,y)}if(y!==y)continue;
       d.position.set(x,y-.02,z);d.rotation.set(0,h1*6.28,0);d.scale.setScalar((.55+h2*.7)*Math.min(1,(r-j)/4));d.updateMatrix();
       dekat.setColorAt(n,c.setHSL(.2+h1*.08,.3,.62+h2*.3));dekat.setMatrixAt(n++,d.matrix)}
     dekat.count=n;dekat.instanceMatrix.needsUpdate=true;if(dekat.instanceColor)dekat.instanceColor.needsUpdate=true};
