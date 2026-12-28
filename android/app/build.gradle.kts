@@ -2,7 +2,7 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 android {
     namespace = "id.fantasurvival.app"
     compileSdk = 35
-    defaultConfig { applicationId = "id.fantasurvival.app"; minSdk = 26; targetSdk = 35; versionCode = 22; versionName = "2.2.0" }
+    defaultConfig { applicationId = "id.fantasurvival.app"; minSdk = 26; targetSdk = 35; versionCode = 23; versionName = "2.3.0" }
     signingConfigs { create("stable") {
         val ks = System.getenv("FANTASURVIVAL_KEYSTORE_PATH")
         if (ks != null) { storeFile = file(ks); storePassword = System.getenv("FANTASURVIVAL_KEYSTORE_PASSWORD"); keyAlias = "fantasurvival"; keyPassword = System.getenv("FANTASURVIVAL_KEYSTORE_PASSWORD"); storeType = "PKCS12" }

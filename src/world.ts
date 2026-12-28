@@ -115,4 +115,13 @@ normal=normalize(normal+mat3(viewMatrix)*vec3(r.x,0.,r.y)*.07*redam);`);
     d.position.set(x,tinggi(x,z)+.06,z);d.quaternion.setFromUnitVectors(atas,new THREE.Vector3(tinggi(x-.6,z)-tinggi(x+.6,z),1.2,tinggi(x,z-.6)-tinggi(x,z+.6)).normalize());d.scale.setScalar(1);d.updateMatrix();ao.setMatrixAt(i,d.matrix)}
   scene.add(ao);
   sebar(new THREE.DodecahedronGeometry(.09,0).scale(1,.5,1.3),new THREE.MeshStandardMaterial({color:'#948a78',roughness:.95}),2500,.6,9,()=>{},false);
-  return{geo,uT,palem,rumput,batu:batuIM,tex,nor}}
+  // rumput rapat hanya di sekitar pemain (LOD): dibangun ulang tiap pindah 3 m, mengecil di tepi
+  const dekat=new THREE.InstancedMesh(rumput.geometry,rumput.material,6000);dekat.frustumCulled=false;dekat.receiveShadow=true;dekat.count=0;scene.add(dekat);
+  let kx=1e9,kz=1e9,kr=-1;
+  const rapat=(px:number,pz:number,r:number)=>{if(Math.hypot(px-kx,pz-kz)<3&&r===kr)return;kx=px;kz=pz;kr=r;let n=0;const s=.42,m=Math.ceil(r/s),ix=Math.round(px/s),iz=Math.round(pz/s);
+    for(let a=ix-m;a<=ix+m;a++)for(let b=iz-m;b<=iz+m;b++){if(n>=6000)break;const h1=hash(a,b),h2=hash(b+31,a),x=(a+h1-.5)*s,z=(b+h2-.5)*s,j=Math.hypot(x-px,z-pz);if(j>r)continue;
+      const y=tinggi(x,z);if(y<1.4||y>9||Math.abs(tinggi(x+.6,z)-y)>.5)continue;
+      d.position.set(x,y-.02,z);d.rotation.set(0,h1*6.28,0);d.scale.setScalar((.55+h2*.7)*Math.min(1,(r-j)/4));d.updateMatrix();
+      dekat.setColorAt(n,c.setHSL(.2+h1*.08,.3,.62+h2*.3));dekat.setMatrixAt(n++,d.matrix)}
+    dekat.count=n;dekat.instanceMatrix.needsUpdate=true;if(dekat.instanceColor)dekat.instanceColor.needsUpdate=true};
+  return{rapat,geo,uT,palem,rumput,batu:batuIM,tex,nor}}

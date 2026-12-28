@@ -81,9 +81,22 @@ export function pasangSurvival(o:{fisika:RAPIER.World,cam:THREE.Camera,scene:THR
   else if(k==='sprinkler'||k==='traktor'){tn.pakai(k)}
   else if(ALAT.includes(k)){const i=S.pilih;if(!al.pakai(k))ft.pakai(k);if(k.startsWith('botol')&&!S.isi[k]){S.panel[i]=k==='botol'?'botol_isi':'botol';gambarTas()}}}
  function tombol(t:string,f:()=>void,ke:Element){const b=document.createElement('button');b.textContent=t;b.onclick=f;ke.append(b);return b}
- function gambarTas(){hot.innerHTML='';for(let i=0;i<8;i++){const k=S.panel[i],b=tombol('',()=>klikSlot(i),hot);b.dataset.item=k??'';b.ariaLabel=k?B[k].n:'Slot kosong';b.innerHTML=k?`${ikon(k)}<small>×${S.isi[k]}</small>`:'';if(i===S.pilih)b.classList.add('pilih')}
+  // seret-lepas: dari tas ke panel, tukar antar slot, atau tarik slot ke luar untuk melepas
+ function seret(el:HTMLElement,k:any,dari:number){el.onpointerdown=(e:PointerEvent)=>{const x0=e.clientX,y0=e.clientY;let bayang:HTMLElement|null=null;
+   const gerak=(ev:PointerEvent)=>{if(ev.pointerId!==e.pointerId||(!bayang&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<10))return;
+     if(!bayang){bayang=document.createElement('div');bayang.style.cssText='position:fixed;z-index:99;width:44px;height:44px;margin:-44px 0 0 -22px;pointer-events:none;background:#0d1b22ee;border:2px solid #d9a24a;border-radius:8px;padding:6px;color:#fff';bayang.innerHTML=ikon(k);document.body.append(bayang)}
+     bayang.style.left=ev.clientX+'px';bayang.style.top=ev.clientY+'px'};
+   const lepas=(ev:PointerEvent)=>{if(ev.pointerId!==e.pointerId)return;removeEventListener('pointermove',gerak);removeEventListener('pointerup',lepas);removeEventListener('pointercancel',lepas);
+     if(!bayang)return;bayang.remove();if(ev.type==='pointercancel')return;
+     const tahan=(c:Event)=>c.stopPropagation();addEventListener('click',tahan,true);setTimeout(()=>removeEventListener('click',tahan,true),50);
+     const t=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('button'),i=t&&t.parentElement===hot?Array.from(hot.children).indexOf(t):-1;
+     if(i>=0){const lama=S.panel.indexOf(k),isi=S.panel[i];if(lama>=0)S.panel[lama]=isi;S.panel[i]=k}else if(dari>=0)S.panel[dari]=null;else return;
+     catat();gambarTas()};
+   addEventListener('pointermove',gerak);addEventListener('pointerup',lepas);addEventListener('pointercancel',lepas)}}
+ function gambarTas(){hot.innerHTML='';for(let i=0;i<8;i++){const k=S.panel[i],b=tombol('',()=>klikSlot(i),hot);b.dataset.item=k??'';b.style.touchAction='none';if(k)seret(b,k,i);b.ariaLabel=k?B[k].n:'Slot kosong';b.innerHTML=k?`${ikon(k)}<small>×${S.isi[k]}</small>`:'';if(i===S.pilih)b.classList.add('pilih')}
   const ks=Object.keys(S.isi);tas.innerHTML=`<h3>Tas · ${ks.reduce((a,k)=>a+B[k].b*S.isi[k],0).toFixed(1)} kg</h3>`;tombol('Tutup',()=>{taruh='';tas.style.display='none'},tas);
   for(const k of ks){const r=document.createElement('p');r.innerHTML=`${ikon(k)} <b>${B[k].n}</b> ×${S.isi[k]}. ${B[k].d}`;
+   const g=document.createElement('span');g.className='pegang';g.ariaLabel='Seret ke panel';g.innerHTML=ikon(k);g.style.cssText='display:inline-block;touch-action:none;padding:8px;border:1px dashed #d9a24a;border-radius:8px;cursor:grab';r.firstElementChild?.replaceWith(g);seret(g,k,-1);
    if(S.panel.includes(k))tombol('Lepas dari Panel',()=>{S.panel=S.panel.map(x=>x===k?null:x);catat()},r);
    else if(ALAT.includes(k)||bisaDipakai(k))tombol('Ke Panel',()=>{taruh=k;info('Ketuk slot panel bawah untuk '+B[k].n)},r);
    tombol('Buang',()=>ubah(k,-1),r);tas.append(r)}}
