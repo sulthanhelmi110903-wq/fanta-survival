@@ -53,10 +53,13 @@ export function pasangPantai(o:any){ // scene,fisika,tinggi,pos,yaw,S,info,raft,
  const mini=document.createElement('canvas');mini.id='mini';mini.width=mini.height=200;document.getElementById('hud')!.append(mini);
  const darat=document.createElement('canvas');darat.width=darat.height=200;const dg=darat.getContext('2d')!;
  for(let i=0;i<200;i+=2)for(let j=0;j<200;j+=2){const y=o.tinggi((i-100)*1.8,(j-100)*1.8-62);dg.fillStyle=y<-1.5?'#0f4456':y<.2?'#2b8a93':y<1.3?'#dcc38a':y<4?'#57833a':y<9?'#3f6630':'#8b857a';dg.fillRect(i,j,2,2)}
- function gambar(cv:HTMLCanvasElement){const x=cv.getContext('2d')!,q=o.pos(),S=o.S();x.clearRect(0,0,200,200);x.drawImage(darat,0,0);
-  const isiL:number[][]=[];const t=(wx:number,wz:number,w:string,l:string)=>{const px=wx/1.8,pz=(wz+62)/1.8;let ly=pz+103;if(cv!==mini){while(isiL.some(a=>Math.abs(a[0]-px)<46&&Math.abs(a[1]-ly)<10))ly+=10;isiL.push([px,ly])}x.fillStyle=w;x.strokeStyle='#08151b';x.lineWidth=2;x.beginPath();x.arc(px+100,pz+100,3.5,0,7);x.stroke();x.fill();if(cv!==mini){x.font='600 9px "Barlow Semi Condensed",sans-serif';x.strokeText(l,px+105,ly);x.fillStyle='#fff';x.fillText(l,px+105,ly)}};
+ function gambar(cv:HTMLCanvasElement,zoom=1){const x=cv.getContext('2d')!,q=o.pos(),S=o.S(),z=cv===mini?1:Math.max(1,zoom);
+  x.clearRect(0,0,200,200);x.fillStyle='#0f4456';x.fillRect(0,0,200,200);x.save();
+  if(z>1){x.translate(100,100);x.scale(z,z);x.translate(-(q.x/1.8+100),-((q.z+62)/1.8+100))}
+  x.drawImage(darat,0,0);
+  const isiL:number[][]=[];const t=(wx:number,wz:number,w:string,l:string)=>{const px=wx/1.8,pz=(wz+62)/1.8;let ly=pz+100+3/z;if(cv!==mini){while(isiL.some(a=>Math.abs(a[0]-px)<46/z&&Math.abs(a[1]-ly)<10/z))ly+=10/z;isiL.push([px,ly])}x.fillStyle=w;x.strokeStyle='#08151b';x.lineWidth=2/z;x.beginPath();x.arc(px+100,pz+100,3.5/z,0,7);x.stroke();x.fill();if(cv!==mini){x.font=`600 ${9/z}px "Barlow Semi Condensed",sans-serif`;x.strokeText(l,px+100+5/z,ly);x.fillStyle='#fff';x.fillText(l,px+100+5/z,ly)}};
   t(o.raft.x,o.raft.z,'#f29a2e','Rakit');t(o.toko().x,o.toko().z,'#ffd23f','Pak Bahari');t(dx,z0+8,'#c98d5a','Dermaga');t(tx,tz,'#e9dcb5','Tenda');t(32,-165,'#ddd','Gunung');t(-32,-128,'#6ad','Danau');t(4,-170,'#aaa','Gua');t(62,-105,'#b86','Kapal Karam');for(const h of S.hewan)if(h.jinak&&!h.mati)t(h.x,h.z,'#7ee081',h.j);
-  x.save();x.translate(q.x/1.8+100,(q.z+62)/1.8+100);x.rotate(-o.yaw());x.fillStyle='#fff';x.strokeStyle='#d8461f';x.lineWidth=2.5;x.beginPath();x.moveTo(0,-9);x.lineTo(6,7);x.lineTo(0,3);x.lineTo(-6,7);x.closePath();x.stroke();x.fill();x.restore();
+  x.save();x.translate(q.x/1.8+100,(q.z+62)/1.8+100);x.rotate(-o.yaw());x.scale(1/z,1/z);x.fillStyle='#fff';x.strokeStyle='#d8461f';x.lineWidth=2.5;x.beginPath();x.moveTo(0,-9);x.lineTo(6,7);x.lineTo(0,3);x.lineTo(-6,7);x.closePath();x.stroke();x.fill();x.restore();x.restore();
   x.font='700 15px "Barlow Semi Condensed",sans-serif';x.textAlign='center';x.fillStyle='#ffd58a';for(const [h,a,b2] of [['U',100,15],['S',100,195],['B',10,105],['T',190,105]] as const)x.fillText(h,a,b2);x.textAlign='left'}
  return{tenda:{x:tx,z:tz},gambar,
   tick(dt:number){const q=o.pos(),S=o.S();if(laut.ulang||(!tumpang.p&&laut.kapal)){Object.assign(kp,rumah);laut.kapal=null;laut.ulang=false}

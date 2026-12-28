@@ -157,7 +157,11 @@ function gambar(){
   cahayaApi.intensity=7+Math.sin(w*13)*1.5+Math.random();
   if(main&&w-infoJam>.25){infoJam=w;const teks=`X ${t.x.toFixed(0)}, Z ${t.z.toFixed(0)} · ${t.y<.1?'Berenang':t.y<2.9?'Pantai':t.y<9?'Hutan':'Bukit'}`;if(teks!==infoLalu){infoLalu=teks;$('info').textContent=teks}}
   tickUltimate(w,d,diMenu);nyala(w);dunia.rimbaMenu.visible=diMenu;if(diMenu)dunia.isiRimba(raft.position.x,raft.position.z);if(q>1||setelan.aa)komposer.render();else renderer.render(scene,cam)}
-let total=0,selesai=0;const muat=async(p:string)=>{total++;try{return await new GLTFLoader().loadAsync('/assets/'+p+'.glb')}catch{console.warn('GLB belum ada:',p);return null}finally{selesai++}};
+let total=0,selesai=0,puncakMuat=0;
+const muat=async(p:string)=>{total++;let hitung=false;const tandai=()=>{if(!hitung){hitung=true;selesai++}};
+ try{return await Promise.race([new GLTFLoader().loadAsync('/assets/'+p+'.glb'),
+  new Promise<null>(ok=>setTimeout(()=>{console.warn('GLB timeout, dilewati:',p);ok(null)},8000))])}
+ catch{console.warn('GLB belum ada:',p);return null}finally{tandai()}};
 if((import.meta as any).env.DEV)(window as any).__laut={laut,tumpang};
 if((import.meta as any).env.DEV)(window as any).__tp=(x:number,y:number,z:number)=>{badan.setTranslation({x,y,z},true);badan.setNextKinematicTranslation({x,y,z});vy=0};
 const bayang=(o:THREE.Object3D)=>o.traverse(c=>{c.castShadow=c.receiveShadow=true});
@@ -175,11 +179,11 @@ const surv=pasangSurvival({fisika,cam,scene,orang,palem:dunia.palem[0],batu:duni
   tabrakan:(x,z,a)=>fisika.forEachCollider(c=>{const t=c.translation();if(Math.abs(t.x-x)<.05&&Math.abs(t.z-z)<.05)c.setEnabled(a)}),
   jeda:j=>{main=!j;jx=jy=0},hidup:()=>{const p={x:mulaiX,y:tinggi(mulaiX,mulaiZ)+2,z:mulaiZ};badan.setTranslation(p,true);badan.setNextKinematicTranslation(p);vy=0},suara:()=>bunyi('pasir',.25)});
 pasangUI({
-  tahan:t=>{ditahan=t;jx=jy=0;idJoy=idLihat=-1;lompat=false;$('knob').style.transform='';if(t)ac?.suspend();else if(main||diMenu)ac?.resume()},kemajuan:()=>(selesai+hitung.selesai)/(total+hitung.total),aset:()=>`${selesai+hitung.selesai}/${total+hitung.total} aset`,
-  mulai:v=>{tumpang.p=tumpang.darat=null;laut.ulang=true;const p=v?.pos.length?v.pos:[mulaiX,tinggi(mulaiX,mulaiZ)+2,mulaiZ];badan.setTranslation({x:p[0],y:p[1],z:p[2]},true);badan.setNextKinematicTranslation({x:p[0],y:p[1],z:p[2]});yaw=v?.yaw??0;vy=0;surv.muat(v?.ekstra);if(v?.pos.length&&p[1]<tinggi(p[0],p[2])+.5){badan.setTranslation({x:p[0],y:tinggi(p[0],p[2])+1.2,z:p[2]},true);badan.setNextKinematicTranslation({x:p[0],y:tinggi(p[0],p[2])+1.2,z:p[2]})}diMenu=false;main=true;$('hud').style.display='block';if(!ac)audio();else ac.resume()},
+  tahan:t=>{ditahan=t;jx=jy=0;idJoy=idLihat=-1;lompat=false;$('knob').style.transform='';if(t)ac?.suspend();else if(main||diMenu)ac?.resume()},kemajuan:()=>{const k=(selesai+hitung.selesai)/Math.max(1,total+hitung.total);puncakMuat=Math.max(puncakMuat,Math.min(1,k));return puncakMuat},aset:()=>`${selesai+hitung.selesai}/${total+hitung.total} aset`,
+  mulai:v=>{tumpang.p=tumpang.darat=null;laut.ulang=true;const p=v?.pos.length?v.pos:[mulaiX,tinggi(mulaiX,mulaiZ)+2,mulaiZ];badan.setTranslation({x:p[0],y:p[1],z:p[2]},true);badan.setNextKinematicTranslation({x:p[0],y:p[1],z:p[2]});yaw=v?.yaw??0;vy=0;try{surv.muat(v?.ekstra)}catch(e){console.warn('Save rusak, mulai bersih:',e);try{surv.muat(undefined)}catch{}}if(v?.pos.length&&p[1]<tinggi(p[0],p[2])+.5){badan.setTranslation({x:p[0],y:tinggi(p[0],p[2])+1.2,z:p[2]},true);badan.setNextKinematicTranslation({x:p[0],y:tinggi(p[0],p[2])+1.2,z:p[2]})}diMenu=false;main=true;$('hud').style.display='block';if(!ac)audio();else ac.resume()},
   jeda:j=>{main=!j;jx=jy=0;for(const k in tombol)tombol[k]=false;if(j)ac?.suspend();else ac?.resume()},
   menu:()=>{main=false;diMenu=true;$('hud').style.display='none';ac?.suspend()},
-  potret:()=>{const t=tumpang.darat??badan.translation();renderer.render(scene,cam);const c=document.createElement('canvas');c.width=160;c.height=90;c.getContext('2d')!.drawImage(renderer.domElement,0,0,160,90);return{ekstra:surv.data(),pos:[t.x,t.y,t.z],yaw,foto:c.toDataURL('image/jpeg',.6)}},
+  potret:()=>{const t=tumpang.darat??badan.translation();let foto='';try{renderer.render(scene,cam);const c=document.createElement('canvas');c.width=96;c.height=54;c.getContext('2d')!.drawImage(renderer.domElement,0,0,96,54);foto=c.toDataURL('image/jpeg',.45);if(foto.length>28000)foto=''}catch{}const bulat=(n:number)=>Math.round(n*1000)/1000;return{ekstra:surv.data(),pos:[bulat(t.x),bulat(t.y),bulat(t.z)],yaw:bulat(yaw),foto}},
   terapkan:v=>{q=v.gfx;grafis();document.body.dataset.gfx=String(q);serbuk.geometry.setDrawRange(0,[0,60,140,220][q]);if(ac){induk.gain.value=senyap?0:v.induk;ambienG.gain.value=v.ambien;efekG.gain.value=v.efek}}});
 
 // Partikel serbuk dan kunang-kunang di sekitar kamera.

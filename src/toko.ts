@@ -1,6 +1,7 @@
 import {BARANG_IKAN,KUNCI_IKAN} from './ikan';
 import {pasangAset} from './aset';
 import {sfx} from './sfx';
+import {ahli} from './ahli';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 export type Toko={koin:number,xp:number,level:number,q:number,n:number,hari:number,hn:number,hs:number,hariStok:number,stok:Record<string,number>,ikan:number,panen:number};
@@ -48,6 +49,11 @@ export function pasangToko(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:num
  kotak(2.4,.12,.7,'#8a5f38',0,.95,.8);for(const x of[-1,1])kotak(.14,.9,.6,'#5d3d22',x,.45,.8);
  for(const[x,y,z]of[[1.9,.3,.4],[2,.85,.4],[-2,.3,-.2]]){kotak(.6,.55,.6,'#9a6f3f',x,y,z);kotak(.64,.08,.64,'#4a3019',x,y,z)}
  const lentera=kotak(.22,.3,.22,'#ffcf73',1.5,2,1.12);Object.assign(lentera.material,{emissive:new THREE.Color('#ff9d2e'),emissiveIntensity:1.6});const lampu=new THREE.PointLight('#ffb45a',6,9);lampu.position.copy(lentera.position);lapak.add(lampu);
+ const penanda=new THREE.Group();lapak.add(penanda);
+ const pilar=new THREE.Mesh(new THREE.CylinderGeometry(.3,.55,16,12,1,true),new THREE.MeshBasicMaterial({color:'#ffd23f',transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide}));
+ pilar.position.y=8;penanda.add(pilar);
+ const kerucut=new THREE.Mesh(new THREE.ConeGeometry(.38,.75,4),new THREE.MeshBasicMaterial({color:'#ffd23f'}));
+ kerucut.rotation.x=Math.PI;kerucut.position.y=4.3;penanda.add(kerucut);
  // Pak Bahari: model Quaternius CC0 beranimasi Wave/Interact/Idle nyata
  let mixer:THREE.AnimationMixer|undefined,klipBahari:THREE.AnimationClip[]=[],aksiBahari:THREE.AnimationAction|undefined,namaBahari='',sapaBahari=0;
  const mainBahari=(nama:string)=>{if(!mixer||namaBahari===nama)return;const c=klipBahari.find(a=>a.name===nama||a.name.endsWith('|'+nama));if(!c)return;const baru=mixer.clipAction(c);baru.reset().fadeIn(.22).play();if(aksiBahari&&aksiBahari!==baru)aksiBahari.fadeOut(.22);aksiBahari=baru;namaBahari=nama};
@@ -57,7 +63,7 @@ export function pasangToko(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:num
   mixer=new THREE.AnimationMixer(m);klipBahari=g.animations;mainBahari('Idle')});
  // antarmuka
  const hud=document.getElementById('hud')!,css=document.createElement('style');
- css.textContent=`#toko{position:fixed;inset:6px max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));display:none;flex-direction:column;gap:6px;padding:8px;z-index:8;pointer-events:auto;background:linear-gradient(160deg,#132a33fa,#060e13fc);border:1px solid #c99752;border-radius:14px;font-size:13px}
+ css.textContent=`#toko{position:fixed;top:48px;bottom:66px;left:50%;transform:translateX(-50%);width:min(720px,92vw);display:none;flex-direction:column;gap:6px;padding:8px;z-index:8;pointer-events:auto;background:linear-gradient(160deg,#132a33fa,#060e13fc);border:1px solid #c99752;border-radius:14px;font-size:13px}
  #toko button{min-height:44px;touch-action:pan-y}#toko button:disabled{opacity:.45}
  #toko .kepala{display:flex;align-items:center;gap:8px}#toko .kepala h3{flex:1}
  #toko .badan{flex:1;min-height:0;display:flex;gap:8px}#toko .kat,#toko .isi{overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
@@ -65,9 +71,10 @@ export function pasangToko(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:num
  #toko .isi{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;align-content:start}
  #toko .isi>p,#toko .isi>h3{grid-column:1/-1;margin:0}
  #toko .brs{display:flex;align-items:center;gap:8px;padding:6px 8px;background:#ffffff0d;border:1px solid #ffffff22;border-radius:10px}#toko .brs>svg{width:28px;height:28px;flex:none}#toko .brs span{flex:1}#toko .brs span small{display:block;color:#f0b75e}#toko .brs button{flex:none;min-width:58px;padding:6px 10px}
+ #arahToko{position:fixed;right:10px;top:206px;width:104px;display:none;align-items:center;justify-content:center;gap:5px;background:#06141acc;border:1px solid #d9a95a88;border-radius:10px;padding:5px 4px;font-size:11px;z-index:3;pointer-events:none}#arahToko i{display:inline-block;font-style:normal;color:#ffd23f;font-size:15px;line-height:1}
  #kn{position:fixed;left:12px;top:102px;text-align:left;background:#0008;padding:3px 8px;border-radius:6px;text-shadow:0 1px 3px #000;font-size:12px;white-space:nowrap}#bc{position:fixed;left:50%;transform:translateX(-50%);bottom:130px;min-height:48px;pointer-events:auto;display:none}`;document.head.append(css);
  const el=(id:string,tag='div')=>{const e=document.createElement(tag);e.id=id;hud.append(e);return e};
- const panel=el('toko'),kn=el('kn'),bc=el('bc','button');bc.textContent='Bicara dengan Pedagang';
+ const panel=el('toko'),kn=el('kn'),bc=el('bc','button'),arahToko=el('arahToko');bc.textContent='Bicara dengan Pedagang';let kunciArah='';
  let tampil='',kat='Umum',jual=false,saring='Satu per satu',yakin=false;
  const TAWAR:Record<string,string>={nila:'Umum',lele:'Umum',mas:'Jarang',gurame:'Jarang'};
  const LAUT=new Map(BARANG_IKAN.map(x=>[x.kunci,x]));
@@ -107,13 +114,24 @@ export function pasangToko(o:{scene:THREE.Scene,pos:()=>{x:number,y:number,z:num
     else{const alasan=t.level<lv?`Level ${lv}`:s<1?'Habis, isi ulang besok':t.koin<harga?`Kurang ${harga-t.koin} koin`:'';buat('small','',x,`${harga} koin · stok ${s}${alasan?' · '+alasan:''}`);tom('Beli',()=>beli(k),r,!!alasan)}}
    isi.scrollTop=gulir;if(nav)nav.scrollTop=gulirKat}
   else if(tampil==='misi'){M.forEach((m,i)=>{if(i<=t.q)teks(`${i<t.q?'✓ Selesai':'▶ Aktif'}: ${m[1]}${i===t.q?` (${Math.min(t.n,m[2])}/${m[2]})`:''} · ${m[3]} koin, ${m[4]} XP`)});teks(`Harian: ${h[1]} (${Math.min(t.hn,h[2])}/${h[2]})${t.hs?' ✓':''} · 50 koin, 40 XP`)}
-  else{const S=o.S();for(const x of[`Level ${t.level} · XP ${t.xp}/${t.level*60}`,`Koin ${t.koin}`,`Hari bertahan: ${S.hari}`,`Ikan ditangkap: ${t.ikan}`,`Hewan jinak: ${S.hewan.filter((h:any)=>h.jinak).length}`,`Panen: ${t.panen}`,`Bagian bangunan: ${S.bangun.length}`])teks(x)}}
+  else{const S=o.S();for(const x of[`Level ${t.level} · XP ${t.xp}/${t.level*60}`,`Koin ${t.koin}`,`Hari bertahan: ${S.hari}`,`Ikan ditangkap: ${t.ikan}`,`Hewan jinak: ${S.hewan.filter((h:any)=>h.jinak).length}`,`Panen: ${t.panen}`,`Bagian bangunan: ${S.bangun.length}`])teks(x);
+   const skill=S.skill??={tani:0,buru:0,bangun:0,layar:0},sisa=Math.max(0,t.level-1-Object.values(skill as Record<string,number>).reduce((a,b)=>a+b,0));
+   buat('h3','',isi,`Pohon Keahlian · Poin ${sisa}`);
+   for(const[k,n,d]of[['tani','Bertani','Panen +1 per tingkat. Tingkat 1 membuka Pupuk.'],['buru','Berburu','Serangan ke musuh malam +15 per tingkat.'],['bangun','Membangun','10% bahan bangunan kembali per tingkat. T1 Sprinkler, T2 Traktor.'],['layar','Berlayar','Ikan lebih cepat menyambar, renang lebih cepat, napas lebih awet.']]as const){
+    const v=skill[k]??0,r=buat('div','brs',isi);r.style.gridColumn='1/-1';
+    const x=buat('span','',r,`${n} ${'●'.repeat(v)}${'○'.repeat(3-v)} ${v}/3`);buat('small','',x,d);
+    tom(v>=3?'Penuh':'Tingkatkan',()=>{if(skill[k]>=3||sisa<1)return;skill[k]++;Object.assign(ahli,skill);o.info(`${n} tingkat ${skill[k]}`);simpan();gambar()},r,v>=3||sisa<1)}}}
  const buka=(x:string)=>{tampil=tampil===x?'':x;panel.style.display=tampil?'flex':'none';gambar()};
  for(const[n,k]of[['Misi','misi'],['Karakter','karakter']])tom(n,()=>buka(k),document.getElementById('atas')!);
  bc.onclick=()=>{jual=false;yakin=false;buka('toko')};
  let hausLalu=100;
  return{x:px,z:pz,catat,muat(){tutup();hausLalu=o.S().haus},
-  tick(dt:number,main:boolean){mixer?.update(Math.min(dt,.05));const q=o.pos(),d=Math.hypot(q.x-px,q.z-pz);sapaBahari-=dt;mainBahari(d<5?(sapaBahari>0?'Wave':sapaBahari>-7?'Interact':'Idle'):'Idle');if(sapaBahari<-12)sapaBahari=3.5;if(d<8)lapak.rotation.y=0;bc.style.display=main&&d<3.5&&!tampil?'block':'none';if(d>6&&tampil==='toko')tutup();if(!main)return;
+  tick(dt:number,main:boolean){mixer?.update(Math.min(dt,.05));const q=o.pos(),d=Math.hypot(q.x-px,q.z-pz);
+   penanda.visible=d>6;kerucut.position.y=4.3+Math.sin(performance.now()/350)*.22;kerucut.rotation.y+=dt*1.6;
+   (pilar.material as THREE.MeshBasicMaterial).opacity=.17+.08*Math.sin(performance.now()/420);
+   const tampilArah=main&&d>4.5&&tampil!=='toko';arahToko.style.display=tampilArah?'flex':'none';
+   if(tampilArah){const dx=px-q.x,dz=pz-q.z,yw=o.yaw(),rel=Math.atan2(dx*Math.cos(yw)-dz*Math.sin(yw),-dx*Math.sin(yw)-dz*Math.cos(yw)),derajat=Math.round(rel*180/Math.PI/5)*5,kunci=Math.round(d)+':'+derajat;
+    if(kunci!==kunciArah){kunciArah=kunci;arahToko.innerHTML=`<i style="transform:rotate(${derajat}deg)">↑</i><span>Pak Bahari ${Math.round(d)} m</span>`}}sapaBahari-=dt;mainBahari(d<5?(sapaBahari>0?'Wave':sapaBahari>-7?'Interact':'Idle'):'Idle');if(sapaBahari<-12)sapaBahari=3.5;if(d<8)lapak.rotation.y=0;bc.style.display=main&&d<3.5&&!tampil?'block':'none';if(d>6&&tampil==='toko')tutup();if(!main)return;
    const S=o.S(),t=T(),h=harian();if(S.haus>hausLalu+5)kejadian('minum');hausLalu=S.haus;
    const m=M[t.q];if(m){const c=m[0];if((c==='kapak'&&S.isi.kapak)||(c==='api'&&S.api.length)||(c==='kompas'&&S.isi.kompas)||((c==='greenhouse'||c==='kandangbesar')&&S.bangun.some((b:any)=>b[0]===c))||(c==='ayam'&&S.hewan.some((a:any)=>a.j==='ayam'&&a.jinak&&!a.beli))||(c==='bangun'&&S.bangun.some((b:any)=>b[0]==='fondasi')&&S.bangun.some((b:any)=>b[0]==='dinding'||b[0]==='jendela')))t.n=1;
     if(t.n>=m[2]){t.q++;t.n=0;hadiah(m[1],m[3],m[4])}}

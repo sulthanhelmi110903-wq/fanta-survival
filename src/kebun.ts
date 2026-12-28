@@ -122,7 +122,7 @@ export function pasangKebun(o:{S:()=>{stamina:number,haus:number},siap:(k:string
    if(auto&&main)jalanAuto(dt);if(pancing&&o.pegang()!=='pancing')henti();papan.style.display=main&&(auto||jam<papanSampai)?'block':'none';
    jl.style.display=main&&(pancing||o.pegang()==='pancing'||isi('pancing'))&&titikAir()?'flex':'none';
    const tl=pancing?'Batal':'Lempar Pancing',tt=pancing?.fase===1?`Tarik ${Math.round(pancing.tarik)}%`:'Tarik';const ta=auto?'Berhenti Otomatis':'Mancing Otomatis';if(tbAuto.textContent!==ta)tbAuto.textContent=ta;if(lempar.textContent!==tl)lempar.textContent=tl;if(tarik.textContent!==tt)tarik.textContent=tt;tarik.disabled=pancing?.fase!==1;
-   jr.tick(dt,pancing?pancing.fase:null,pancing?.tarik,pancing?.h?.data);cipratan.visible=pancing?.fase===1;if(cipratan.visible){cipratan.position.copy(pelampung.position).setY(.12);cipratan.scale.setScalar(1+(jam*2%1)*2);cipratan.material.opacity=1-jam*2%1}
+   jr.tick(dt,pancing?pancing.fase:null,pancing?.tarik,pancing?.h?.data,main);cipratan.visible=main&&pancing?.fase===1;if(cipratan.visible){cipratan.position.copy(pelampung.position).setY(.12);cipratan.scale.setScalar(1+(jam*2%1)*2);cipratan.material.opacity=1-jam*2%1}
    asap.visible=!!masak;if(masak){const t=o.pos();asap.position.set(t.x-Math.sin(o.yaw()),t.y+(jam%1),t.z-Math.cos(o.yaw()));asap.scale.setScalar(.5+jam%1)}
    o.data().forEach(bentuk);const a=main?cari():null;aksi=a?.[1]??null;ak.style.display=a?'block':'none';if(a&&ak.textContent!==a[0]+'')ak.textContent=a[0]+'';
    if(jenisPanel==='kebun'&&(segar-=dt)<0){segar=1;isiPanel()}}}}

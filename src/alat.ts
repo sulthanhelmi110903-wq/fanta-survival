@@ -19,13 +19,14 @@ export function pasangAlat(o:{scene:THREE.Scene,cam:THREE.Camera,raft:THREE.Vect
  const mat=(c:string)=>new THREE.MeshStandardMaterial({color:c,roughness:.85});
  const kayu=mat('#7a5232'),besi=mat('#a9a69c'),tali=mat('#d4b36c');
  const isiG=(g:THREE.Object3D,geo:THREE.BufferGeometry,m:THREE.Material,x:number,y:number,z:number)=>{const q=new THREE.Mesh(geo,m);q.position.set(x,y,z);q.castShadow=true;g.add(q);return q};
- // model di tangan (POV)
- const pisau=new THREE.Group();pisau.position.set(.3,-.3,-.55);pisau.rotation.set(-.5,-.2,0);o.cam.add(pisau);
+ // model di tangan (POV): kecil di sudut bawah, tidak menutupi tengah layar
+ const pisau=new THREE.Group();pisau.position.set(.35,-.4,-.72);pisau.rotation.set(-.5,-.2,0);pisau.scale.setScalar(.78);o.cam.add(pisau);
  isiG(pisau,new THREE.CylinderGeometry(.022,.026,.16,10),kayu,0,0,0);isiG(pisau,new THREE.ConeGeometry(.035,.24,4),besi,0,.2,0).scale.z=.25;isiG(pisau,new THREE.TorusGeometry(.027,.007,6,10),tali,0,.07,0).rotation.x=Math.PI/2;
- const lentera=new THREE.Group();lentera.position.set(-.36,-.27,-.62);o.cam.add(lentera);
+ const lentera=new THREE.Group();lentera.position.set(-.4,-.38,-.78);lentera.scale.setScalar(.82);o.cam.add(lentera);
  const kaca=new THREE.MeshStandardMaterial({color:'#ffdf9a',emissive:'#ff9d2e',emissiveIntensity:1.8,transparent:true,opacity:.85});
  isiG(lentera,new THREE.CylinderGeometry(.05,.05,.11,10),kaca,0,0,0);for(const y of[-.07,.07])isiG(lentera,new THREE.CylinderGeometry(.065,.065,.025,10),besi,0,y,0);isiG(lentera,new THREE.TorusGeometry(.05,.006,6,14,Math.PI),besi,0,.08,0);
- const sinar=new THREE.PointLight('#ffb864',0,22,1.4);o.cam.add(sinar);sinar.position.set(-.3,0,-.8);
+ for(const g of[pisau,lentera])g.traverse(c=>{c.castShadow=false;c.frustumCulled=false});
+ const sinar=new THREE.PointLight('#ffb864',0,22,1.4);o.cam.add(sinar);sinar.position.set(-.34,-.08,-.95);
  // jaring di air
  const jaring=new THREE.Mesh(new THREE.CircleGeometry(1,20,0,Math.PI*2).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#e8d9ae',wireframe:true,transparent:true}));jaring.visible=false;o.scene.add(jaring);
  // perangkap
@@ -57,7 +58,7 @@ export function pasangAlat(o:{scene:THREE.Scene,cam:THREE.Camera,raft:THREE.Vect
   muat(){induk.clear();rupa.clear();jaring.visible=false;lempar=0;jedaJaring=jedaSerat=0},
   tick(dt:number,main:boolean){const S=o.S(),q=o.pos();if(main){jedaSerat-=dt;jedaJaring-=dt}
    pisau.visible=false; // GLB pisau POV di survival.tspisau.rotation.x=-.5-Math.max(0,jedaSerat-.8)*2.5;
-   const nyala=!!S.lentera&&!!S.isi.lentera_tangan;lentera.visible=nyala;sinar.intensity=nyala?11+Math.sin(performance.now()/90)*.6:0;
+   const nyala=main&&!!S.lentera&&!!S.isi.lentera_tangan;lentera.visible=nyala;sinar.intensity=nyala?11+Math.sin(performance.now()/90)*.6:0;
    jaring.visible=lempar>0;if(main&&lempar>0){lempar-=dt;const u=1-lempar/2;jaring.scale.setScalar(.2+Math.min(1,u*2.5));jaring.position.y=.14-Math.max(0,u-.55)*.5;
     if(lempar<=0){const n=1+(Math.random()*3|0);const hasil:string[]=[];let utama:ReturnType<typeof tangkap>['data']|null=null;for(let i=0;i<n;i++){const h=tangkap(zonaPancing(q,o.tinggi,laut.dermaga,!!laut.kapal),'j');if(h.kunci)o.ubah(h.kunci,1);else dispatchEvent(new Event('fs-lepas'));if(!utama||h.data.kg>utama.kg)utama=h.data;hasil.push(h.kunci?h.teks.split(' · ').slice(0,2).join(' '):h.teks.split(' · ')[0]+' (dilepas)')}o.info(`Jaring: ${hasil.join(', ')}`);dispatchEvent(new CustomEvent('fs-tangkapan',{detail:utama}));dispatchEvent(new Event('fs-jaring'));o.suara();simpan()}}
    let dekat:Perangkap|undefined;

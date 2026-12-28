@@ -81,14 +81,14 @@ export function pasangPamer(scene:THREE.Scene,cam:THREE.Camera){
   let tg:Tangkapan|null=null,tangan:M|null=null,raksasa:M|null=null,u=0,lompat=0,lama=0,tetes=0,keluar=false,masuk=false;
   const air=new THREE.Vector3(),mulut=new THREE.Vector3(),tmp=new THREE.Vector3();
   const batal=()=>{tangan?.buang();raksasa?.buang();tangan=raksasa=tg=null;sinar.visible=false;kartu.style.display='none'};
-  return{batal,mulut,aktif:()=>!!tg,
+  return{batal,mulut,aktif:()=>!!tg,sembunyi(v:boolean){if(tangan)tangan.g.visible=!v&&!!tg&&(lompat===0||u>=lompat);if(raksasa)raksasa.g.visible=!v&&raksasa.g.visible;sinar.visible=!v&&sinar.visible;kartu.style.display=v?'none':tg?'block':'none'},
     riak(p:THREE.Vector3){percik(p,70,3.8);gelombang(p,3,4.5);sfx('renang',.7)},
     /** true selama hewan sudah di tangan (bukan saat masih melompat) */
     dipegang:()=>!!tangan?.g.visible,
     tampil(h:Tangkapan,p?:THREE.Vector3){batal();tg=h;u=0;tetes=0;keluar=masuk=false;const b=bobot(h.kg);
       lompat=h.legendaris?3.4:0;lama=lompat+3+b;
       if(p)air.set(p.x,.12,p.z);else{cam.getWorldDirection(tmp);tmp.y=0;tmp.normalize();cam.getWorldPosition(air).addScaledVector(tmp,6);air.y=.12}
-      tangan=model(h.bentuk,h.warna);tangan.g.visible=!h.legendaris;tangan.g.scale.setScalar(.26+b*.8);cam.add(tangan.g);
+      tangan=model(h.bentuk,h.warna);tangan.g.visible=!h.legendaris;tangan.g.scale.setScalar(.3+b*.32);cam.add(tangan.g); // di tangan: maks ~0,62, bukan >1 menutupi layar
       if(h.legendaris){raksasa=model(h.bentuk,h.warna);raksasa.g.visible=false;raksasa.g.scale.setScalar(2.4+b*2);scene.add(raksasa.g);sfx('quest',.9)}
       percik(air,Math.round(30+b*130+(h.legendaris?140:0)),2+b*3);gelombang(air,h.legendaris?5:2+Math.round(b*2),1.5+b*4);sfx('renang',.4+b*.6);
       gambar.innerHTML=IKON_LAUT[h.ikon]??'';nama.textContent=h.nama;rinci.textContent=`${h.cm} cm · ${h.kg<1?Math.max(1,Math.round(h.kg*1000))+' g':h.kg.toFixed(1).replace('.',',')+' kg'}${h.dilepas?' · dilindungi, dilepas':''}`;
@@ -107,12 +107,12 @@ export function pasangPamer(scene:THREE.Scene,cam:THREE.Camera){
         if(k>.9&&!masuk){masuk=true;percik(air,150,5.5);gelombang(air,4,7);sfx('renang',1)}
         sinar.visible=true;sinar.position.copy(r.position);sinar.scale.setScalar(6+b*4);sinar.material.rotation=u*.25;sinar.material.opacity=Math.min(1,u*2)}
       else{if(raksasa){raksasa.buang();raksasa=null}
-        const g=tangan.g,s=.26+b*.8,muncul=Math.min(1,(u-lompat)*3.5);g.visible=true;g.scale.setScalar(s*(.6+.4*muncul));
+        const g=tangan.g,s=.3+b*.32,muncul=Math.min(1,(u-lompat)*3.5);g.visible=true;g.scale.setScalar(s*(.6+.4*muncul));
         const datar=['pari','kepiting','bintang','kerang','penyu','bulubabi'].includes(tg.bentuk);
-        g.position.set(.08+Math.sin(w*5)*.025*kuat,-.16+(muncul-1)*.5,-1.25-b*.25);g.rotation.set(datar?.95:.05,datar?.25:Math.PI/2-.4,Math.sin(w*4)*.14*kuat,'XYZ');
+        g.position.set(.17+Math.sin(w*5)*.02*kuat,-.3+(muncul-1)*.4,-1.35-b*.15);g.rotation.set(datar?.95:.05,datar?.25:Math.PI/2-.4,Math.sin(w*4)*.14*kuat,'XYZ');
         tangan.gerak(w,kuat);
         cam.updateMatrixWorld();mulut.set(0,0,.48).applyMatrix4(g.matrixWorld);
         if((tetes-=dt)<0){tetes=.22;g.getWorldPosition(tmp);percik(tmp,3,.25)}
-        sinar.visible=tg.legendaris;if(tg.legendaris){g.getWorldPosition(sinar.position);cam.getWorldDirection(tmp);sinar.position.addScaledVector(tmp,.5);sinar.scale.setScalar(2.2);sinar.material.rotation=u*.25;sinar.material.opacity=.75}}
+        sinar.visible=tg.legendaris;if(tg.legendaris){g.getWorldPosition(sinar.position);cam.getWorldDirection(tmp);sinar.position.addScaledVector(tmp,.5);sinar.scale.setScalar(1.5);sinar.material.rotation=u*.25;sinar.material.opacity=.75}}
     }};
 }

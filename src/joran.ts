@@ -6,9 +6,9 @@ import {bobot} from './gerak';
 export function pasangJoran(scene:THREE.Scene,cam:THREE.Camera,pelampung:THREE.Object3D){
  const c=document.createElement('canvas');c.width=16;c.height=128;const g=c.getContext('2d')!;g.fillStyle='#b98d4f';g.fillRect(0,0,16,128);for(let y=0;y<128;y+=22){g.fillStyle='#5e4122';g.fillRect(0,y,16,3)}
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const bambu=new THREE.MeshStandardMaterial({map:t,bumpMap:t,roughness:.6});
- const joran=new THREE.Group();joran.position.set(.32,-.32,-.55);cam.add(joran);
+ const joran=new THREE.Group();joran.position.set(.37,-.42,-.7);joran.scale.setScalar(.8);cam.add(joran); // sudut kanan bawah, skala normal
  const batang=new THREE.Mesh(new THREE.CylinderGeometry(.006,.018,1.3,8,24).translate(0,.65,0),bambu),gagang=new THREE.Mesh(new THREE.CylinderGeometry(.026,.026,.22,10),new THREE.MeshStandardMaterial({color:'#3a2a1c',roughness:1}));
- const asal=Float32Array.from(batang.geometry.attributes.position.array as Float32Array);batang.frustumCulled=false;
+ const asal=Float32Array.from(batang.geometry.attributes.position.array as Float32Array);batang.frustumCulled=gagang.frustumCulled=false;batang.castShadow=gagang.castShadow=false;
  const ujung=new THREE.Object3D();ujung.position.y=1.3;joran.add(batang,gagang,ujung);pasangAset('pancing',joran,[[0,-.12,0]],c=>(c as THREE.Mesh).isMesh);
  const titik=new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(72),3));const benang=new THREE.Line(titik,new THREE.LineBasicMaterial({color:'#f4f1e4'}));benang.frustumCulled=false;scene.add(benang);
  const pamer=pasangPamer(scene,cam);
@@ -19,9 +19,13 @@ export function pasangJoran(scene:THREE.Scene,cam:THREE.Camera,pelampung:THREE.O
  return{
   dapat(h:Tangkapan){tahan=bobot(h.kg);dariJoran=true;return pamer.tampil(h,sasaran)},
   batal(){pamer.batal()},
-  tick(dt:number,fase:number|null,tarik=0,lawan?:Tangkapan){const ada=fase!==null,s=performance.now()/1000;
+  tick(dt:number,fase:number|null,tarik=0,lawan?:Tangkapan,tampil=true){const ada=fase!==null,s=performance.now()/1000;
+  if(!tampil){joran.visible=benang.visible=false;pamer.sembunyi(true);lalu=ada;return}pamer.sembunyi(false);
   if(ada&&!lalu){pamer.batal();lempar=.7;sasaran.copy(pelampung.position)}lalu=ada;lempar=Math.max(0,lempar-dt);pamer.tick(dt);
-  if(!batangAsli&&joran.userData.t8){const asliGlb=joran.getObjectByName('Cylinder');if(asliGlb){asliGlb.visible=false;batang.visible=true;batangAsli=true}}
+  if(!batangAsli&&joran.userData.t8){const asliGlb=joran.getObjectByName('Cylinder');if(asliGlb){asliGlb.visible=false;batang.visible=true;batangAsli=true}
+   for(const c of joran.children){if(c===batang||c===gagang||c===ujung)continue;c.traverse(m=>{m.castShadow=false;m.frustumCulled=false});
+    const sz=new THREE.Box3().setFromObject(c).getSize(new THREE.Vector3()),maks=Math.max(sz.x,sz.y,sz.z);
+    if(maks>1.15)c.scale.multiplyScalar(1.15/maks)}}
   joran.visible=ada||(dariJoran&&pamer.aktif());benang.visible=joran.visible;if(!joran.visible){lengkung=0;return}
   const tegang=fase===1?.35+.65*Math.min(1,tarik/100):0,berat=fase===1&&lawan?bobot(lawan.kg):0;
   // perlawanan ikan legendaris: cipratan dan gelombang besar berulang di pelampung

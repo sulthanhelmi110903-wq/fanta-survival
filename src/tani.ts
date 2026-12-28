@@ -10,14 +10,16 @@ export const awalTani=()=>({spr:[] as number[][],traktor:null as null|number[],b
 const CABANG=[['tani','Bertani','Panen +1 per tingkat. Tingkat 1 membuka Pupuk.'],['buru','Berburu','Serangan ke musuh malam +15 per tingkat.'],['bangun','Membangun','10% bahan bangunan kembali per tingkat. T1 Sprinkler, T2 Traktor.'],['layar','Berlayar','Ikan lebih cepat menyambar, renang lebih cepat, napas lebih awet.']] as const;
 export function pasangTani(o:any){
  const hud=document.getElementById('hud')!,el=(t:string,id:string)=>{const e=document.createElement(t);e.id=id;hud.append(e);return e};
- const css=document.createElement('style');css.textContent='#sk{position:fixed;right:10px;top:164px;width:104px;min-height:34px;pointer-events:auto;z-index:3}#sp{position:fixed;inset:54px 14% 60px;display:none;overflow:auto;z-index:7;pointer-events:auto;background:#081a22f5;border:1px solid #c99752;border-radius:14px;padding:12px;font-size:13px}#sp button{min-height:36px;margin:3px}#tr{position:fixed;right:128px;top:120px;display:flex;flex-direction:column;gap:6px;pointer-events:auto}#tr button{min-height:40px}';document.head.append(css);
- const tb=el('button','sk'),panel=el('div','sp'),aksi=el('div','tr');tb.textContent='Karakter';
+ const css=document.createElement('style');css.textContent='#sk{position:fixed;right:10px;top:164px;width:104px;min-height:34px;pointer-events:auto;z-index:3}#sp{position:fixed;top:48px;bottom:66px;left:50%;transform:translateX(-50%);width:min(620px,90vw);display:none;overflow:auto;z-index:7;pointer-events:auto;background:#081a22f5;border:1px solid #c99752;border-radius:14px;padding:12px;font-size:13px}#sp button{min-height:36px;margin:3px}#sp button:disabled{opacity:.42;filter:grayscale(.5)}#sp .cabang{display:flex;align-items:center;gap:8px;padding:7px 9px;margin:6px 0;background:#ffffff0d;border:1px solid #ffffff22;border-left:3px solid #d98a1f;border-radius:10px}#sp .cabang span{flex:1}#sp .cabang small{display:block;color:#f0d9ae}#tr{position:fixed;right:128px;top:120px;display:flex;flex-direction:column;gap:6px;pointer-events:auto}#tr button{min-height:40px}';document.head.append(css);
+ const tb=el('button','sk'),panel=el('div','sp'),aksi=el('div','tr');tb.textContent='Keahlian';
  const tombol=(t:string,f:()=>void,ke:Element)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;ke.append(b);return b};
  const S=()=>o.S(),simpan=()=>dispatchEvent(new Event('fs-simpan')),isi=(k:string)=>S().isi[k]||0;
  const sisa=()=>S().toko.level-1-Object.values(S().skill as Record<string,number>).reduce((a,b)=>a+b,0);
  function buka(){panel.innerHTML='';panel.style.display='block';tombol('Tutup',()=>panel.style.display='none',panel);
-  panel.insertAdjacentHTML('beforeend',`<h3>Karakter · Level ${S().toko.level} · Poin keahlian ${Math.max(0,sisa())}</h3><p>Satu poin setiap naik level.</p>`);
-  for(const[k,n,d]of CABANG){const v=S().skill[k];panel.insertAdjacentHTML('beforeend',`<p><b>${n}</b> ${v}/3<br>${d}</p>`);const b=tombol(`Tingkatkan ${n}`,()=>{S().skill[k]++;Object.assign(ahli,S().skill);o.info(`${n} tingkat ${S().skill[k]}`);simpan();buka()},panel);b.disabled=v>=3||sisa()<1}}
+  panel.insertAdjacentHTML('beforeend',`<h3>Pohon Keahlian · Level ${S().toko.level} · Poin ${Math.max(0,sisa())}</h3><p>Satu poin setiap naik level. Juga tampil di menu Profil → Karakter.</p>`);
+  for(const[k,n,d]of CABANG){const v=S().skill[k]??0,baris=document.createElement('div');baris.className='cabang';panel.append(baris);
+   baris.insertAdjacentHTML('beforeend',`<span><b>${n}</b> ${'●'.repeat(v)}${'○'.repeat(3-v)} ${v}/3<small>${d}</small></span>`);
+   const b=tombol(v>=3?'Penuh':`Tingkatkan ${n}`,()=>{if(S().skill[k]>=3||sisa()<1)return;S().skill[k]++;Object.assign(ahli,S().skill);o.info(`${n} tingkat ${S().skill[k]}`);simpan();buka()},baris);b.disabled=v>=3||sisa()<1}}
  tb.onclick=()=>panel.style.display==='block'?panel.style.display='none':buka();
  // sumber air terdekat: sumur terbangun atau laut
  function jarakAir(x:number,z:number){let d=99;for(const b of S().bangun)if(b[0]==='sumur')d=Math.min(d,Math.hypot(b[1]-x,b[3]-z));

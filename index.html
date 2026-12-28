@@ -105,6 +105,11 @@ html body .logo.logo{background:linear-gradient(160deg,#10242cf2,#06131af2)!impo
 #tas p.buka .rinci{display:block}
 #tas button{min-height:28px!important;padding:3px 6px!important;font-size:11px!important}
 #tas .pegang{padding:4px!important}
+/* Panel kompak terpusat: tidak memenuhi layar, nav atas + panel bawah manual tetap terlihat */
+:is(#tas,#tp,#kp,#hp,#buat,#jp,#sp,#mb,#toko,#pnl){left:50%!important;right:auto!important;transform:translateX(-50%);width:min(660px,90vw);top:48px!important;bottom:66px!important}
+:is(#buat,#toko,#mb){width:min(720px,92vw)}
+#pnl{width:min(540px,92vw);max-height:calc(100dvh - 114px)}
+button:disabled{opacity:.45;filter:grayscale(.4)}
 </style></head><body><div id="vig"></div>
 <div id="putar"><svg viewBox="0 0 32 32"><rect x="3" y="11" width="11" height="18" rx="2"/><rect x="11" y="18" width="18" height="11" rx="2"/><path d="M14 3c7 0 11 4 11 10m-4-3 4 4 4-4"/></svg><h2>Putar HP ke mode landscape</h2><p>Permainan berhenti sementara.</p><button>Layar penuh</button></div>
 <div id="layar"></div>

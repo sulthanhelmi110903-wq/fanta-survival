@@ -114,7 +114,7 @@ export function pasangHewan(o:{pusat:()=>P[],S:()=>{air:number},sumur:()=>boolea
  function suaraHewan(f:number,n=2){const j=Object.keys(suaraJenis).find(k=>suaraJenis[k]===f);if(j&&sfx('hewan-'+j))return;ac??=new AudioContext();for(let i=0;i<n;i++){const s=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.18;s.type='sawtooth';s.frequency.setValueAtTime(f,t);s.frequency.exponentialRampToValueAtTime(f*.6,t+.12);g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.14);s.connect(g).connect(ac.destination);s.start(t);s.stop(t+.15)}}
  const suaraJenis:Record<string,number>={anjing:260,kucing:700,ayam:520,bebek:330,sapi:110,kambing:380,domba:300,babi:170,kelinci:900,kuda:90,musang:620,labalaba:1200};
  const hud=document.getElementById('hud')!,css=document.createElement('style');
- css.textContent=`#hp{position:fixed;inset:54px 10% 8px;display:none;overflow:auto;padding:10px;z-index:2;pointer-events:auto;background:#08202aee;border:1px solid #f29a2e;border-radius:10px;font-size:13px}#hp p{margin:6px 0}#hp button{min-height:40px}#hp .aksi{display:flex;flex-wrap:wrap;gap:5px;align-items:center}#hp .aksi button{padding:4px 10px}#hp .aksi span{flex:1 0 100%}#ah{position:fixed;right:20px;bottom:275px;min-height:48px;pointer-events:auto;display:none}`;document.head.append(css);
+ css.textContent=`#hp{position:fixed;top:48px;bottom:70px;left:50%;transform:translateX(-50%);width:min(660px,90vw);display:none;overflow:auto;padding:10px;z-index:2;pointer-events:auto;background:#08202aee;border:1px solid #f29a2e;border-radius:10px;font-size:13px}#hp p{margin:6px 0}#hp button{min-height:40px}#hp button:disabled{opacity:.42;filter:grayscale(.5)}#hp .aksi{display:flex;flex-wrap:wrap;gap:5px;align-items:center}#hp .aksi button{padding:4px 10px}#hp .aksi span{flex:1 0 100%}#ah{position:fixed;right:20px;bottom:275px;min-height:48px;pointer-events:auto;display:none}`;document.head.append(css);
  const panel=document.createElement('div'),ah=document.createElement('button'),buka=document.createElement('button');panel.id='hp';ah.id='ah';buka.textContent='Hewan';hud.append(panel,ah);document.getElementById('atas')!.append(buka);
  let aksi:(()=>void)|null=null,segar=0,jeda=0,kawinCek=5;
  let kabar='';
@@ -137,15 +137,22 @@ export function pasangHewan(o:{pusat:()=>P[],S:()=>{air:number},sumur:()=>boolea
   if(barang==='susu'&&!o.siap('ember'))return lapor('Memerah susu perlu Ember di panel bawah dan dipilih');
   for(const h of siapAmbil){o.ubah(barang,1);h.hasil=0}o.suara();simpan();lapor(`Masuk tas: ${nama} ${siapAmbil.length}`)}
  function isiPanel(){const gulir=panel.scrollTop;panel.innerHTML='';
-  const tbl=(t:string,f:()=>void,ke:Element)=>{const x=document.createElement('button');x.textContent=t;x.onclick=f;ke.append(x)};
+  const tbl=(t:string,f:()=>void,ke:Element,mati=false)=>{const x=document.createElement('button');x.textContent=t;x.disabled=mati;x.onclick=f;ke.append(x);return x};
   const blok=(html='',kelas='aksi')=>{const d=document.createElement('div');d.className=kelas;d.innerHTML=html;panel.append(d);return d};
   tbl('Tutup',()=>{panel.style.display='none';kabar=''},panel);panel.insertAdjacentHTML('beforeend','<h3>Hewan Ternak</h3>');const l=ternak();
   blok(`${l.length} hewan jinak · Air ember ${o.S().air}/5${kabar?`<br><b>${kabar}</b>`:''}`,'kabar');
-  const u=blok();for(const [t,f] of [['Panggil Semua Hewan',()=>panggil(ternak())],['Suruh Diam Semua',()=>diam(ternak())],['Beri Makan Semua',()=>makanSemua(ternak())],['Beri Minum Semua',()=>minumSemua(ternak())],['Isi Ember',isiEmber],['Perah Susu',()=>ambil(ternak(),'susu')],['Ambil Telur',()=>ambil(ternak(),'telur')],['Ambil Wol',()=>ambil(ternak(),'wol')]] as [string,()=>void][])tbl(t,f,u);
+  const u=blok(),adaEmber=isi('ember')>0,air=o.S().air,siapHasil=(b:string)=>l.some(h=>HASIL[h.j]?.[0]===b&&h.hasil>=1);
+  for(const [t,f,mati] of [['Panggil Semua Hewan',()=>panggil(ternak()),!l.length],['Suruh Diam Semua',()=>diam(ternak()),!l.some(h=>h.ikut)],
+   ['Beri Makan Semua',()=>makanSemua(ternak()),!l.some(h=>h.lapar<95&&pakan(h.j))],
+   ['Beri Minum Semua',()=>minumSemua(ternak()),!l.some(h=>h.haus<95)||!adaEmber||!air],
+   ['Isi Ember',isiEmber,!adaEmber||air>=5||(!o.sumur()&&!isi('botol_isi'))],
+   ['Perah Susu',()=>ambil(ternak(),'susu'),!siapHasil('susu')||!adaEmber],
+   ['Ambil Telur',()=>ambil(ternak(),'telur'),!siapHasil('telur')],
+   ['Ambil Wol',()=>ambil(ternak(),'wol'),!siapHasil('wol')]] as [string,()=>void,boolean][])tbl(t,f,u,mati);
   if(!l.length)blok('Dekati hewan sambil membawa jagung, wortel, atau serat untuk menjinakkannya.','kabar');
   for(const h of l){const d=blok(`<span><b>${nm(h)}</b> · Lapar ${h.lapar|0} · Haus ${h.haus|0} · Sehat ${h.sehat|0} · Senang ${h.senang|0} · ${HASIL[h.j]?(h.hasil>=1?'Hasil siap':`Hasil ${h.hasil*100|0}%`):'Teman'} · ${h.ikut?'Mengikuti':'Diam'}</span>`);
-   tbl(h.ikut?'Diam':'Panggil',()=>h.ikut?diam([h]):panggil([h]),d);tbl('Makan',()=>makanSemua([h]),d);tbl('Minum',()=>minumSemua([h]),d);if(h.j==='anjing'||h.j==='kucing'){const p=h as any;d.insertAdjacentHTML('beforeend',`<span>Level ${p.lv||1} · Darah ${Math.ceil(h.darah)} · ${p.tempur?'Siaga tempur':h.ikut?'Ikut':'Diam'}</span>`);
-    for(const[n,t,i]of[['Serang',1,1],['Ikut',0,1],['Diam',0,0]] as const)tbl('Perintah '+n,()=>{p.tempur=t;h.ikut=i;p.sibuk='';if(!i){h.hx=h.x;h.hz=h.z}simpan();lapor(`${nm(h)}: ${n}`)},d)}const P=HASIL[h.j];if(P)tbl(P[0]==='wol'?'Ambil Wol':P[1],()=>ambil([h],P[0]),d)}
+   tbl(h.ikut?'Diam':'Panggil',()=>h.ikut?diam([h]):panggil([h]),d);tbl('Makan',()=>makanSemua([h]),d,h.lapar>=95||!pakan(h.j));tbl('Minum',()=>minumSemua([h]),d,h.haus>=95||!adaEmber||!air);if(h.j==='anjing'||h.j==='kucing'){const p=h as any;d.insertAdjacentHTML('beforeend',`<span>Level ${p.lv||1} · Darah ${Math.ceil(h.darah)} · ${p.tempur?'Siaga tempur':h.ikut?'Ikut':'Diam'}</span>`);
+    for(const[n,t,i]of[['Serang',1,1],['Ikut',0,1],['Diam',0,0]] as const)tbl('Perintah '+n,()=>{p.tempur=t;h.ikut=i;p.sibuk='';if(!i){h.hx=h.x;h.hz=h.z}simpan();lapor(`${nm(h)}: ${n}`)},d)}const P=HASIL[h.j];if(P)tbl(P[0]==='wol'?'Ambil Wol':P[1],()=>ambil([h],P[0]),d,h.hasil<1||(P[0]==='susu'&&!adaEmber))}
   panel.scrollTop=gulir}
  buka.onclick=()=>{kabar='';panel.style.display=panel.style.display==='block'?'none':'block';isiPanel()};
  ah.onclick=()=>aksi?.();addEventListener('keydown',e=>{if(e.code==='KeyH'&&hud.style.display!=='none')aksi?.()});
